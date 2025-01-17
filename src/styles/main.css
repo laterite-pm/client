@@ -1,0 +1,323 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Wibo Kuipers
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+/* @custom-variant dark (&:is(.dark *)); */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Base UI exposes orientation as data-orientation="…", not as a boolean attribute. */
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+
+@theme inline {
+	--color-background: var(--theme-0);
+	--color-background-surface: var(--theme-100);
+	--color-background-elevated: var(--theme-200);
+	--color-background-overlay: var(--theme-300);
+
+	--color-foreground: var(--theme-900);
+	--color-foreground-muted: var(--theme-700);
+
+	--color-primary-light: var(--primary-100);
+	--color-primary: var(--primary-500);
+	--color-primary-dark: var(--primary-700);
+	--color-primary-foreground: var(--primary-foreground);
+
+	--color-danger-light: var(--danger-100);
+	--color-danger: var(--danger-500);
+	--color-danger-dark: var(--danger-700);
+	--color-danger-foreground: var(--danger-foreground);
+
+	--color-success-light: var(--success-100);
+	--color-success: var(--success-500);
+	--color-success-dark: var(--success-700);
+	--color-success-foreground: var(--success-foreground);
+
+	--color-warning-light: var(--warning-100);
+	--color-warning: var(--warning-500);
+	--color-warning-dark: var(--warning-700);
+	--color-warning-foreground: var(--warning-foreground);
+
+	--color-info-light: var(--info-100);
+	--color-info: var(--info-500);
+	--color-info-dark: var(--info-700);
+	--color-info-foreground: var(--info-foreground);
+
+	--color-notice-light: var(--notice-100);
+	--color-notice: var(--notice-500);
+	--color-notice-dark: var(--notice-700);
+	--color-notice-foreground: var(--notice-foreground);
+
+	--color-border: var(--theme-400);
+
+	--color-card: var(--card-background, var(--color-background-surface));
+	--color-card-foreground: var(--sidebar-foreground, var(--color-foreground));
+
+	--color-popover: var(--popover, var(--color-background-surface));
+	--color-popover-foreground: var(--popover-foreground, var(--color-foreground));
+	--color-popover-highlight: var(--popover-highlight, var(--theme-300));
+
+	--color-toast: var(--toast, var(--color-background-elevated));
+	--color-toast-foreground: var(--toast-foreground, var(--color-foreground));
+	--color-toast-border: var(--toast-border, var(--color-border));
+
+	--color-sidebar: var(--sidebar, var(--color-background-surface));
+	--color-sidebar-foreground: var(--sidebar-foreground, var(--color-foreground));
+	--color-sidebar-highlight: var(--sidebar-highlight, var(--theme-200));
+
+	--color-input: var(--input, var(--theme-50));
+	--color-input-border: var(--input-border, var(--theme-600));
+	--color-input-foreground: var(--input-foreground, var(--color-foreground));
+	--color-input-highlight: var(--input-highlight, var(--theme-300));
+
+	--color-chart-1: var(--chart-1, var(--info));
+	--color-chart-2: var(--chart-2, var(--success));
+	--color-chart-3: var(--chart-3, var(--warning));
+	--color-chart-4: var(--chart-4, var(--danger));
+	--color-chart-5: var(--chart-5, var(--notice));
+
+	--color-shadow: var(--shadow, rgba(0, 0, 0, 0.03));
+
+	--text-2xs: 0.625rem;
+	--text-2xs--line-height: calc(1 / 0.625);
+
+	--color-primary-button-background: var(--primary-button-background, var(--color-primary));
+}
+
+/* Tailwind declares these on :root, so they must be re-resolved inside an element that overrides --theme-* and --primary-*. */
+@layer base {
+	:root {
+		--primary-foreground: var(--primary-100);
+		--danger-foreground: var(--danger-100);
+		--success-foreground: var(--success-100);
+		--warning-foreground: var(--warning-100);
+		--info-foreground: var(--info-100);
+		--notice-foreground: var(--notice-100);
+	}
+
+	[class*="themevariant-"] {
+		--color-background-surface: var(--theme-100);
+		--color-background-elevated: var(--theme-200);
+		--color-foreground: var(--theme-900);
+		--color-border: var(--theme-400);
+		--color-primary: var(--primary-500);
+		--primary-foreground: var(--primary-100);
+		--danger-foreground: var(--danger-100);
+		--success-foreground: var(--success-100);
+		--warning-foreground: var(--warning-100);
+		--info-foreground: var(--info-100);
+		--notice-foreground: var(--notice-100);
+		color: var(--theme-900);
+	}
+
+	.dark {
+		--primary-foreground: var(--primary-1000);
+		--danger-foreground: var(--danger-1000);
+		--success-foreground: var(--success-1000);
+		--warning-foreground: var(--warning-1000);
+		--info-foreground: var(--info-1000);
+		--notice-foreground: var(--notice-1000);
+	}
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-gray-200, currentColor);
+	}
+
+	* {
+		@apply border-border;
+	}
+
+	body {
+		@apply bg-background text-foreground;
+	}
+
+	/* macOS-style scrollbar */
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: rgba(0, 0, 0, 0.2);
+		border-radius: 4px;
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: rgba(0, 0, 0, 0.3);
+	}
+
+	/* For Firefox */
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+	}
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+
+	body {
+		@apply bg-background text-foreground;
+	}
+}
+
+/*
+ * The middle slab of the Laterite mark sliding along the cuts from one side to the other while the
+ * outer slabs lean the other way. One end is the mark.
+ */
+.loader-disk {
+	transform-origin: 16px 16px;
+	transform: rotate(-20deg) scale(0.8);
+}
+
+.loader-slab {
+	animation: loader-slab 1.8s infinite;
+}
+
+.loader-outer {
+	animation: loader-outer 1.8s infinite;
+}
+
+/* A short arc circling the mark. */
+.loader-arc {
+	transform-origin: 16px 16px;
+	stroke-width: 1.2px;
+	stroke-linecap: round;
+	stroke-dasharray: 22 200;
+	animation: loader-arc 1.2s linear infinite;
+}
+
+/* A ring leaving the disk every time the slab lands on a side. */
+.loader-pulse {
+	transform-origin: 16px 16px;
+	stroke-width: 1px;
+	vector-effect: non-scaling-stroke;
+	animation: loader-pulse 0.9s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes loader-slab {
+	0%,
+	12% {
+		transform: translateX(3.65px);
+		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+	}
+
+	50%,
+	62% {
+		transform: translateX(-3.65px);
+		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+	}
+
+	100% {
+		transform: translateX(3.65px);
+	}
+}
+
+@keyframes loader-outer {
+	0%,
+	12% {
+		transform: translateX(-0.7px);
+		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+	}
+
+	50%,
+	62% {
+		transform: translateX(0.7px);
+		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+	}
+
+	100% {
+		transform: translateX(-0.7px);
+	}
+}
+
+@keyframes loader-arc {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes loader-pulse {
+	0% {
+		transform: scale(0.8);
+		opacity: 0.55;
+	}
+
+	100% {
+		transform: scale(1.3);
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	/* Paused on its first frame, which is the mark. */
+	.loader-slab,
+	.loader-outer {
+		animation-play-state: paused;
+	}
+
+	.loader-arc,
+	.loader-pulse {
+		animation: none;
+		opacity: 0;
+	}
+}
+
+.overlay::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	/* Add your styles: */
+	background: var(--primary);
+	@apply bg-background;
+	z-index: 10;
+}
+
+.content-editable:focus {
+	@apply ring-primary block w-full rounded p-2 ring-2 outline-none;
+}
+
+@layer utilities {
+	.bg-striped {
+		--diagonal-stripe: color-mix(in srgb, var(--theme-600) 15%, transparent);
+		background-image: linear-gradient(
+			45deg,
+			transparent 25%,
+			var(--diagonal-stripe) 25%,
+			var(--diagonal-stripe) 50%,
+			transparent 50%,
+			transparent 75%,
+			var(--diagonal-stripe) 75%,
+			var(--diagonal-stripe) 100%
+		);
+		background-size: 14px 14px;
+	}
+}
