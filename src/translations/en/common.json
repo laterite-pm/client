@@ -1,0 +1,78 @@
+{
+	"search": "Search",
+	"progress": "Progress",
+	"description": "Description",
+	"due-date": "Due date",
+	"status": "Status",
+	"assignee": "Assignee",
+	"assignees": "Assignees",
+	"collaborators": "Collaborators",
+	"activity": "Activity",
+	"comments": "Comments",
+	"restore": "Restore",
+	"manage": "Manage",
+	"general": "General",
+	"fields": "Fields",
+	"files": "Files",
+	"organisation": "Organisation",
+	"appearance": "Appearance",
+	"profile": "Profile",
+	"notifications": "Notifications",
+	"users": "Users",
+	"roles": "Roles",
+	"team": "Team",
+	"save": "Save",
+	"save-changes": "Save changes",
+	"cancel": "Cancel",
+	"create": "Create",
+	"name": "Name",
+	"loading": "Loading…",
+	"recently-assigned": "Recently assigned",
+
+	"icon-picker": {
+		"search": "Search icons…",
+		"clear": "Clear search",
+		"select": "Select an icon",
+		"no-results": "No icons match \"{{query}}\""
+	},
+	"dropzone": {
+		"upload-file": "Upload file",
+		"upload-files": "Upload files",
+		"description": "Drag and drop or click to browse.",
+		"browse-file": "Browse file",
+		"browse-files": "Browse files",
+		"remove": "Remove {{name}}"
+	},
+	"searchbar-placeholder": "Type to search...",
+	"datepicker-placeholder": "Pick a date",
+
+	"select-account": "Select account",
+
+	"textarea-placeholder": "Start typing...",
+	"untitled-note-placeholder": "Untitled note",
+	"new-note": "New note",
+	"delete-note": {
+		"title": "Delete note",
+		"description": "This will permanently delete the note “{{name}}”. This action cannot be undone.",
+		"confirm": "Delete",
+		"deleted-toast": "Note deleted"
+	},
+	"editor-status": {
+		"saved": "Saved",
+		"unsaved": "Unsaved changes",
+		"words_one": "{{count, number}} word",
+		"words_other": "{{count, number}} words",
+		"selected": "{{count, number}} selected",
+		"characters_one": "{{count, number}} character",
+		"characters_other": "{{count, number}} characters",
+		"reading-time": "{{count}} min read",
+		"position": "Ln {{line}}, Col {{column}}"
+	},
+
+	"firstname": "First name",
+	"lastname": "Last name",
+
+	"error": {
+		"risk-blocked": "This action is temporarily blocked because of suspicious activity. Please try again later."
+	}
+}
