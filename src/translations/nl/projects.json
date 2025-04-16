@@ -1,0 +1,327 @@
+{
+	"new-project": "Nieuw project",
+	"pin-project": "Voeg toe aan favorieten",
+	"select-tooltip": "Selecteer een project",
+	"not-found": "Geen projecten gevonden",
+	"archived": "Gearchiveerd",
+	"archived-notifications-disabled": "Dit project is gearchiveerd. Meldingen zijn uitgeschakeld en voorkeuren kunnen niet worden aangepast.",
+	"trashed": "In prullenbak",
+	"trashed-alert-title": "Dit project staat in de prullenbak",
+	"trashed-alert-description": "Het wordt op {{date}} definitief verwijderd.",
+	"trashed-actions-unavailable": "Deze acties zijn niet beschikbaar voor projecten in de prullenbak.",
+	"invite-notification": "Heeft je uitgenodigd voor een project",
+	"invite-notification-accept": "Accepteren",
+	"invite-notification-ignore": "Negeren",
+	"invite-notification-joined": "Je bent lid geworden van dit project",
+	"invite-notification-joined-on": "Je bent op {{date}} lid geworden van dit project",
+
+	"card": {
+		"open-tasks": "Openstaande taken",
+		"files": "Bestanden"
+	},
+
+	"empty": {
+		"search-title": "Geen projecten gevonden",
+		"search-description": "Probeer een andere zoekterm of wis de zoekopdracht.",
+		"title": "Nog geen projecten",
+		"description": "Je hebt nog geen projecten aangemaakt. Begin met het maken van je eerste project.",
+		"no-permission-description": "Er zijn nog geen projecten die je kunt zien en je hebt geen rechten om er een aan te maken. Vraag een beheerder om een project aan te maken of om je toe te voegen aan een bestaand project.",
+		"create": "Nieuw project maken"
+	},
+
+	"accept": {
+		"invalid-title": "Deze uitnodiging is niet meer geldig",
+		"invalid-description": "Deze uitnodigingslink is ongeldig of verlopen. Vraag degene die je heeft uitgenodigd om je een nieuwe te sturen.",
+		"error-title": "Uitnodiging kan niet worden geopend",
+		"error-description": "Er is iets misgegaan bij het openen van deze uitnodiging. Probeer het later opnieuw.",
+		"back-home": "Terug naar home"
+	},
+
+	"new": {
+		"title": "Nieuw project maken",
+		"description": "Vul de onderstaande details in om je nieuwe project te maken. Klik op opslaan en je bent klaar om te gaan!",
+		"project-name": "Projectnaam",
+		"project-name-placeholder": "Mijn geweldige project",
+		"project-visibility": "Zichtbaarheid",
+		"project-visibility-help": "Privéprojecten kunnen alleen worden bekeken door mensen die aan het project zijn gekoppeld. Iedereen die toegang heeft tot deze Laterite-server kan openbare projecten bekijken.",
+		"visibility-public": "Openbaar",
+		"visibility-public-description": "Iedereen kan dit project bekijken",
+		"visibility-private": "Privé",
+		"visibility-private-description": "Alleen medewerkers kunnen dit project bekijken",
+		"description": "Beschrijving",
+		"description-placeholder": "Beschrijf je project",
+		"status": "Status",
+		"accent-color": "Accentkleur",
+		"icon": "Pictogram",
+		"cancel": "Annuleren",
+		"create-project": "Project maken",
+		"created-toast": "Project succesvol aangemaakt",
+		"error-toast": "Project aanmaken mislukt",
+		"empty-name": "Stel je voor dat je project geen naam had!",
+		"tab-create": "Nieuw project",
+		"tab-import": "Importeren",
+		"import-file": "Exportbestand",
+		"import-file-help": "Sleep een JSON-bestand hierheen of klik om te bladeren.",
+		"import-project": "Project importeren",
+		"imported-toast": "Project succesvol geïmporteerd",
+		"import-error-toast": "Project importeren mislukt",
+		"import-invalid-file": "Dit bestand is geen geldige projectexport"
+	},
+
+	"general": {
+		"saved-toast": "Project succesvol bijgewerkt"
+	},
+
+	"collaborators": {
+		"not-found": "Geen samenwerkers gevonden",
+		"loading": "Bezig met laden…",
+		"invited": "Uitgenodigd",
+		"invite-expired": "Uitnodiging verlopen",
+
+		"invite": {
+			"button": "Uitnodigen",
+			"title": "Samenwerker uitnodigen",
+			"description": "Nodig een gebruiker uit om samen te werken aan dit project. De uitnodiging verloopt na 7 dagen.",
+			"user-label": "Gebruiker",
+			"role-label": "Rollen",
+			"role-placeholder": "Rol toevoegen…",
+			"no-roles-found": "Geen rollen gevonden",
+			"no-role-description": "Zonder rollen hebben deze gebruikers geen rechten wanneer ze de uitnodiging accepteren.",
+			"cancel": "Annuleren",
+			"send": "Uitnodiging versturen",
+			"sent-toast": "Uitnodiging verstuurd",
+			"duplicate-toast": "Deze gebruiker heeft al een openstaande uitnodiging voor dit project",
+			"error-toast": "Uitnodiging versturen mislukt"
+		},
+
+		"direct": {
+			"title": "Samenwerkers",
+			"description": "Gebruikers die expliciet aan dit project zijn toegevoegd."
+		},
+
+		"indirect": {
+			"title": "Indirecte samenwerkers",
+			"description": "Gebruikers die betrokken zijn via taken in dit project."
+		},
+
+		"columns": {
+			"name": "Naam",
+			"email": "E-mail",
+			"type": "Type"
+		},
+
+		"types": {
+			"task": "Werkt mee aan taak"
+		},
+
+		"pagination": {
+			"showing": "{{rangeStart}}–{{rangeEnd}} van {{total}}"
+		}
+	},
+
+	"fields": {
+		"statuses": {
+			"title": "Statussen",
+			"description": "De statussen die taken binnen dit project kunnen hebben.",
+			"loading": "Bezig met laden…",
+			"not-found": "Geen statussen gevonden",
+			"add": "Status toevoegen",
+			"create-title": "Nieuwe status",
+			"edit-title": "Status bewerken",
+			"dialog-description": "Statussen worden als badge op taken getoond, met een naam, kleur en pictogram.",
+			"name-label": "Naam",
+			"name-placeholder": "In review",
+			"color-label": "Kleur",
+			"icon-label": "Pictogram",
+			"final-label": "Eindstatus",
+			"final-description": "Taken met deze status worden als afgerond beschouwd.",
+			"cancel": "Annuleren",
+			"create": "Status maken",
+			"save": "Opslaan",
+			"created-toast": "Status aangemaakt",
+			"updated-toast": "Status bijgewerkt",
+			"error-toast": "Er is iets misgegaan",
+
+			"columns": {
+				"name": "Naam",
+				"final": "Eindstatus"
+			},
+
+			"delete": {
+				"title": "Status verwijderen",
+				"description": "Dit zal de status “{{name}}” permanent verwijderen. Elke taak die deze status gebruikt, zal geen status meer hebben. Deze actie kan niet ongedaan worden gemaakt.",
+				"confirm": "Verwijderen",
+				"deleted-toast": "Status verwijderd"
+			}
+		},
+		"custom": {
+			"list-title": "Velden",
+			"type-descriptions": {
+				"text": "Taken kunnen een regel tekst hebben voor dit veld.",
+				"number": "Taken kunnen een getal hebben voor dit veld.",
+				"date": "Taken kunnen een datum hebben voor dit veld.",
+				"checkbox": "Taken kunnen aan- of uitgevinkt zijn voor dit veld.",
+				"select": "Taken kunnen één van deze opties hebben.",
+				"tags": "Taken kunnen een willekeurig aantal van deze opties hebben.",
+				"url": "Taken kunnen een link hebben voor dit veld."
+			},
+			"add": "Veld toevoegen",
+			"create-title": "Nieuw veld",
+			"edit-title": "Veld bewerken",
+			"dialog-description": "Een aangepast veld voegt een extra waarde toe aan elke taak in dit project.",
+			"name-label": "Naam",
+			"name-placeholder": "Schatting",
+			"type-label": "Type",
+			"type-fixed": "Het type van een veld kan na het aanmaken niet meer worden gewijzigd.",
+			"multiple-label": "Meerdere toestaan",
+			"multiple-description": "Taken kunnen een willekeurig aantal van de opties hebben in plaats van één.",
+			"cancel": "Annuleren",
+			"create": "Veld maken",
+			"save": "Opslaan",
+			"created-toast": "Veld aangemaakt",
+			"updated-toast": "Veld bijgewerkt",
+			"error-toast": "Er is iets misgegaan",
+			"settings": {
+				"title": "Instellingen",
+				"range-label": "Datumbereik",
+				"range-description": "Taken hebben een begin- en einddatum in plaats van één datum.",
+				"option-order-label": "Volgorde van opties",
+				"option-order-description": "De volgorde waarin de opties worden getoond bij het kiezen en bij het groeperen van taken.",
+				"option-order": {
+					"custom": "Eigen volgorde",
+					"alphabetical": "Alfabetisch"
+				},
+				"none-title": "Niets in te stellen",
+				"none-description": "Dit veld werkt zoals het is. Voeg het toe als kolom aan een takenlijst om het in te vullen."
+			},
+			"types": {
+				"text": "Tekst",
+				"number": "Getal",
+				"date": "Datum",
+				"checkbox": "Selectievakje",
+				"select": "Keuze",
+				"tags": "Keuze",
+				"url": "Link"
+			},
+			"delete": {
+				"title": "Veld verwijderen",
+				"description": "Dit zal het veld “{{name}}” permanent verwijderen, inclusief de waarde die elke taak ervoor heeft. Deze actie kan niet ongedaan worden gemaakt.",
+				"confirm": "Verwijderen",
+				"deleted-toast": "Veld verwijderd"
+			},
+			"options": {
+				"title": "Opties",
+				"reorder": "Optie herordenen",
+				"add": "Optie toevoegen",
+				"new-placeholder": "Naam van de optie",
+				"change-color": "Kleur wijzigen",
+				"create-title": "Nieuwe optie",
+				"edit-title": "Optie bewerken",
+				"dialog-description": "Opties worden als badge op taken getoond, met een naam, kleur en pictogram.",
+				"name-placeholder": "In behandeling",
+				"color-label": "Kleur",
+				"icon-label": "Pictogram",
+				"create": "Optie maken",
+				"created-toast": "Optie aangemaakt",
+				"updated-toast": "Optie bijgewerkt",
+				"delete": {
+					"title": "Optie verwijderen",
+					"description": "Dit zal de optie “{{name}}” permanent verwijderen. Elke taak die deze optie gebruikt, zal deze niet meer hebben. Deze actie kan niet ongedaan worden gemaakt.",
+					"confirm": "Verwijderen",
+					"deleted-toast": "Optie verwijderd"
+				}
+			}
+		}
+	},
+
+	"tabs": {
+		"rename": "Pagina hernoemen",
+		"change-icon": "Icoon wijzigen",
+		"update-error-toast": "Pagina bijwerken mislukt",
+		"delete": {
+			"label": "Pagina verwijderen",
+			"title": "Pagina verwijderen",
+			"description": "Dit verwijdert de pagina “{{title}}” permanent. Deze actie kan niet ongedaan worden gemaakt.",
+			"confirm": "Verwijderen",
+			"deleted-toast": "Pagina verwijderd",
+			"error-toast": "Pagina verwijderen mislukt"
+		},
+		"add": "Pagina toevoegen",
+		"empty": {
+			"title": "Laten we je project inrichten",
+			"description": "Op pagina's gebeurt het werk. Begin met een bord, lijst, planner, bestanden of notitieblok en voeg er meer toe wanneer je ze nodig hebt.",
+			"create": "Maak je eerste pagina",
+			"title-no-permission": "Nog niets te zien",
+			"description-no-permission": "Dit project heeft nog geen pagina's. Zodra ze zijn toegevoegd, vind je ze hier."
+		},
+		"overview": "Overzicht",
+		"board": "Bord",
+		"list": "Lijst",
+		"planner": "Planner",
+		"files": "Bestanden",
+		"notepad": "Kladblok"
+	},
+
+	"overview": {
+		"description": "Projectomschrijving",
+		"stats": {
+			"progress": "Voortgang",
+			"progress-subtext": "{{closed}} van {{total}} taken gesloten"
+		},
+		"statuses": {
+			"title": "Taken per status",
+			"description": "Waar al het werk in dit project nu staat"
+		},
+		"details": {
+			"title": "Details",
+			"created": "Aangemaakt",
+			"pages": "Pagina's",
+			"members": "Leden",
+			"storage": "Opslag gebruikt"
+		},
+		"deadlines": {
+			"title": "Aankomende deadlines",
+			"description": "Open taken die verlopen zijn of in de komende twee weken af moeten",
+			"empty": {
+				"title": "Geen aankomende deadlines",
+				"description": "Geen open taken in dit project zijn verlopen of moeten in de komende twee weken af."
+			}
+		},
+		"members": {
+			"title": "Team",
+			"description": "Open werk per lid",
+			"workload": "{{open}} open · {{completed}} deze week afgerond"
+		}
+	},
+
+	"danger-zone": {
+		"title": "Gevarenzone",
+		"archive-title": "Project archiveren",
+		"archive-description": "Archiveren verbergt het project uit actieve weergaven. Je kunt het later herstellen.",
+		"archive-button": "Archiveren",
+		"archive-confirm-title": "Dit project archiveren?",
+		"archive-confirm-description": "Het project wordt voor iedereen verborgen en niemand ontvangt er nog meldingen over. Je kunt het op elk moment weer uit het archief halen.",
+		"archived-toast": "Project gearchiveerd",
+		"delete-title": "Project verwijderen",
+		"delete-description": "Verwijderen verplaatst het project naar de prullenbak. Het wordt na {{retentionDays}} dagen automatisch en onherroepelijk verwijderd.",
+		"delete-button": "Verwijderen",
+		"delete-confirm-title": "{{name}} verwijderen?",
+		"delete-confirm-description": "Het project gaat {{retentionDays}} dagen naar de prullenbak en kan in die periode worden hersteld. Daarna worden het project en alle bijbehorende gegevens definitief verwijderd, inclusief taken die alleen aan dit project gekoppeld zijn.",
+		"delete-confirm-tasks": "Taken",
+		"delete-confirm-tasks-value": "{{open}} open, {{done}} afgerond",
+		"delete-confirm-collaborators": "Samenwerkers",
+		"delete-confirm-collaborators-value_one": "{{count}} verliest toegang",
+		"delete-confirm-collaborators-value_other": "{{count}} verliezen toegang",
+		"delete-confirm-files": "Bestanden",
+		"delete-confirm-files-value_one": "{{count}} bestand, {{size}}",
+		"delete-confirm-files-value_other": "{{count}} bestanden, {{size}}",
+		"delete-confirm-events": "Planner",
+		"delete-confirm-events-value_one": "{{count}} afspraak",
+		"delete-confirm-events-value_other": "{{count}} afspraken",
+		"delete-confirm-type-name": "Typ <name>{{name}}</name> om te bevestigen",
+		"delete-confirm-type-name-hint": "Typ de naam exact, inclusief hoofdletters.",
+		"delete-confirm-button": "Project verwijderen",
+		"trashed-toast": "Project naar prullenbak verplaatst",
+		"restored-toast": "Project hersteld"
+	}
+}

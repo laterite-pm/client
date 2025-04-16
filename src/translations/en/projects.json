@@ -1,0 +1,327 @@
+{
+	"new-project": "New project",
+	"pin-project": "Pin this project",
+	"select-tooltip": "Select a project",
+	"not-found": "No projects found",
+	"archived": "Archived",
+	"archived-notifications-disabled": "This project is archived. Notifications are disabled and preferences cannot be changed.",
+	"trashed": "Trashed",
+	"trashed-alert-title": "This project is in the trash",
+	"trashed-alert-description": "It will be permanently deleted on {{date}}.",
+	"trashed-actions-unavailable": "These actions are not available for trashed projects.",
+	"invite-notification": "Invited you to a project",
+	"invite-notification-accept": "Accept",
+	"invite-notification-ignore": "Ignore",
+	"invite-notification-joined": "You joined this project",
+	"invite-notification-joined-on": "You joined this project on {{date}}",
+
+	"card": {
+		"open-tasks": "Open tasks",
+		"files": "Files"
+	},
+
+	"empty": {
+		"search-title": "No matching projects",
+		"search-description": "Try a different search term or clear the search.",
+		"title": "No projects yet",
+		"description": "You haven't created any projects yet. Start by creating your first project.",
+		"no-permission-description": "There are no projects you can see yet, and you don't have permission to create one. Ask an administrator to create a project or to add you to an existing one.",
+		"create": "Create a new project"
+	},
+
+	"accept": {
+		"invalid-title": "This invite is no longer valid",
+		"invalid-description": "This invite link is invalid or has expired. Ask the person who invited you to send you a new one.",
+		"error-title": "Unable to open this invite",
+		"error-description": "Something went wrong while opening this invite. Please try again later.",
+		"back-home": "Back to home"
+	},
+
+	"new": {
+		"title": "Create new project",
+		"description": "Fill in the details below to create your new project. Click save and you're ready to go!",
+		"project-name": "Project name",
+		"project-name-placeholder": "My awesome project",
+		"project-visibility": "Visibility",
+		"project-visibility-help": "Private projects can only be viewed by people associated to the project. Everyone that has access to this Laterite server can view public projects.",
+		"visibility-public": "Public",
+		"visibility-public-description": "Anyone can view this project",
+		"visibility-private": "Private",
+		"visibility-private-description": "Only collaborators can view this project",
+		"description": "Description",
+		"description-placeholder": "Describe your project",
+		"status": "Status",
+		"accent-color": "Accent color",
+		"icon": "Icon",
+		"cancel": "Cancel",
+		"create-project": "Create project",
+		"created-toast": "Project created successfully",
+		"error-toast": "Failed to create project",
+		"empty-name": "Imagine identifying a project without a name!",
+		"tab-create": "New project",
+		"tab-import": "Import",
+		"import-file": "Export file",
+		"import-file-help": "Drag and drop a JSON file or click to browse.",
+		"import-project": "Import project",
+		"imported-toast": "Project imported successfully",
+		"import-error-toast": "Failed to import project",
+		"import-invalid-file": "This file is not a valid project export"
+	},
+
+	"general": {
+		"saved-toast": "Project updated successfully"
+	},
+
+	"collaborators": {
+		"not-found": "No collaborators found",
+		"loading": "Loading…",
+		"invited": "Invited",
+		"invite-expired": "Invite expired",
+
+		"invite": {
+			"button": "Invite",
+			"title": "Invite a collaborator",
+			"description": "Invite a user to collaborate on this project. The invite expires after 7 days.",
+			"user-label": "User",
+			"role-label": "Roles",
+			"role-placeholder": "Add role…",
+			"no-roles-found": "No roles found",
+			"no-role-description": "Without roles, these users will have no permissions when they accept the invite.",
+			"cancel": "Cancel",
+			"send": "Send invite",
+			"sent-toast": "Invite sent",
+			"duplicate-toast": "This user already has a pending invite for this project",
+			"error-toast": "Failed to send invite"
+		},
+
+		"direct": {
+			"title": "Collaborators",
+			"description": "Users explicitly added to this project."
+		},
+
+		"indirect": {
+			"title": "Indirect collaborators",
+			"description": "Users involved through tasks in this project."
+		},
+
+		"columns": {
+			"name": "Name",
+			"email": "Email",
+			"type": "Type"
+		},
+
+		"types": {
+			"task": "Task Collaborator"
+		},
+
+		"pagination": {
+			"showing": "Showing {{rangeStart}}–{{rangeEnd}} of {{total}}"
+		}
+	},
+
+	"fields": {
+		"statuses": {
+			"title": "Statuses",
+			"description": "The statuses tasks within this project can have.",
+			"loading": "Loading…",
+			"not-found": "No statuses found",
+			"add": "Add status",
+			"create-title": "New status",
+			"edit-title": "Edit status",
+			"dialog-description": "Statuses are shown as a badge on tasks, with a name, color and icon.",
+			"name-label": "Name",
+			"name-placeholder": "In Review",
+			"color-label": "Color",
+			"icon-label": "Icon",
+			"final-label": "Final status",
+			"final-description": "Tasks with this status are considered completed.",
+			"cancel": "Cancel",
+			"create": "Create status",
+			"save": "Save",
+			"created-toast": "Status created",
+			"updated-toast": "Status updated",
+			"error-toast": "Something went wrong",
+
+			"columns": {
+				"name": "Name",
+				"final": "Final"
+			},
+
+			"delete": {
+				"title": "Delete status",
+				"description": "This will permanently delete the status “{{name}}”. Any task using this status will have its status removed. This action cannot be undone.",
+				"confirm": "Delete",
+				"deleted-toast": "Status deleted"
+			}
+		},
+		"custom": {
+			"list-title": "Fields",
+			"type-descriptions": {
+				"text": "Tasks can hold a line of text for this field.",
+				"number": "Tasks can hold a number for this field.",
+				"date": "Tasks can hold a date for this field.",
+				"checkbox": "Tasks can be checked or unchecked for this field.",
+				"select": "Tasks can have one of these options.",
+				"tags": "Tasks can have any number of these options.",
+				"url": "Tasks can hold a link for this field."
+			},
+			"add": "Add field",
+			"create-title": "New field",
+			"edit-title": "Edit field",
+			"dialog-description": "A custom field adds an extra value to every task in this project.",
+			"name-label": "Name",
+			"name-placeholder": "Estimate",
+			"type-label": "Type",
+			"type-fixed": "The type of a field can't be changed after it is created.",
+			"multiple-label": "Allow multiple",
+			"multiple-description": "Tasks can have any number of the options instead of one.",
+			"cancel": "Cancel",
+			"create": "Create field",
+			"save": "Save",
+			"created-toast": "Field created",
+			"updated-toast": "Field updated",
+			"error-toast": "Something went wrong",
+			"settings": {
+				"title": "Settings",
+				"range-label": "Date range",
+				"range-description": "Tasks hold a start and an end date instead of a single date.",
+				"option-order-label": "Option order",
+				"option-order-description": "The order the options are shown in when picking one and when grouping tasks.",
+				"option-order": {
+					"custom": "Custom order",
+					"alphabetical": "Alphabetical"
+				},
+				"none-title": "Nothing to set up",
+				"none-description": "This field works as it is. Add it as a column to a task list to start filling it in."
+			},
+			"types": {
+				"text": "Text",
+				"number": "Number",
+				"date": "Date",
+				"checkbox": "Checkbox",
+				"select": "Select",
+				"tags": "Select",
+				"url": "Link"
+			},
+			"delete": {
+				"title": "Delete field",
+				"description": "This will permanently delete the field “{{name}}” and the value every task has for it. This action cannot be undone.",
+				"confirm": "Delete",
+				"deleted-toast": "Field deleted"
+			},
+			"options": {
+				"title": "Options",
+				"reorder": "Reorder option",
+				"add": "Add option",
+				"new-placeholder": "Option name",
+				"change-color": "Change color",
+				"create-title": "New option",
+				"edit-title": "Edit option",
+				"dialog-description": "Options are shown as a badge on tasks, with a name, color and icon.",
+				"name-placeholder": "In progress",
+				"color-label": "Color",
+				"icon-label": "Icon",
+				"create": "Create option",
+				"created-toast": "Option created",
+				"updated-toast": "Option updated",
+				"delete": {
+					"title": "Delete option",
+					"description": "This will permanently delete the option “{{name}}”. Any task using this option will have it removed. This action cannot be undone.",
+					"confirm": "Delete",
+					"deleted-toast": "Option deleted"
+				}
+			}
+		}
+	},
+
+	"tabs": {
+		"rename": "Rename page",
+		"change-icon": "Change icon",
+		"update-error-toast": "Failed to update page",
+		"delete": {
+			"label": "Delete page",
+			"title": "Delete page",
+			"description": "This will permanently delete the page “{{title}}”. This action cannot be undone.",
+			"confirm": "Delete",
+			"deleted-toast": "Page deleted",
+			"error-toast": "Failed to delete page"
+		},
+		"add": "Add page",
+		"empty": {
+			"title": "Let's set up your project",
+			"description": "Pages are where your work lives. Start with a board, list, planner, files or notepad and add more whenever you need them.",
+			"create": "Create your first page",
+			"title-no-permission": "Nothing here yet",
+			"description-no-permission": "This project doesn't have any pages yet. Once they're added, you'll find them right here."
+		},
+		"overview": "Overview",
+		"board": "Board",
+		"list": "List",
+		"planner": "Planner",
+		"files": "Files",
+		"notepad": "Notepad"
+	},
+
+	"overview": {
+		"description": "Project description",
+		"stats": {
+			"progress": "Progress",
+			"progress-subtext": "{{closed}} of {{total}} tasks closed"
+		},
+		"statuses": {
+			"title": "Tasks by status",
+			"description": "Where all work in this project currently stands"
+		},
+		"details": {
+			"title": "Details",
+			"created": "Created",
+			"pages": "Pages",
+			"members": "Members",
+			"storage": "Storage used"
+		},
+		"deadlines": {
+			"title": "Upcoming deadlines",
+			"description": "Open tasks that are overdue or due in the next two weeks",
+			"empty": {
+				"title": "No upcoming deadlines",
+				"description": "No open tasks in this project are overdue or due in the next two weeks."
+			}
+		},
+		"members": {
+			"title": "Team",
+			"description": "Open work per member",
+			"workload": "{{open}} open · {{completed}} completed this week"
+		}
+	},
+
+	"danger-zone": {
+		"title": "Danger Zone",
+		"archive-title": "Archive project",
+		"archive-description": "Archiving hides the project from active views. You can restore it later.",
+		"archive-button": "Archive",
+		"archive-confirm-title": "Archive this project?",
+		"archive-confirm-description": "The project will be hidden from everyone and no one will receive notifications about it anymore. You can unarchive it at any time.",
+		"archived-toast": "Project archived",
+		"delete-title": "Delete project",
+		"delete-description": "Deleting will move the project to the trash. It will be automatically and irreversibly deleted after {{retentionDays}} days.",
+		"delete-button": "Delete",
+		"delete-confirm-title": "Delete {{name}}?",
+		"delete-confirm-description": "The project moves to the trash for {{retentionDays}} days and can be restored during that time. After that, the project and all of its data are permanently deleted, including tasks linked only to this project.",
+		"delete-confirm-tasks": "Tasks",
+		"delete-confirm-tasks-value": "{{open}} open, {{done}} done",
+		"delete-confirm-collaborators": "Collaborators",
+		"delete-confirm-collaborators-value_one": "{{count}} loses access",
+		"delete-confirm-collaborators-value_other": "{{count}} lose access",
+		"delete-confirm-files": "Files",
+		"delete-confirm-files-value_one": "{{count}} file, {{size}}",
+		"delete-confirm-files-value_other": "{{count}} files, {{size}}",
+		"delete-confirm-events": "Planner events",
+		"delete-confirm-events-value_one": "{{count}} event",
+		"delete-confirm-events-value_other": "{{count}} events",
+		"delete-confirm-type-name": "Type <name>{{name}}</name> to confirm",
+		"delete-confirm-type-name-hint": "Type the name exactly, capitals included.",
+		"delete-confirm-button": "Delete project",
+		"trashed-toast": "Project moved to trash",
+		"restored-toast": "Project restored"
+	}
+}
