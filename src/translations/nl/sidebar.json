@@ -1,0 +1,15 @@
+{
+	"dashboard": "Dashboard",
+	"projects": "Projecten",
+	"tasks": "Taken",
+	"planner": "Planner",
+	"pinned-projects": "Favoriete projecten",
+	"pinned-projects-empty": "Voeg projecten toe om ze hier snel terug te vinden",
+	"pin-project": "Project toevoegen aan favorieten",
+	"unpin-project": "Verwijder uit favorieten",
+	"notifications": "Meldingen",
+	"notifications-all": "Alles",
+	"notifications-unread": "Ongelezen",
+	"notifications-empty": "Je bent helemaal bij",
+	"notifications-empty-description": "Nieuwe meldingen verschijnen hier."
+}
