@@ -1,0 +1,141 @@
+{
+	"profile": {
+		"saved-toast": "Your profile was successfully updated!",
+		"error-toast": "An error occured while updating your profile."
+	},
+	"notifications": {
+		"title": "Notification preferences",
+		"description": "Choose how you want to be notified for each type of activity.",
+		"notification": "Notification",
+		"inapp": "In app",
+		"email": "Email",
+		"no-results": "No notification types found",
+		"toggle-type": "Toggle {{type}} notifications for {{channel}}",
+		"groups": {
+			"task": "Tasks",
+			"project": "Projects"
+		},
+		"events": {
+			"task.comment": "New comment",
+			"task.comment_mention": "Mentioned in a comment",
+			"task.collaborator_add": "Added as collaborator",
+			"task.assignee_set": "Assigned to a task",
+			"task.status_update": "Status changed",
+			"task.priority_update": "Priority changed",
+			"project.invite": "Invited to a project"
+		},
+		"saved-toast": "Your notification preferences were saved.",
+		"error-toast": "An error occurred while saving your notification preferences.",
+		"all-in-group": "All {{group}} notifications",
+		"reset-group": "Reset {{group}} notification settings",
+		"use-defaults": "Use my defaults",
+		"inherited": "Inherited",
+		"loading-inheritance": "Loading inherited preferences…",
+		"inheritance-error": "Could not load this task’s project preferences. Reopen this dialog to try again.",
+		"custom": "Custom",
+		"reset-cell": "Reset to inherited value",
+		"scoped": {
+			"project": {
+				"title": "Project notifications",
+				"description": "Override your notification preferences for this project."
+			},
+			"task": {
+				"title": "Task notifications",
+				"description": "Override your notification preferences for this task."
+			}
+		},
+		"discard": {
+			"title": "Discard changes?",
+			"description": "Your unsaved notification preference changes will be lost.",
+			"keep": "Keep editing",
+			"confirm": "Discard"
+		}
+	},
+	"appearance": {
+		"title": "Application appearance",
+		"subtitle": "Customize Laterite to make it feel truly yours",
+		"theme-variant": {
+			"title": "Theme variant",
+			"subtitle": "Select your preffered theme flavour"
+		},
+		"dark-chrome": {
+			"title": "Dark sidebar and topbar",
+			"subtitle": "Always use the dark variant for the sidebar and topbar"
+		},
+		"theme-card": {
+			"title": "Theme"
+		},
+		"task-list-card": {
+			"title": "Task lists"
+		},
+		"task-list-view": {
+			"title": "Task list view",
+			"subtitle": "Choose how task lists are drawn",
+			"sheet": "Sheet",
+			"boxed": "Boxed",
+			"open": "Open"
+		},
+		"task-list-density": {
+			"title": "Task rows",
+			"subtitle": "Choose how much every task shows",
+			"compact": "Compact",
+			"detailed": "Detailed"
+		},
+		"task-list-checkboxes": {
+			"title": "Task checkboxes",
+			"subtitle": "Show a checkbox in front of every task to close it"
+		},
+		"theme": {
+			"title": "Themes",
+			"subtitle": "Select a theme or upload your own",
+			"select": {
+				"placeholder": "Select a theme",
+				"empty": "No themes found"
+			}
+		}
+	},
+	"organisation": {
+		"general-card": "General",
+		"branding-card": "Branding",
+		"login-card": "Login page",
+		"name": {
+			"title": "Organisation name",
+			"subtitle": "The name shown throughout Laterite",
+			"placeholder": "Organisation name"
+		},
+		"logo": {
+			"title": "Logo",
+			"subtitle": "Shown on the login page and in emails. The dark version is optional and replaces the logo when a dark theme is active. Cropped to a wide 4:1 ratio",
+			"light": "Light",
+			"dark": "Dark",
+			"crop-title": "Crop logo"
+		},
+		"logo-dark": {
+			"title": "Dark mode logo",
+			"crop-title": "Crop dark mode logo"
+		},
+		"favicon": {
+			"title": "Favicon",
+			"subtitle": "Shown in the browser tab",
+			"crop-title": "Crop favicon"
+		},
+		"default-theme": {
+			"title": "Default theme",
+			"subtitle": "The theme new users start with. They can still pick their own"
+		},
+		"auth-photos": {
+			"title": "Login page photos",
+			"subtitle": "A random one is shown next to the login form. Without photos, a stock photo is shown",
+			"upload": "Upload photos",
+			"remove": "Remove photo"
+		},
+		"upload": "Upload image",
+		"remove": "Remove image",
+		"crop": {
+			"zoom": "Zoom",
+			"confirm": "Apply"
+		},
+		"saved-toast": "Organisation settings saved.",
+		"error-toast": "An error occurred while saving the organisation settings."
+	}
+}
