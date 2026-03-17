@@ -1,0 +1,23 @@
+{
+	"projects": {
+		"projects": "Projecten",
+		"overview": "Overzicht",
+		"board": "Bord",
+		"list": "Taken",
+		"files": "Bestanden",
+		"settings": "Instellingen",
+		"general": "Algemeen",
+		"collaborators": "Medewerkers",
+		"roles": "Rollen",
+		"fields": "Velden"
+	},
+	"settings": {
+		"settings": "Instellingen",
+		"appearance": "Uiterlijk",
+		"profile": "Profiel",
+		"notifications": "Meldingen",
+		"users": "Gebruikers",
+		"roles": "Rollen",
+		"organisation": "Organisatie"
+	}
+}
