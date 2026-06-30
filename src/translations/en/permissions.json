@@ -1,0 +1,191 @@
+{
+	"projects": {
+		"label": "Projects",
+		"read": {
+			"title": "View projects",
+			"description": "Grants access to view projects on this Laterite server."
+		},
+		"create": {
+			"title": "Create projects",
+			"description": "Allows creating new projects on this Laterite server."
+		},
+		"update": {
+			"title": "Edit projects",
+			"description": "Allows modifying the details of existing projects."
+		},
+		"delete": {
+			"title": "Delete projects",
+			"description": "Allows moving projects to the trash, where they are irreversibly deleted after 30 days."
+		},
+		"set-status": {
+			"title": "Change project status",
+			"description": "Allows changing the status of a project."
+		},
+		"view-collaborators": {
+			"title": "View project collaborators",
+			"description": "Allows viewing the collaborators assigned to a project."
+		},
+		"manage-collaborators": {
+			"title": "Manage project collaborators",
+			"description": "Allows adding or removing collaborators from a project."
+		},
+		"create-pages": {
+			"title": "Create project pages",
+			"description": "Allows creating new pages within a project."
+		},
+		"update-pages": {
+			"title": "Update project pages",
+			"description": "Allows modifying the pages of a project."
+		},
+		"delete-pages": {
+			"title": "Delete project pages",
+			"description": "Allows deleting pages from a project."
+		}
+	},
+	"tasks": {
+		"label": "Tasks",
+		"read": {
+			"title": "View tasks",
+			"description": "Grants access to view tasks within projects."
+		},
+		"create": {
+			"title": "Create tasks",
+			"description": "Allows creating new tasks within projects."
+		},
+		"update": {
+			"title": "Edit tasks",
+			"description": "Allows modifying the details of existing tasks."
+		},
+		"delete": {
+			"title": "Delete tasks",
+			"description": "Allows moving tasks to the trash, where they are irreversibly deleted after 30 days."
+		},
+		"set-status": {
+			"title": "Change task status",
+			"description": "Allows changing the status of a task."
+		},
+		"set-field": {
+			"title": "Change task fields",
+			"description": "Allows changing the value of a custom field on a task."
+		},
+		"comment": {
+			"title": "Comment on tasks",
+			"description": "Allows posting comments on tasks."
+		}
+	},
+	"fields": {
+		"label": "Fields",
+		"read": {
+			"title": "View fields",
+			"description": "Allows viewing statuses and custom fields."
+		},
+		"create": {
+			"title": "Create fields",
+			"description": "Allows creating new statuses and custom fields."
+		},
+		"update": {
+			"title": "Edit fields",
+			"description": "Allows modifying statuses and custom fields."
+		},
+		"delete": {
+			"title": "Delete fields",
+			"description": "Allows deleting statuses and custom fields."
+		}
+	},
+	"files": {
+		"label": "Files",
+		"read": {
+			"title": "View files",
+			"description": "Allows viewing all files. Without this permission users only see files they created themselves."
+		},
+		"create": {
+			"title": "Create files",
+			"description": "Allows uploading files and creating notes."
+		},
+		"update": {
+			"title": "Edit files",
+			"description": "Allows modifying files."
+		},
+		"delete": {
+			"title": "Delete files",
+			"description": "Allows deleting files."
+		}
+	},
+	"users": {
+		"label": "Users",
+		"create": {
+			"title": "Create users",
+			"description": "Allows inviting new users to this Laterite server."
+		},
+		"read": {
+			"title": "View users",
+			"description": "Grants access to view users on this Laterite server."
+		},
+		"update": {
+			"title": "Edit users",
+			"description": "Allows modifying the details of existing users."
+		},
+		"grant-permissions": {
+			"title": "Grant permissions",
+			"description": "Allows granting permissions to other users."
+		},
+		"revoke-permissions": {
+			"title": "Revoke permissions",
+			"description": "Allows revoking permissions from other users."
+		},
+		"read-permissions": {
+			"title": "View user permissions",
+			"description": "Allows viewing the permissions assigned to users."
+		},
+		"read-risk": {
+			"title": "View risk data",
+			"description": "Allows viewing the risk score and recorded risk events of users."
+		},
+		"block": {
+			"title": "Block users",
+			"description": "Allows blocking users from signing in, and lifting that block."
+		}
+	},
+	"roles": {
+		"label": "Roles",
+		"read": {
+			"title": "View roles",
+			"description": "Grants access to view roles on this Laterite server."
+		},
+		"create": {
+			"title": "Create roles",
+			"description": "Allows creating new roles on this Laterite server."
+		},
+		"update": {
+			"title": "Edit roles",
+			"description": "Allows modifying the details of existing roles."
+		},
+		"delete": {
+			"title": "Delete roles",
+			"description": "Allows deleting existing roles."
+		}
+	},
+	"settings": {
+		"label": "Settings",
+		"read": {
+			"title": "View settings",
+			"description": "Grants access to view the instance-wide settings of this Laterite server."
+		},
+		"update": {
+			"title": "Edit settings",
+			"description": "Allows modifying the instance-wide settings of this Laterite server."
+		},
+		"update-organisation": {
+			"title": "Edit organisation",
+			"description": "Allows changing the organisation name, logo and favicon."
+		}
+	},
+	"search": {
+		"no_results": "No permissions found for this search."
+	},
+
+	"inherited": {
+		"label": "Inherited",
+		"description": "Granted globally to this user and cannot be changed here."
+	}
+}

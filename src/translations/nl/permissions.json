@@ -1,0 +1,191 @@
+{
+	"projects": {
+		"label": "Projecten",
+		"read": {
+			"title": "Projecten bekijken",
+			"description": "Geeft toegang om projecten op deze Laterite-server te bekijken."
+		},
+		"create": {
+			"title": "Projecten aanmaken",
+			"description": "Maakt het mogelijk om nieuwe projecten aan te maken op deze Laterite-server."
+		},
+		"update": {
+			"title": "Projecten bewerken",
+			"description": "Maakt het mogelijk om de gegevens van bestaande projecten te wijzigen."
+		},
+		"delete": {
+			"title": "Projecten verwijderen",
+			"description": "Maakt het mogelijk om projecten naar de prullenbak te verplaatsen, waar ze na 30 dagen onherroepelijk worden verwijderd."
+		},
+		"set-status": {
+			"title": "Projectstatus wijzigen",
+			"description": "Maakt het mogelijk om de status van een project te wijzigen."
+		},
+		"view-collaborators": {
+			"title": "Projectmedewerkers bekijken",
+			"description": "Maakt het mogelijk om de medewerkers van een project te bekijken."
+		},
+		"manage-collaborators": {
+			"title": "Projectmedewerkers beheren",
+			"description": "Maakt het mogelijk om medewerkers aan een project toe te voegen of te verwijderen."
+		},
+		"create-pages": {
+			"title": "Projectpagina's aanmaken",
+			"description": "Maakt het mogelijk om nieuwe pagina's binnen een project aan te maken."
+		},
+		"update-pages": {
+			"title": "Projectpagina's bijwerken",
+			"description": "Maakt het mogelijk om de pagina's van een project te wijzigen."
+		},
+		"delete-pages": {
+			"title": "Projectpagina's verwijderen",
+			"description": "Maakt het mogelijk om pagina's van een project te verwijderen."
+		}
+	},
+	"tasks": {
+		"label": "Taken",
+		"read": {
+			"title": "Taken bekijken",
+			"description": "Geeft toegang om taken binnen projecten te bekijken."
+		},
+		"create": {
+			"title": "Taken aanmaken",
+			"description": "Maakt het mogelijk om nieuwe taken binnen projecten aan te maken."
+		},
+		"update": {
+			"title": "Taken bewerken",
+			"description": "Maakt het mogelijk om de gegevens van bestaande taken te wijzigen."
+		},
+		"delete": {
+			"title": "Taken verwijderen",
+			"description": "Maakt het mogelijk om taken naar de prullenbak te verplaatsen, waar ze na 30 dagen onherroepelijk worden verwijderd."
+		},
+		"set-status": {
+			"title": "Taakstatus wijzigen",
+			"description": "Maakt het mogelijk om de status van een taak te wijzigen."
+		},
+		"set-field": {
+			"title": "Taakvelden wijzigen",
+			"description": "Maakt het mogelijk om de waarde van een aangepast veld op een taak te wijzigen."
+		},
+		"comment": {
+			"title": "Reageren op taken",
+			"description": "Maakt het mogelijk om reacties op taken te plaatsen."
+		}
+	},
+	"fields": {
+		"label": "Velden",
+		"read": {
+			"title": "Velden bekijken",
+			"description": "Maakt het mogelijk om statussen en aangepaste velden te bekijken."
+		},
+		"create": {
+			"title": "Velden aanmaken",
+			"description": "Maakt het mogelijk om nieuwe statussen en aangepaste velden aan te maken."
+		},
+		"update": {
+			"title": "Velden bewerken",
+			"description": "Maakt het mogelijk om statussen en aangepaste velden te wijzigen."
+		},
+		"delete": {
+			"title": "Velden verwijderen",
+			"description": "Maakt het mogelijk om statussen en aangepaste velden te verwijderen."
+		}
+	},
+	"files": {
+		"label": "Bestanden",
+		"read": {
+			"title": "Bestanden bekijken",
+			"description": "Maakt het mogelijk om alle bestanden te bekijken. Zonder deze machtiging zien gebruikers alleen bestanden die ze zelf hebben aangemaakt."
+		},
+		"create": {
+			"title": "Bestanden aanmaken",
+			"description": "Maakt het mogelijk om bestanden te uploaden en notities aan te maken."
+		},
+		"update": {
+			"title": "Bestanden bewerken",
+			"description": "Maakt het mogelijk om bestanden te wijzigen."
+		},
+		"delete": {
+			"title": "Bestanden verwijderen",
+			"description": "Maakt het mogelijk om bestanden te verwijderen."
+		}
+	},
+	"users": {
+		"label": "Gebruikers",
+		"create": {
+			"title": "Gebruikers aanmaken",
+			"description": "Maakt het mogelijk om nieuwe gebruikers uit te nodigen voor deze Laterite-server."
+		},
+		"read": {
+			"title": "Gebruikers bekijken",
+			"description": "Geeft toegang om gebruikers op deze Laterite-server te bekijken."
+		},
+		"update": {
+			"title": "Gebruikers bewerken",
+			"description": "Maakt het mogelijk om de gegevens van bestaande gebruikers te wijzigen."
+		},
+		"grant-permissions": {
+			"title": "Rechten verlenen",
+			"description": "Maakt het mogelijk om rechten aan andere gebruikers te verlenen."
+		},
+		"revoke-permissions": {
+			"title": "Rechten intrekken",
+			"description": "Maakt het mogelijk om rechten van andere gebruikers in te trekken."
+		},
+		"read-permissions": {
+			"title": "Gebruikersrechten bekijken",
+			"description": "Maakt het mogelijk om de aan gebruikers toegekende rechten te bekijken."
+		},
+		"read-risk": {
+			"title": "Risicogegevens bekijken",
+			"description": "Maakt het mogelijk om de risicoscore en vastgelegde risicogebeurtenissen van gebruikers te bekijken."
+		},
+		"block": {
+			"title": "Gebruikers blokkeren",
+			"description": "Maakt het mogelijk om gebruikers te blokkeren zodat ze niet kunnen inloggen, en die blokkade op te heffen."
+		}
+	},
+	"roles": {
+		"label": "Rollen",
+		"read": {
+			"title": "Rollen bekijken",
+			"description": "Geeft toegang om rollen op deze Laterite-server te bekijken."
+		},
+		"create": {
+			"title": "Rollen aanmaken",
+			"description": "Maakt het mogelijk om nieuwe rollen aan te maken op deze Laterite-server."
+		},
+		"update": {
+			"title": "Rollen bewerken",
+			"description": "Maakt het mogelijk om de gegevens van bestaande rollen te wijzigen."
+		},
+		"delete": {
+			"title": "Rollen verwijderen",
+			"description": "Maakt het mogelijk om bestaande rollen te verwijderen."
+		}
+	},
+	"settings": {
+		"label": "Instellingen",
+		"read": {
+			"title": "Instellingen bekijken",
+			"description": "Geeft toegang tot de instellingen van deze Laterite-server."
+		},
+		"update": {
+			"title": "Instellingen bewerken",
+			"description": "Staat toe om de instellingen van deze Laterite-server te wijzigen."
+		},
+		"update-organisation": {
+			"title": "Organisatie bewerken",
+			"description": "Staat toe om de naam, het logo en de favicon van de organisatie te wijzigen."
+		}
+	},
+	"search": {
+		"no_results": "Geen rechten gevonden voor deze zoekopdracht."
+	},
+
+	"inherited": {
+		"label": "Overgenomen",
+		"description": "Globaal verleend aan deze gebruiker en kan hier niet worden gewijzigd."
+	}
+}
