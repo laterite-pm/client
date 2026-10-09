@@ -1,0 +1,35 @@
+{
+	"not-found": "No roles found",
+	"new-role": "New role",
+	"association-type": "Applies to",
+	"only-in-project": "Only in",
+
+	"association-types": {
+		"global": "Entire workspace",
+		"project": "All projects",
+		"task": "All tasks"
+	},
+
+	"global": {
+		"description": "Create roles and browse the roles on this server."
+	},
+
+	"project": {
+		"title": "Project roles",
+		"description": "Create and browse the roles that can be assigned to project collaborators."
+	},
+
+	"dialog": {
+		"create-title": "Create role",
+		"create-description": "Give the role a name and choose its association type and permissions.",
+		"manage-title": "Manage role",
+		"manage-description": "Adjust this role's name, association type, and permissions.",
+		"name-placeholder": "Editor",
+		"all-projects-label": "Available in all projects",
+		"all-projects-description": "When off, this role can only be used within this project.",
+		"create-success": "Role created",
+		"create-error": "Failed to create role",
+		"update-success": "Role updated",
+		"update-error": "Failed to update role"
+	}
+}
