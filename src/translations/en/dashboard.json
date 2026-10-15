@@ -1,0 +1,56 @@
+{
+	"greeting": {
+		"night": "Good night, {{name}}",
+		"morning": "Good morning, {{name}}",
+		"afternoon": "Good afternoon, {{name}}",
+		"evening": "Good evening, {{name}}"
+	},
+	"fallback-name": "there",
+	"subtitle": "Here's what's happening across your workspace today.",
+	"new-task": "New task",
+	"stats": {
+		"open": "Open tasks",
+		"overdue": "Overdue tasks",
+		"completed": "Completed this week",
+		"activity": "Activity this week",
+		"due-this-week": "{{count}} due this week",
+		"vs-last-week": "{{difference}} vs last week",
+		"interactions-more_one": "{{count}} more interaction than last week",
+		"interactions-more_other": "{{count}} more interactions than last week",
+		"interactions-fewer_one": "{{count}} fewer interaction than last week",
+		"interactions-fewer_other": "{{count}} fewer interactions than last week"
+	},
+	"tasks": {
+		"title": "Your tasks",
+		"description": "Everything assigned to you",
+		"task": "Task",
+		"no-collaborators": "None",
+		"tabs": {
+			"overdue": "Overdue",
+			"upcoming": "Upcoming",
+			"completed": "Completed"
+		},
+		"empty": {
+			"overdue": {
+				"title": "Nothing is overdue",
+				"description": "Every task that has a due date is still on schedule."
+			},
+			"upcoming": {
+				"title": "No upcoming tasks",
+				"description": "You have no open tasks assigned to you right now."
+			},
+			"completed": {
+				"title": "Nothing completed yet",
+				"description": "Tasks you finish will show up here."
+			}
+		}
+	},
+	"activity": {
+		"title": "Recent activity",
+		"description": "Across all your projects and tasks",
+		"empty": {
+			"title": "No activity yet",
+			"description": "Changes to your projects and tasks will show up here."
+		}
+	}
+}
