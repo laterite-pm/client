@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+		<!-- The script at the bottom reloads the page; this covers browsers that do not run it. -->
+		<noscript><meta http-equiv="refresh" content="60" /></noscript>
+		<title>Laterite is down for maintenance</title>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='2' y1='30' x2='30' y2='2'%3E%3Cstop offset='0' stop-color='hsl(18 72%25 40%25)'/%3E%3Cstop offset='.5' stop-color='hsl(16 85%25 50%25)'/%3E%3Cstop offset='1' stop-color='hsl(12 92%25 56%25)'/%3E%3C/linearGradient%3E%3Cmask id='h'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23fff'/%3E%3Ccircle cx='11.2' cy='9.6' r='5' fill='%23000'/%3E%3Ccircle cx='24.4' cy='13.8' r='2.5' fill='%23000'/%3E%3Ccircle cx='18.4' cy='23.6' r='4.1' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='url(%23b)' mask='url(%23h)'/%3E%3C/svg%3E"
+		/>
+
+		<style>
+			/* The "light" and "dark" variants of the app's default theme. */
+			:root {
+				--theme-0: hsl(220 33% 99%);
+				--theme-200: hsl(220 20% 95%);
+				--theme-600: hsl(220 12% 75%);
+				--theme-700: hsl(220 10% 55%);
+				--theme-900: hsl(220 15% 25%);
+				--theme-1000: hsl(220 20% 15%);
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--theme-0: hsl(222 16% 5%);
+					--theme-200: hsl(222 16% 10%);
+					--theme-600: hsl(220 12% 28%);
+					--theme-700: hsl(220 12% 52%);
+					--theme-900: hsl(220 15% 80%);
+					--theme-1000: hsl(220 30% 95%);
+				}
+			}
+
+			*,
+			::before,
+			::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				-webkit-font-smoothing: antialiased;
+			}
+
+			body {
+				margin: 0;
+				background: var(--theme-0);
+				color: var(--theme-900);
+				font-family:
+					ui-sans-serif,
+					system-ui,
+					-apple-system,
+					"Segoe UI",
+					Roboto,
+					"Helvetica Neue",
+					Arial,
+					sans-serif;
+				line-height: 1.5;
+			}
+
+			::selection {
+				background: color-mix(in srgb, hsl(16 85% 50%) 30%, transparent);
+			}
+
+			.page {
+				/* Clips the ripples, which are wider than a phone screen. */
+				position: relative;
+				overflow: hidden;
+				min-height: 100vh;
+				min-height: 100dvh;
+				display: grid;
+				grid-template-rows: auto 1fr;
+				justify-items: center;
+				padding: 2.5rem 1.5rem;
+				text-align: center;
+			}
+
+			.wordmark {
+				display: block;
+				height: 22px;
+				width: auto;
+				fill: var(--theme-1000);
+			}
+
+			main {
+				width: 100%;
+				max-width: 30rem;
+				align-self: center;
+				/* Matches the header, so the content sits in the middle of the page instead of the space below the header. */
+				padding: 3rem 0 calc(3rem + 22px);
+			}
+
+			.loader {
+				position: relative;
+				width: 76px;
+				height: 76px;
+				margin: 0 auto 1.75rem;
+			}
+
+			.loader svg {
+				display: block;
+				fill: var(--theme-1000);
+			}
+
+			/*
+			 * The loader from the app: the middle slab of the mark slides along the cuts from one side to the
+			 * other while the outer slabs lean the other way. One end is the mark.
+			 */
+			.loader-disk {
+				transform-origin: 16px 16px;
+				transform: rotate(-20deg) scale(0.8);
+			}
+
+			.loader-slab {
+				animation: loader-slab 1.8s infinite;
+			}
+
+			.loader-outer {
+				animation: loader-outer 1.8s infinite;
+			}
+
+			/* A short arc circling the mark. */
+			.loader-arc {
+				fill: none;
+				stroke: var(--theme-1000);
+				transform-origin: 16px 16px;
+				stroke-width: 1.2px;
+				stroke-linecap: round;
+				stroke-dasharray: 22 200;
+				animation: loader-arc 1.2s linear infinite;
+			}
+
+			@keyframes loader-slab {
+				0%,
+				12% {
+					transform: translateX(3.65px);
+					animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+				}
+
+				50%,
+				62% {
+					transform: translateX(-3.65px);
+					animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+				}
+
+				100% {
+					transform: translateX(3.65px);
+				}
+			}
+
+			@keyframes loader-outer {
+				0%,
+				12% {
+					transform: translateX(-0.7px);
+					animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+				}
+
+				50%,
+				62% {
+					transform: translateX(0.7px);
+					animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.25);
+				}
+
+				100% {
+					transform: translateX(-0.7px);
+				}
+			}
+
+			@keyframes loader-arc {
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			/*
+			 * The app's dot pattern, only visible where a ripple passes. A ripple leaves the loader every
+			 * time its slab lands on a side and fades out on the way, keeping the loader itself clear.
+			 */
+			.ripples {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				z-index: -1;
+				width: 1100px;
+				height: 1100px;
+				translate: -50% -50%;
+				opacity: 0.7;
+				pointer-events: none;
+				-webkit-mask-image: radial-gradient(closest-side, transparent 8%, #000 26%, transparent 100%);
+				mask-image: radial-gradient(closest-side, transparent 8%, #000 26%, transparent 100%);
+			}
+
+			.ripples::before {
+				--ring: radial-gradient(closest-side, transparent 70%, #000 86%, transparent 100%);
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: radial-gradient(var(--theme-600) 1.5px, transparent 0) center / 10px 10px;
+				-webkit-mask: var(--ring), var(--ring), var(--ring);
+				mask: var(--ring), var(--ring), var(--ring);
+				-webkit-mask-repeat: no-repeat;
+				mask-repeat: no-repeat;
+				-webkit-mask-position: center;
+				mask-position: center;
+				-webkit-mask-size:
+					40% 40%,
+					72% 72%,
+					100% 100%;
+				mask-size:
+					40% 40%,
+					72% 72%,
+					100% 100%;
+				animation: ripples 0.9s linear infinite;
+			}
+
+			/* Three rings, each growing to where the next one starts, so the loop reads as rings that keep travelling outwards. */
+			@keyframes ripples {
+				from {
+					-webkit-mask-size:
+						0 0,
+						40% 40%,
+						72% 72%;
+					mask-size:
+						0 0,
+						40% 40%,
+						72% 72%;
+				}
+			}
+
+			h1 {
+				margin: 0;
+				color: var(--theme-1000);
+				font-size: 2rem;
+				line-height: 1.15;
+				font-weight: 600;
+				letter-spacing: -0.025em;
+				text-wrap: balance;
+			}
+
+			p {
+				margin: 0.75rem auto 0;
+				max-width: 26rem;
+				color: var(--theme-700);
+				line-height: 1.6;
+				text-wrap: pretty;
+			}
+
+			.retry {
+				margin-top: 2rem;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.875rem;
+				color: var(--theme-700);
+				font-size: 0.875rem;
+			}
+
+			#countdown {
+				color: var(--theme-900);
+				font-variant-numeric: tabular-nums;
+			}
+
+			/* The app's outline button. */
+			.retry a {
+				height: 2rem;
+				padding: 0 0.625rem;
+				display: inline-flex;
+				align-items: center;
+				border: 1px solid var(--theme-600);
+				border-radius: 0.5rem;
+				color: var(--theme-900);
+				font-weight: 500;
+				text-decoration: none;
+				white-space: nowrap;
+				transition: background-color 0.15s;
+			}
+
+			.retry a:hover {
+				background: var(--theme-200);
+			}
+
+			.retry a:focus-visible {
+				outline: 2px solid var(--theme-700);
+				outline-offset: 2px;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				/* Paused on its first frame, which is the mark. */
+				.loader-slab,
+				.loader-outer {
+					animation-play-state: paused;
+				}
+
+				.loader-arc {
+					animation: none;
+					opacity: 0;
+				}
+
+				.ripples::before {
+					animation: none;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="page">
+			<header>
+				<svg class="wordmark" viewBox="0 0 115 25" role="img" aria-label="Laterite">
+					<circle cx="6.2" cy="6.1" r="5" />
+					<circle cx="19.4" cy="10.3" r="2.5" />
+					<circle cx="13.4" cy="20.1" r="4.1" />
+					<path
+						transform="translate(29.39 21.01) scale(0.02282)"
+						d="M66 0V-745H221V-135H536V0ZM756.31 12Q697.31 12 654.31 -7Q611.31 -26 588.31 -61.5Q565.31 -97 565.31 -146Q565.31 -192 586.31 -227.5Q607.31 -263 650.81 -287Q694.31 -311 759.31 -321L926.31 -348V-238L786.31 -213Q754.31 -207 737.31 -192.5Q720.31 -178 720.31 -151Q720.31 -126 739.31 -112Q758.31 -98 786.31 -98Q823.31 -98 851.31 -114Q879.31 -130 894.81 -157.5Q910.31 -185 910.31 -218V-360Q910.31 -391 885.81 -412Q861.31 -433 819.31 -433Q779.31 -433 748.81 -411Q718.31 -389 704.31 -353L584.31 -410Q600.31 -456 635.31 -489Q670.31 -522 719.31 -540Q768.31 -558 826.31 -558Q895.31 -558 948.31 -533Q1001.31 -508 1030.81 -463.5Q1060.31 -419 1060.31 -360V0H920.31V-88L954.31 -94Q930.31 -58 901.31 -34.5Q872.31 -11 836.31 0.5Q800.31 12 756.31 12ZM1408.61 6Q1309.61 6 1255.11 -47.5Q1200.61 -101 1200.61 -197V-416H1108.61V-546H1113.61Q1155.61 -546 1178.11 -567Q1200.61 -588 1200.61 -630V-670H1350.61V-546H1478.61V-416H1350.61V-207Q1350.61 -179 1360.61 -160.5Q1370.61 -142 1391.61 -133Q1412.61 -124 1443.61 -124Q1450.61 -124 1459.61 -125Q1468.61 -126 1478.61 -127V0Q1463.61 2 1444.61 4Q1425.61 6 1408.61 6ZM1814.92 12Q1727.92 12 1663.92 -26.5Q1599.92 -65 1564.92 -130Q1529.92 -195 1529.92 -274Q1529.92 -356 1566.42 -420Q1602.92 -484 1664.92 -521Q1726.92 -558 1804.92 -558Q1869.92 -558 1919.92 -537.5Q1969.92 -517 2004.42 -480Q2038.92 -443 2056.92 -394.5Q2074.92 -346 2074.92 -289Q2074.92 -273 2073.42 -257.5Q2071.92 -242 2067.92 -231H1658.92V-341H1982.92L1911.92 -289Q1921.92 -332 1910.92 -365.5Q1899.92 -399 1872.42 -418.5Q1844.92 -438 1804.92 -438Q1765.92 -438 1737.92 -419Q1709.92 -400 1695.92 -363Q1681.92 -326 1684.92 -273Q1680.92 -227 1695.92 -192Q1710.92 -157 1741.92 -137.5Q1772.92 -118 1816.92 -118Q1856.92 -118 1885.42 -134Q1913.92 -150 1929.92 -178L2049.92 -121Q2033.92 -81 1999.42 -51Q1964.92 -21 1917.92 -4.5Q1870.92 12 1814.92 12ZM2148.23 0V-546H2288.23V-415L2278.23 -434Q2296.23 -503 2337.73 -527.5Q2379.23 -552 2436.23 -552H2468.23V-422H2421.23Q2366.23 -422 2332.23 -388.5Q2298.23 -355 2298.23 -294V0ZM2519.54 0V-546H2669.54V0ZM2519.54 -595V-745H2669.54V-595ZM3027.84 6Q2928.84 6 2874.34 -47.5Q2819.84 -101 2819.84 -197V-416H2727.84V-546H2732.84Q2774.84 -546 2797.34 -567Q2819.84 -588 2819.84 -630V-670H2969.84V-546H3097.84V-416H2969.84V-207Q2969.84 -179 2979.84 -160.5Q2989.84 -142 3010.84 -133Q3031.84 -124 3062.84 -124Q3069.84 -124 3078.84 -125Q3087.84 -126 3097.84 -127V0Q3082.84 2 3063.84 4Q3044.84 6 3027.84 6ZM3434.15 12Q3347.15 12 3283.15 -26.5Q3219.15 -65 3184.15 -130Q3149.15 -195 3149.15 -274Q3149.15 -356 3185.65 -420Q3222.15 -484 3284.15 -521Q3346.15 -558 3424.15 -558Q3489.15 -558 3539.15 -537.5Q3589.15 -517 3623.65 -480Q3658.15 -443 3676.15 -394.5Q3694.15 -346 3694.15 -289Q3694.15 -273 3692.65 -257.5Q3691.15 -242 3687.15 -231H3278.15V-341H3602.15L3531.15 -289Q3541.15 -332 3530.15 -365.5Q3519.15 -399 3491.65 -418.5Q3464.15 -438 3424.15 -438Q3385.15 -438 3357.15 -419Q3329.15 -400 3315.15 -363Q3301.15 -326 3304.15 -273Q3300.15 -227 3315.15 -192Q3330.15 -157 3361.15 -137.5Q3392.15 -118 3436.15 -118Q3476.15 -118 3504.65 -134Q3533.15 -150 3549.15 -178L3669.15 -121Q3653.15 -81 3618.65 -51Q3584.15 -21 3537.15 -4.5Q3490.15 12 3434.15 12Z"
+					/>
+				</svg>
+			</header>
+
+			<main>
+				<div class="loader">
+					<div class="ripples"></div>
+					<svg viewBox="0 0 32 32" aria-hidden="true">
+						<circle class="loader-arc" cx="16" cy="16" r="14.6" />
+						<g class="loader-disk">
+							<path class="loader-outer" d="M16 4.5A11.5 11.5 0 0 1 26.48 11.26H5.52A11.5 11.5 0 0 1 16 4.5Z" />
+							<path class="loader-slab" d="M27.12 13.08A11.5 11.5 0 0 1 27.12 18.92H4.88A11.5 11.5 0 0 1 4.88 13.08Z" />
+							<path class="loader-outer" d="M26.48 20.74A11.5 11.5 0 0 1 16 27.5A11.5 11.5 0 0 1 5.52 20.74Z" />
+						</g>
+					</svg>
+				</div>
+
+				<h1>Down for maintenance</h1>
+				<p>We're working on Laterite right now, so the app is unavailable for a little while. Nothing you saved is affected.</p>
+
+				<div class="retry">
+					<span>Checking again in <span id="countdown">60</span>s</span>
+					<a href="">Try now</a>
+				</div>
+			</main>
+		</div>
+
+		<script>
+			const countdown = document.getElementById("countdown");
+			let secondsLeft = 60;
+
+			setInterval(() => {
+				secondsLeft -= 1;
+				if (secondsLeft === 0) location.reload();
+				if (secondsLeft >= 0) countdown.textContent = `${secondsLeft}`;
+			}, 1000);
+		</script>
+	</body>
+</html>

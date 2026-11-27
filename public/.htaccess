@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Wibo Kuipers
+# SPDX-License-Identifier: AGPL-3.0-only
+
+RewriteEngine On
+
+# Maintenance mode is on for as long as a file named "maintenance.on" exists next to this file.
+# Every request then gets maintenance.html with a 503, which also keeps search engines from indexing it.
+ErrorDocument 503 /maintenance.html
+RewriteCond %{DOCUMENT_ROOT}/maintenance.on -f
+RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+RewriteRule ^ - [R=503,L]
+
+<IfModule mod_headers.c>
+	Header always set Retry-After "60" "expr=%{REQUEST_STATUS} == 503"
+	Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} == 503"
+
+	# config.js holds the server address. Browsers must check it for changes on every load.
+	<Files "config.js">
+		Header set Cache-Control "no-cache"
+	</Files>
+</IfModule>
+
+# The app is a single page app: any path that is not a file is handled by its router.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
