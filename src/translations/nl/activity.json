@@ -1,0 +1,72 @@
+{
+	"tasks": {
+		"create": "<user></user> heeft deze taak aangemaakt",
+		"import": "<user /> heeft deze taak geïmporteerd",
+		"import-with-project": "<user /> heeft deze taak samen met het project geïmporteerd",
+		"trash": "<user></user> heeft deze taak verwijderd",
+		"restore": "<user></user> heeft deze taak hersteld",
+		"add-collaborator": "<user></user> heeft <collaborator></collaborator> toegevoegd als medewerker",
+		"add-collaborator-self": "<user></user> is begonnen met samenwerken aan deze taak",
+		"add-collaborator-mention": "<user></user> heeft <collaborator></collaborator> toegevoegd als medewerker door ze te noemen in een reactie",
+		"set-assignee": "<user></user> heeft deze taak toegewezen aan <assignee></assignee>",
+		"set-assignee-reassign": "<user></user> heeft deze taak opnieuw toegewezen van <from></from> aan <to></to>",
+		"set-status": "<user></user> heeft de status veranderd van <from /> naar <to />",
+		"set-status-closed": "<user></user> heeft de status veranderd van <from /> naar <to /> en deze taak gesloten",
+		"set-status-initial": "<user></user> heeft de status veranderd naar <to />",
+		"set-status-initial-closed": "<user></user> heeft de status veranderd naar <to /> en deze taak gesloten",
+		"set-priority": "<user></user> heeft de prioriteit veranderd van <from /> naar <to />",
+		"set-priority-initial": "<user></user> heeft de prioriteit veranderd naar <to />",
+		"set-field": "<user /> heeft <field /> veranderd van <from /> naar <to />",
+		"set-field-initial": "<user /> heeft <field /> veranderd naar <to />",
+		"set-field-remove": "<user /> heeft <field /> van deze taak leeggemaakt",
+		"set-field-checked": "<user /> heeft <field /> van deze taak aangevinkt",
+		"set-field-unchecked": "<user /> heeft <field /> van deze taak uitgevinkt",
+		"set-field-unknown": "<user /> heeft <field /> van deze taak veranderd",
+		"deleted-option": "verwijderde optie",
+		"update": "<user /> heeft de <fields /> van deze taak bijgewerkt",
+		"update-task-description": "<user /> heeft de beschrijving van deze taak bijgewerkt",
+		"update-task-name": "<user /> heeft de naam van deze taak bewerkt",
+		"set-due": "<user /> heeft de vervaldatum van deze taak van <from /> naar <to /> gezet",
+		"set-due-to": "<user /> heeft de vervaldatum van deze taak naar <to /> gezet",
+		"set-due-remove": "<user /> heeft de vervaldatum van deze taak verwijderd",
+		"section-move": "<user /> heeft deze taak van <from /> naar <to /> verplaatst",
+		"set-closed": "<user /> heeft deze taak gesloten",
+		"set-open": "<user /> heeft deze taak heropend"
+	},
+	"feed": {
+		"task": {
+			"create": "<user /> heeft <task /> aangemaakt",
+			"import": "<user /> heeft <task /> geïmporteerd",
+			"trash": "<user /> heeft <task /> verwijderd",
+			"restore": "<user /> heeft <task /> hersteld",
+			"add-collaborator": "<user /> heeft een medewerker toegevoegd aan <task />",
+			"set-assignee": "<user /> heeft <task /> toegewezen",
+			"set-status": "<user /> heeft de status van <task /> gewijzigd naar <to />",
+			"set-priority": "<user /> heeft de prioriteit van <task /> gewijzigd naar <to />",
+			"set-due": "<user /> heeft de vervaldatum van <task /> gewijzigd",
+			"section-move": "<user /> heeft <task /> naar een andere sectie verplaatst",
+			"update": "<user /> heeft <task /> bijgewerkt",
+			"other": "<user /> heeft <task /> gewijzigd"
+		},
+		"comment": {
+			"create": "<user /> heeft gereageerd op <task />",
+			"update": "<user /> heeft een reactie op <task /> bewerkt",
+			"other": "<user /> heeft een reactie op <task /> gewijzigd"
+		},
+		"project": {
+			"create": "<user /> heeft <project /> aangemaakt",
+			"import": "<user /> heeft <project /> geïmporteerd",
+			"update": "<user /> heeft <project /> bijgewerkt",
+			"add-collaborator": "<user /> heeft een lid toegevoegd aan <project />",
+			"remove-collaborator": "<user /> heeft een lid verwijderd uit <project />",
+			"invite-users": "<user /> heeft mensen uitgenodigd voor <project />",
+			"accept-invite": "<user /> is lid geworden van <project />",
+			"create-page": "<user /> heeft een pagina aangemaakt in <project />",
+			"update-page": "<user /> heeft een pagina bijgewerkt in <project />",
+			"delete-page": "<user /> heeft een pagina verwijderd uit <project />",
+			"other": "<user /> heeft <project /> gewijzigd"
+		},
+		"in-project": "in <project />",
+		"deleted-task": "een verwijderde taak"
+	}
+}

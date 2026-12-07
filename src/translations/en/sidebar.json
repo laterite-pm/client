@@ -1,0 +1,15 @@
+{
+	"dashboard": "Dashboard",
+	"projects": "Projects",
+	"tasks": "Tasks",
+	"planner": "Planner",
+	"pinned-projects": "Pinned projects",
+	"pinned-projects-empty": "Pin projects to keep them one click away",
+	"pin-project": "Pin a project",
+	"unpin-project": "Unpin project",
+	"notifications": "Notifications",
+	"notifications-all": "All",
+	"notifications-unread": "Unread",
+	"notifications-empty": "You're all caught up",
+	"notifications-empty-description": "New notifications will show up here."
+}

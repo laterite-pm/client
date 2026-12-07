@@ -1,0 +1,23 @@
+{
+	"projects": {
+		"projects": "Projects",
+		"overview": "Overview",
+		"board": "Board",
+		"list": "Tasks",
+		"files": "Files",
+		"settings": "Settings",
+		"general": "General",
+		"collaborators": "Collaborators",
+		"roles": "Roles",
+		"fields": "Fields"
+	},
+	"settings": {
+		"settings": "Settings",
+		"appearance": "Appearance",
+		"profile": "Profile",
+		"notifications": "Notifications",
+		"users": "Users",
+		"roles": "Roles",
+		"organisation": "Organisation"
+	}
+}

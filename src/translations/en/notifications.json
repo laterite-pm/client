@@ -1,0 +1,9 @@
+{
+	"link": {
+		"invalid-title": "This notification no longer exists",
+		"invalid-description": "This notification link is invalid or has expired.",
+		"error-title": "Unable to open this notification",
+		"error-description": "Something went wrong while opening this notification. Please try again later.",
+		"back-home": "Back to home"
+	}
+}

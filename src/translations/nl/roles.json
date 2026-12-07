@@ -1,0 +1,35 @@
+{
+	"not-found": "Geen rollen gevonden",
+	"new-role": "Nieuwe rol",
+	"association-type": "Van toepassing op",
+	"only-in-project": "Alleen in",
+
+	"association-types": {
+		"global": "Hele werkruimte",
+		"project": "Alle projecten",
+		"task": "Alle taken"
+	},
+
+	"global": {
+		"description": "Maak rollen aan en bekijk de rollen op deze server."
+	},
+
+	"project": {
+		"title": "Projectrollen",
+		"description": "Maak en bekijk de rollen die aan projectmedewerkers kunnen worden toegewezen."
+	},
+
+	"dialog": {
+		"create-title": "Rol aanmaken",
+		"create-description": "Geef de rol een naam en kies het koppelingstype en de machtigingen.",
+		"manage-title": "Rol beheren",
+		"manage-description": "Pas de naam, het koppelingstype en de machtigingen van deze rol aan.",
+		"name-placeholder": "Redacteur",
+		"all-projects-label": "Beschikbaar in alle projecten",
+		"all-projects-description": "Indien uit, kan deze rol alleen binnen dit project worden gebruikt.",
+		"create-success": "Rol aangemaakt",
+		"create-error": "Aanmaken van rol mislukt",
+		"update-success": "Rol bijgewerkt",
+		"update-error": "Bijwerken van rol mislukt"
+	}
+}

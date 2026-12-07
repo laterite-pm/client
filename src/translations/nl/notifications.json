@@ -1,0 +1,9 @@
+{
+	"link": {
+		"invalid-title": "Deze melding bestaat niet meer",
+		"invalid-description": "Deze meldingslink is ongeldig of verlopen.",
+		"error-title": "Melding kan niet worden geopend",
+		"error-description": "Er is iets misgegaan bij het openen van deze melding. Probeer het later opnieuw.",
+		"back-home": "Terug naar home"
+	}
+}

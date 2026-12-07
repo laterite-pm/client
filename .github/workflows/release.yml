@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 Wibo Kuipers
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag must match package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in package.json"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # No VITE_API_HOST is set, so the build takes the server address from
+      # config.js, or else from the address it is served from.
+      - name: Build
+        run: pnpm build:web
+
+      - name: Package
+        run: |
+          name="laterite-client-$GITHUB_REF_NAME-web"
+          mv dist "$name"
+          cp LICENSE "$name/"
+          tar -czf "$name.tar.gz" "$name"
+          zip -qr "$name.zip" "$name"
+          sha256sum "$name.tar.gz" "$name.zip" > SHA256SUMS
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" laterite-client-*.tar.gz laterite-client-*.zip SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

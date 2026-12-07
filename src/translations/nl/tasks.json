@@ -1,0 +1,169 @@
+{
+	"new-task": "Nieuwe taak",
+	"save-view": "Weergave opslaan",
+	"view-saved": "Weergave opgeslagen",
+	"my-tasks": "Mijn taken",
+	"no-pages": "Nog geen pagina's. Gebruik de + knop om een bord of lijst toe te voegen.",
+	"view-save-error": "Kon de weergave niet opslaan",
+	"new-section": "Sectie toevoegen",
+	"new-task-title-placeholder": "Mijn nieuwe taak",
+	"new-section-title-placeholder": "Mijn nieuwe taak sectie",
+	"delete": "Taak verwijderen",
+	"rename": "Hernoem taak",
+	"copy-link": "Link kopiëren",
+	"notification-settings": "Meldingsinstellingen",
+	"link-copied": "Link gekopieerd",
+	"link-copy-failed": "Kon de link niet kopiëren",
+	"schedule": {
+		"label": "Taak inplannen",
+		"title": "Taak inplannen",
+		"description": "Plan een moment in voor deze taak.",
+		"event-name": "Naam van moment",
+		"event-name-placeholder": "Geef het moment een duidelijke naam",
+		"event-description": "Beschrijving van moment",
+		"event-description-placeholder": "Voeg details toe voor het ingeplande moment",
+		"events": "Ingeplande momenten",
+		"create-project": "Taak inplannen",
+		"no-events-planned": "Nog geen momenten ingepland",
+		"one-event-planned": "1 moment ingepland",
+		"events-planned": "{{count}} momenten ingepland",
+		"remove-event": "Moment verwijderen",
+		"validation": {
+			"invalid-user": "Dit lijkt geen geldig gebruikers-ID",
+			"user-required": "Je kunt een taak niet voor niemand inplannen",
+			"event-name-required": "Je agenda wil graag weten wat er gepland staat",
+			"events-required": "Er is minimaal een tijdslot nodig"
+		},
+		"created-toast": "Taak succesvol ingepland",
+		"error-toast": "Taak inplannen mislukt"
+	},
+	"trashed": "Taak {{name}} verwijderd",
+	"restored": "Task {{name}} hersteld",
+	"collaborate": "Deelnemen aan taak",
+	"set-assignee": "Verantwoordelijke toewijzen",
+	"add-collaborator": "Voeg een medewerker toe aan deze taak",
+	"collaborator-notification": "Heeft je toegevoegd aan taak <task>{{task}}</task>",
+	"assignee-notification": "Heeft je toegewezen aan taak <task>{{task}}</task>",
+	"status-update-notification": "Heeft de status van taak <task>{{task}}</task> veranderd van <from /> naar <to />",
+	"status-update-initial-notification": "Heeft de status van taak <task>{{task}}</task> gezet naar <to />",
+	"priority-update-notification": "Heeft de prioriteit van taak <task>{{task}}</task> veranderd van <from /> naar <to />",
+	"priority-update-initial-notification": "Heeft de prioriteit van taak <task>{{task}}</task> gezet naar <to />",
+	"description-placeholder": "Voeg een beschrijving toe",
+	"set-field": "{{name}} instellen",
+	"group": {
+		"label": "Taken groeperen",
+		"clear": "Groepering wissen",
+		"group-by": "Groeperen op",
+		"order": "Volgorde",
+		"show-empty": "Lege groepen tonen",
+		"by": {
+			"sections": "Secties",
+			"status": "Status",
+			"assignee": "Verantwoordelijke",
+			"due": "Vervaldatum"
+		},
+		"no-status": "Geen status",
+		"cannot-clear-status": "De status van een taak kan niet worden gewist door te slepen",
+		"no-assignee": "Niet toegewezen",
+		"cannot-clear-assignee": "De verantwoordelijke van een taak kan niet worden gewist door te slepen",
+		"no-due": "Geen vervaldatum",
+		"cannot-clear-due": "De vervaldatum van een taak kan niet worden gewist door te slepen",
+		"no-field": "Geen waarde",
+		"cannot-clear-field": "Het veld van een taak kan niet worden gewist door te slepen",
+		"no-date": "Geen datum",
+		"date-earlier": "Eerder",
+		"cannot-set-date-earlier": "Een taak kan niet naar een eerdere datum worden gesleept",
+		"cannot-set-due-overdue": "Een taak kan niet te laat worden gemaakt door te slepen",
+		"due": {
+			"overdue": "Te laat",
+			"today": "Vandaag",
+			"tomorrow": "Morgen",
+			"this_week": "Deze week",
+			"this_month": "Deze maand",
+			"later": "Later"
+		},
+		"orders": {
+			"asc": "Oplopend",
+			"desc": "Aflopend"
+		}
+	},
+	"filter": {
+		"label": "Taken filteren",
+		"clear": "Filters wissen",
+		"filter-by": "Filteren op",
+		"add": "Filter toevoegen",
+		"remove": "Filter verwijderen",
+		"empty": "Geen opties gevonden",
+		"names": {
+			"status": "Status",
+			"assignee": "Verantwoordelijke",
+			"closed": "Gesloten",
+			"due_start": "Begin vervaldatum",
+			"due_end": "Eind vervaldatum"
+		},
+		"none": {
+			"status": "Geen status",
+			"assignee": "Niet toegewezen",
+			"field": "Geen waarde"
+		},
+		"closed": {
+			"true": "Gesloten",
+			"false": "Open"
+		},
+		"checkbox": {
+			"true": "Aangevinkt",
+			"false": "Niet aangevinkt"
+		},
+		"text-placeholder": "Bevat…",
+		"number-min": "Min",
+		"number-max": "Max"
+	},
+	"sort": {
+		"label": "Taken sorteren",
+		"clear": "Sortering wissen",
+		"sort-by": "Sorteren op",
+		"add": "Sortering toevoegen",
+		"remove": "Sortering verwijderen",
+		"columns": {
+			"status": "Status",
+			"name": "Naam",
+			"assignee": "Verantwoordelijke",
+			"due_start": "Begin vervaldatum",
+			"due_end": "Eind vervaldatum"
+		},
+		"orders": {
+			"asc": "Oplopend",
+			"desc": "Aflopend"
+		}
+	},
+	"columns": {
+		"add": "Kolom toevoegen",
+		"move-left": "Naar links verplaatsen",
+		"move-right": "Naar rechts verplaatsen",
+		"remove": "Kolom verwijderen",
+		"types": {
+			"assignee": "Verantwoordelijke",
+			"due": "Vervaldatum",
+			"status": "Status",
+			"creator": "Aangemaakt door",
+			"created": "Aangemaakt"
+		}
+	},
+	"no-access": {
+		"title": "Je hebt geen toegang tot deze taak",
+		"description": "Mogelijk is de taak verplaatst, of ben je geen samenwerker binnen dit project. Vraag de projecteigenaar om je toegang te geven."
+	},
+	"subtasks": "Subtaken",
+	"new-subtask-placeholder": "Subtaak toevoegen",
+	"move-to-section": "Verplaats naar sectie",
+	"section": {
+		"untitled": "Naamloze sectie",
+		"delete": "Sectie verwijderen",
+		"rename": "Hernoem sectie",
+		"change-color": "Kleur wijzigen",
+		"new-left": "Sectie links invoegen",
+		"new-right": "Sectie rechts invoegen",
+		"new-top": "Sectie boven invoegen",
+		"new-bottom": "Sectie onder invoegen"
+	}
+}

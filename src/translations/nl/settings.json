@@ -1,0 +1,141 @@
+{
+	"profile": {
+		"saved-toast": "Je profiel is geüpdatet!",
+		"error-toast": "Er trad een error op tijdens het updaten van je profiel."
+	},
+	"notifications": {
+		"title": "Meldingsvoorkeuren",
+		"description": "Kies per type activiteit hoe je op de hoogte wilt worden gehouden.",
+		"notification": "Melding",
+		"inapp": "In app",
+		"email": "E-mail",
+		"no-results": "Geen meldingstypen gevonden",
+		"toggle-type": "Schakel meldingen voor {{type}} via {{channel}} in of uit",
+		"groups": {
+			"task": "Taken",
+			"project": "Projecten"
+		},
+		"events": {
+			"task.comment": "Nieuwe reactie",
+			"task.comment_mention": "Vermeld in een reactie",
+			"task.collaborator_add": "Toegevoegd als medewerker",
+			"task.assignee_set": "Toegewezen aan een taak",
+			"task.status_update": "Status gewijzigd",
+			"task.priority_update": "Prioriteit gewijzigd",
+			"project.invite": "Uitgenodigd voor een project"
+		},
+		"saved-toast": "Je meldingsvoorkeuren zijn opgeslagen.",
+		"error-toast": "Er is een fout opgetreden bij het opslaan van je meldingsvoorkeuren.",
+		"all-in-group": "Alle meldingen voor {{group}}",
+		"reset-group": "Meldingsinstellingen voor {{group}} herstellen",
+		"use-defaults": "Mijn standaardinstellingen gebruiken",
+		"inherited": "Overgenomen",
+		"loading-inheritance": "Overgenomen voorkeuren laden…",
+		"inheritance-error": "De projectvoorkeuren voor deze taak konden niet worden geladen. Open dit venster opnieuw om het nogmaals te proberen.",
+		"custom": "Aangepast",
+		"reset-cell": "Terugzetten naar overgenomen waarde",
+		"scoped": {
+			"project": {
+				"title": "Projectmeldingen",
+				"description": "Overschrijf je meldingsvoorkeuren voor dit project."
+			},
+			"task": {
+				"title": "Taakmeldingen",
+				"description": "Overschrijf je meldingsvoorkeuren voor deze taak."
+			}
+		},
+		"discard": {
+			"title": "Wijzigingen verwerpen?",
+			"description": "Je niet-opgeslagen wijzigingen in je meldingsvoorkeuren gaan verloren.",
+			"keep": "Verder bewerken",
+			"confirm": "Verwerpen"
+		}
+	},
+	"appearance": {
+		"title": "Uiterlijk van de applicatie",
+		"subtitle": "Pas Laterite aan zodat het echt bij jouw stijl past",
+		"theme-variant": {
+			"title": "Thema variant",
+			"subtitle": "Selecteer de variant met jouw voorkeur"
+		},
+		"dark-chrome": {
+			"title": "Donkere zijbalk en topbalk",
+			"subtitle": "Gebruik altijd de donkere variant voor de zijbalk en topbalk"
+		},
+		"theme-card": {
+			"title": "Thema"
+		},
+		"task-list-card": {
+			"title": "Takenlijsten"
+		},
+		"task-list-view": {
+			"title": "Weergave van takenlijsten",
+			"subtitle": "Kies hoe takenlijsten worden weergegeven",
+			"sheet": "Spreadsheet",
+			"boxed": "Kaders",
+			"open": "Open"
+		},
+		"task-list-density": {
+			"title": "Taakrijen",
+			"subtitle": "Kies hoeveel elke taak laat zien",
+			"compact": "Compact",
+			"detailed": "Uitgebreid"
+		},
+		"task-list-checkboxes": {
+			"title": "Selectievakjes bij taken",
+			"subtitle": "Toon voor elke taak een selectievakje om de taak te sluiten"
+		},
+		"theme": {
+			"title": "Thema's",
+			"subtitle": "Selecteer een thema of upload je eigen",
+			"select": {
+				"placeholder": "Selecteer een thema",
+				"empty": "Geen thema's gevonden"
+			}
+		}
+	},
+	"organisation": {
+		"general-card": "Algemeen",
+		"branding-card": "Huisstijl",
+		"login-card": "Loginpagina",
+		"name": {
+			"title": "Organisatienaam",
+			"subtitle": "De naam die in Laterite wordt getoond",
+			"placeholder": "Organisatienaam"
+		},
+		"logo": {
+			"title": "Logo",
+			"subtitle": "Getoond op de loginpagina en in emails. De donkere versie is optioneel en vervangt het logo wanneer een donker thema actief is. Wordt bijgesneden tot een brede 4:1 verhouding",
+			"light": "Licht",
+			"dark": "Donker",
+			"crop-title": "Logo bijsnijden"
+		},
+		"logo-dark": {
+			"title": "Logo voor donkere modus",
+			"crop-title": "Logo voor donkere modus bijsnijden"
+		},
+		"favicon": {
+			"title": "Favicon",
+			"subtitle": "Getoond in het browsertabblad",
+			"crop-title": "Favicon bijsnijden"
+		},
+		"default-theme": {
+			"title": "Standaardthema",
+			"subtitle": "Het thema waarmee nieuwe gebruikers beginnen. Ze kunnen daarna zelf een thema kiezen"
+		},
+		"auth-photos": {
+			"title": "Foto's op de loginpagina",
+			"subtitle": "Naast het loginformulier wordt een willekeurige foto getoond. Zonder foto's wordt een stockfoto getoond",
+			"upload": "Foto's uploaden",
+			"remove": "Foto verwijderen"
+		},
+		"upload": "Afbeelding uploaden",
+		"remove": "Afbeelding verwijderen",
+		"crop": {
+			"zoom": "Zoom",
+			"confirm": "Toepassen"
+		},
+		"saved-toast": "Organisatie-instellingen opgeslagen.",
+		"error-toast": "Er is een fout opgetreden bij het opslaan van de organisatie-instellingen."
+	}
+}

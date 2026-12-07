@@ -1,0 +1,20 @@
+{
+	"delete": "Delete comment",
+	"restore": "Restore comment",
+	"reply": "Reply",
+	"submit": "Comment",
+	"empty": "No comments yet",
+	"comment-placeholder": "Write a comment...",
+	"reply-placeholder": "Write a reply...",
+	"deleted-on": "This comment was deleted on {{date}}",
+	"post-shortcut": "Cmd/Ctrl + Enter to post",
+	"newline-shortcut": "Enter for newline",
+	"trashed": "Comment trashed",
+	"restored": "Comment restored",
+	"create-error": "Error while creating comment",
+	"update-error": "Error while updating comment",
+	"restore-error": "Error while restoring comment",
+	"trash-error": "Error while trashing comment",
+	"notification": "Commented on task <task>{{task}}</task>",
+	"mention-notification": "Mentioned you in task <task>{{task}}</task>"
+}

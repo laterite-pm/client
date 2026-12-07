@@ -1,0 +1,126 @@
+{
+	"not-found": "Geen gebruikers gevonden",
+	"loading": "Bezig met laden…",
+	"select-tooltip": "Selecteer een gebruiker",
+
+	"columns": {
+		"name": "Naam",
+		"status": "Status",
+		"last-login": "Laatste aanmelding"
+	},
+
+	"pagination": {
+		"showing": "{{rangeStart}}–{{rangeEnd}} van {{total}}"
+	},
+
+	"invite": {
+		"button": "Gebruiker uitnodigen",
+		"title": "Nieuwe gebruiker uitnodigen",
+		"description": "Stuur een uitnodiging per e-mail en kies de rollen die de gebruiker bij acceptatie krijgt.",
+		"email-label": "E-mailadres",
+		"role-label": "Rollen (optioneel)",
+		"no-role-description": "Je kunt ook rollen toewijzen nadat de gebruiker is aangemeld.",
+		"remove-role": "{{role}} verwijderen",
+		"roles-error": "Laden van rollen mislukt",
+		"cancel": "Annuleren",
+		"create": "Uitnodiging versturen",
+		"created-toast": "Uitnodiging verstuurd",
+		"error-toast": "Versturen van uitnodiging mislukt"
+	},
+
+	"invitation": {
+		"expired": "Verlopen",
+		"actions": "Uitnodigingsacties",
+		"resend": "Uitnodiging opnieuw versturen",
+		"resend-toast": "Uitnodiging opnieuw verstuurd",
+		"resend-error-toast": "Opnieuw versturen van uitnodiging mislukt",
+		"cancel": "Uitnodiging annuleren",
+		"cancel-title": "Uitnodiging annuleren?",
+		"cancel-description": "De uitnodiging voor {{email}} wordt verwijderd en de link werkt niet meer.",
+		"keep": "Uitnodiging behouden",
+		"cancel-confirm": "Uitnodiging annuleren",
+		"cancel-toast": "Uitnodiging geannuleerd",
+		"cancel-error-toast": "Annuleren van uitnodiging mislukt"
+	},
+
+	"registration": {
+		"title": "Maak je account aan",
+		"description": "Vul je gegevens in om je uitnodiging te accepteren.",
+		"first-name": "Voornaam",
+		"last-name": "Achternaam",
+		"name-required": "Vul je naam in.",
+		"name-too-long": "Namen mogen maximaal 50 tekens bevatten.",
+		"password": "Wachtwoord",
+		"confirm-password": "Wachtwoord bevestigen",
+		"password-hint": "Gebruik minimaal 12 tekens.",
+		"password-mismatch": "De wachtwoorden komen niet overeen.",
+		"password-too-short": "Gebruik minimaal 12 tekens.",
+		"password-too-long": "Het wachtwoord mag maximaal 1024 tekens bevatten.",
+		"submit": "Account aanmaken",
+		"invalid-link": "Deze uitnodiging is ongeldig of verlopen. Vraag om een nieuwe uitnodiging.",
+		"error": "Registreren is mislukt. Probeer het opnieuw.",
+		"success-title": "Je account is klaar",
+		"success-description": "Meld je aan om Laterite te gebruiken.",
+		"sign-in": "Aanmelden"
+	},
+
+	"dialog": {
+		"title": "Gebruiker beheren",
+		"description": "Pas aan wat deze gebruiker kan zien en doen binnen de werkruimte.",
+		"roles-tab": "Rollen",
+		"roles-tab-description": "Wijs rollen toe aan deze gebruiker.",
+		"permissions-tab": "Machtigingen",
+		"permissions-tab-description": "Beheer de machtigingen die aan deze gebruiker zijn verleend.",
+		"roles-placeholder": "Rol toevoegen…",
+		"roles-empty": "Geen rollen toegewezen",
+		"no-roles": "Geen rollen gevonden",
+		"save": "Wijzigingen opslaan",
+		"save-success": "Gebruiker bijgewerkt",
+		"save-error": "Bijwerken van gebruiker mislukt",
+		"details-tab": "Gegevens",
+		"details-user-id": "Gebruikers-ID",
+		"details-created": "Aangemaakt",
+		"details-copy-email": "E-mailadres kopiëren",
+		"details-copy-user-id": "Gebruikers-ID kopiëren",
+		"details-copied": "Gekopieerd naar klembord",
+		"details-copy-failed": "Kopiëren mislukt",
+		"approve": "Gebruiker goedkeuren",
+		"approve-title": "Deze gebruiker wacht op goedkeuring",
+		"approve-description": "De gebruiker heeft voor het eerst ingelogd met Google. Keur de gebruiker goed zodat deze kan inloggen.",
+		"approve-success": "Gebruiker goedgekeurd",
+		"approve-error": "Goedkeuren van gebruiker mislukt",
+		"block": "Gebruiker blokkeren",
+		"block-title": "Deze gebruiker blokkeren",
+		"block-description": "Een geblokkeerde gebruiker kan niet inloggen. Een open sessie eindigt kort daarna.",
+		"block-confirm-title": "Deze gebruiker blokkeren?",
+		"block-confirm-description": "De gebruiker wordt uitgelogd en kan niet meer inloggen totdat de blokkade is opgeheven.",
+		"block-success": "Gebruiker geblokkeerd",
+		"block-error": "Blokkeren van gebruiker mislukt",
+		"unblock": "Blokkade opheffen",
+		"unblock-title": "Deze gebruiker is geblokkeerd",
+		"unblock-description": "Hef de blokkade op zodat de gebruiker weer kan inloggen.",
+		"unblock-success": "Blokkade opgeheven",
+		"unblock-error": "Opheffen van blokkade mislukt",
+		"discard": {
+			"title": "Wijzigingen verwerpen?",
+			"description": "Je niet-opgeslagen wijzigingen gaan verloren.",
+			"keep": "Verder bewerken",
+			"confirm": "Verwerpen"
+		}
+	},
+
+	"system": {
+		"cli": {
+			"name": "Beheerder",
+			"description": "Acties uitgevoerd door een beheerder van deze werkruimte."
+		},
+		"cron": {
+			"name": "Automatisering",
+			"description": "Acties die automatisch worden uitgevoerd, zoals geplande opschoningen."
+		}
+	},
+
+	"user": {
+		"not-found": "Gebruiker kon niet worden gevonden."
+	}
+}

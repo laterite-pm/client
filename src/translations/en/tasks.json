@@ -1,0 +1,169 @@
+{
+	"new-task": "Add new task",
+	"save-view": "Save view",
+	"view-saved": "View saved",
+	"my-tasks": "My Tasks",
+	"no-pages": "No pages yet. Use the + button to add a board or list.",
+	"view-save-error": "Could not save the view",
+	"new-section": "Add section",
+	"new-task-title-placeholder": "My new task",
+	"new-section-title-placeholder": "My new task section",
+	"delete": "Delete task",
+	"rename": "Rename task",
+	"copy-link": "Copy link",
+	"notification-settings": "Notification settings",
+	"link-copied": "Link copied",
+	"link-copy-failed": "Could not copy the link",
+	"schedule": {
+		"label": "Schedule task",
+		"title": "Schedule task",
+		"description": "Create a calendar event for this task.",
+		"event-name": "Event name",
+		"event-name-placeholder": "Give the event a clear name",
+		"event-description": "Event description",
+		"event-description-placeholder": "Add details for the calendar event",
+		"events": "Planned events",
+		"create-project": "Schedule task",
+		"no-events-planned": "No events planned yet",
+		"one-event-planned": "1 event planned",
+		"events-planned": "{{count}} events planned",
+		"remove-event": "Remove event",
+		"validation": {
+			"invalid-user": "That doesn't look like a valid user ID",
+			"user-required": "You can't schedule a task for nobody",
+			"event-name-required": "Your calendar deserves to know what's going on",
+			"events-required": "At least one time slot is required"
+		},
+		"created-toast": "Task scheduled successfully",
+		"error-toast": "Failed to schedule task"
+	},
+	"trashed": "Task {{name}} trashed",
+	"restored": "Task {{name}} restored",
+	"collaborate": "Collaborate on Task",
+	"set-assignee": "Assign user",
+	"add-collaborator": "Add a collaborator to this task",
+	"collaborator-notification": "Added you to task <task>{{task}}</task>",
+	"assignee-notification": "Assigned you to task <task>{{task}}</task>",
+	"status-update-notification": "Changed the status of task <task>{{task}}</task> from <from /> to <to />",
+	"status-update-initial-notification": "Set the status of task <task>{{task}}</task> to <to />",
+	"priority-update-notification": "Changed the priority of task <task>{{task}}</task> from <from /> to <to />",
+	"priority-update-initial-notification": "Set the priority of task <task>{{task}}</task> to <to />",
+	"description-placeholder": "Add a description",
+	"set-field": "Set {{name}}",
+	"group": {
+		"label": "Group tasks",
+		"clear": "Clear grouping",
+		"group-by": "Group by",
+		"order": "Order",
+		"show-empty": "Show empty groups",
+		"by": {
+			"sections": "Sections",
+			"status": "Status",
+			"assignee": "Assignee",
+			"due": "Due date"
+		},
+		"no-status": "No status",
+		"cannot-clear-status": "A task's status can't be cleared by dragging",
+		"no-assignee": "Unassigned",
+		"cannot-clear-assignee": "A task's assignee can't be cleared by dragging",
+		"no-due": "No due date",
+		"cannot-clear-due": "A task's due date can't be cleared by dragging",
+		"no-field": "No value",
+		"cannot-clear-field": "A task's field can't be cleared by dragging",
+		"no-date": "No date",
+		"date-earlier": "Earlier",
+		"cannot-set-date-earlier": "A task can't be moved to an earlier date by dragging",
+		"cannot-set-due-overdue": "A task can't be made overdue by dragging",
+		"due": {
+			"overdue": "Overdue",
+			"today": "Today",
+			"tomorrow": "Tomorrow",
+			"this_week": "This week",
+			"this_month": "This month",
+			"later": "Later"
+		},
+		"orders": {
+			"asc": "Ascending",
+			"desc": "Descending"
+		}
+	},
+	"filter": {
+		"label": "Filter tasks",
+		"clear": "Clear filters",
+		"filter-by": "Filter by",
+		"add": "Add filter",
+		"remove": "Remove filter",
+		"empty": "No options found",
+		"names": {
+			"status": "Status",
+			"assignee": "Assignee",
+			"closed": "Closed",
+			"due_start": "Due start",
+			"due_end": "Due end"
+		},
+		"none": {
+			"status": "No status",
+			"assignee": "Unassigned",
+			"field": "No value"
+		},
+		"closed": {
+			"true": "Closed",
+			"false": "Open"
+		},
+		"checkbox": {
+			"true": "Checked",
+			"false": "Unchecked"
+		},
+		"text-placeholder": "Contains…",
+		"number-min": "Min",
+		"number-max": "Max"
+	},
+	"sort": {
+		"label": "Sort tasks",
+		"clear": "Clear sorting",
+		"sort-by": "Sort by",
+		"add": "Add sort",
+		"remove": "Remove sort",
+		"columns": {
+			"status": "Status",
+			"name": "Name",
+			"assignee": "Assignee",
+			"due_start": "Due start",
+			"due_end": "Due end"
+		},
+		"orders": {
+			"asc": "Ascending",
+			"desc": "Descending"
+		}
+	},
+	"columns": {
+		"add": "Add column",
+		"move-left": "Move left",
+		"move-right": "Move right",
+		"remove": "Remove column",
+		"types": {
+			"assignee": "Assignee",
+			"due": "Due date",
+			"status": "Status",
+			"creator": "Created by",
+			"created": "Created"
+		}
+	},
+	"no-access": {
+		"title": "You don't have access to this task",
+		"description": "It may have been moved, or you're not a collaborator on its project. Ask the project owner to give you access."
+	},
+	"subtasks": "Subtasks",
+	"new-subtask-placeholder": "Add a subtask",
+	"move-to-section": "Move to section",
+	"section": {
+		"untitled": "Untitled section",
+		"delete": "Delete section",
+		"rename": "Rename section",
+		"change-color": "Change section color",
+		"new-left": "Add section left",
+		"new-right": "Add section right",
+		"new-top": "Add section above",
+		"new-bottom": "Add section below"
+	}
+}

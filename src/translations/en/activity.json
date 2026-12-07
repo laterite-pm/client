@@ -1,0 +1,72 @@
+{
+	"tasks": {
+		"create": "<user></user> created this task",
+		"import": "<user /> imported this task",
+		"import-with-project": "<user /> imported this task with the project",
+		"trash": "<user></user> trashed this task",
+		"restore": "<user></user> restored this task",
+		"add-collaborator": "<user></user> added <collaborator></collaborator> as a collaborator",
+		"add-collaborator-self": "<user></user> started collaborating on this task",
+		"add-collaborator-mention": "<user></user> added <collaborator></collaborator> as a collaborator by mentioning them in a comment",
+		"set-assignee": "<user></user> assigned this task to <assignee></assignee>",
+		"set-assignee-reassign": "<user></user> reassigned this task from <from></from> to <to></to>",
+		"set-status": "<user></user> changed the status for this task from <from /> to <to />",
+		"set-status-closed": "<user></user> changed the status for this task from <from /> to <to /> and closed it",
+		"set-status-initial": "<user></user> set the status for this to <to />",
+		"set-status-initial-closed": "<user></user> set the status for this task to <to /> and closed it",
+		"set-priority": "<user></user> changed the priority for this task from <from /> to <to />",
+		"set-priority-initial": "<user></user> set the priority for this task to <to />",
+		"set-field": "<user /> changed <field /> for this task from <from /> to <to />",
+		"set-field-initial": "<user /> set <field /> for this task to <to />",
+		"set-field-remove": "<user /> cleared <field /> for this task",
+		"set-field-checked": "<user /> checked <field /> for this task",
+		"set-field-unchecked": "<user /> unchecked <field /> for this task",
+		"set-field-unknown": "<user /> changed <field /> for this task",
+		"deleted-option": "deleted option",
+		"update": "<user /> updated the <fields /> of this task",
+		"update-task-description": "<user /> updated the task description",
+		"update-task-name": "<user /> changed the name of this task",
+		"set-due": "<user /> set the due date for this task from <from /> to <to />",
+		"set-due-to": "<user /> set the due date for this task to <to />",
+		"set-due-remove": "<user /> removed the due date for this task",
+		"section-move": "<user /> moved this task from section <from /> to <to />",
+		"set-closed": "<user /> closed this task",
+		"set-open": "<user /> reopened this task"
+	},
+	"feed": {
+		"task": {
+			"create": "<user /> created <task />",
+			"import": "<user /> imported <task />",
+			"trash": "<user /> trashed <task />",
+			"restore": "<user /> restored <task />",
+			"add-collaborator": "<user /> added a collaborator to <task />",
+			"set-assignee": "<user /> assigned <task />",
+			"set-status": "<user /> set the status of <task /> to <to />",
+			"set-priority": "<user /> set the priority of <task /> to <to />",
+			"set-due": "<user /> changed the due date of <task />",
+			"section-move": "<user /> moved <task /> to another section",
+			"update": "<user /> updated <task />",
+			"other": "<user /> changed <task />"
+		},
+		"comment": {
+			"create": "<user /> commented on <task />",
+			"update": "<user /> edited a comment on <task />",
+			"other": "<user /> changed a comment on <task />"
+		},
+		"project": {
+			"create": "<user /> created <project />",
+			"import": "<user /> imported <project />",
+			"update": "<user /> updated <project />",
+			"add-collaborator": "<user /> added a member to <project />",
+			"remove-collaborator": "<user /> removed a member from <project />",
+			"invite-users": "<user /> invited people to <project />",
+			"accept-invite": "<user /> joined <project />",
+			"create-page": "<user /> created a page in <project />",
+			"update-page": "<user /> updated a page in <project />",
+			"delete-page": "<user /> deleted a page in <project />",
+			"other": "<user /> changed <project />"
+		},
+		"in-project": "in <project />",
+		"deleted-task": "a deleted task"
+	}
+}

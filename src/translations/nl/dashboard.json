@@ -1,0 +1,57 @@
+{
+	"greeting": {
+		"night": "Goedenacht, {{name}}",
+		"morning": "Goedemorgen, {{name}}",
+		"afternoon": "Goedemiddag, {{name}}",
+		"evening": "Goedenavond, {{name}}"
+	},
+	"fallback-name": "collega",
+	"subtitle": "Dit is wat er vandaag speelt in je werkruimte.",
+	"new-task": "Nieuwe taak",
+	"stats": {
+		"open": "Open taken",
+		"overdue": "Verlopen taken",
+		"completed": "Afgerond deze week",
+		"activity": "Activiteit deze week",
+		"due-this-week_one": "{{count}} verloopt deze week",
+		"due-this-week_other": "{{count}} verlopen deze week",
+		"vs-last-week": "{{difference}} t.o.v. vorige week",
+		"interactions-more_one": "{{count}} interactie meer dan vorige week",
+		"interactions-more_other": "{{count}} interacties meer dan vorige week",
+		"interactions-fewer_one": "{{count}} interactie minder dan vorige week",
+		"interactions-fewer_other": "{{count}} interacties minder dan vorige week"
+	},
+	"tasks": {
+		"title": "Jouw taken",
+		"description": "Alles wat aan jou is toegewezen",
+		"task": "Taak",
+		"no-collaborators": "Geen",
+		"tabs": {
+			"overdue": "Verlopen",
+			"upcoming": "Aankomend",
+			"completed": "Afgerond"
+		},
+		"empty": {
+			"overdue": {
+				"title": "Er is niets verlopen",
+				"description": "Elke taak met een vervaldatum ligt nog op schema."
+			},
+			"upcoming": {
+				"title": "Geen aankomende taken",
+				"description": "Er zijn op dit moment geen open taken aan jou toegewezen."
+			},
+			"completed": {
+				"title": "Nog niets afgerond",
+				"description": "Taken die je afrondt verschijnen hier."
+			}
+		}
+	},
+	"activity": {
+		"title": "Recente activiteit",
+		"description": "In jouw projecten en taken",
+		"empty": {
+			"title": "Nog geen activiteit",
+			"description": "Wijzigingen in jouw projecten en taken verschijnen hier."
+		}
+	}
+}

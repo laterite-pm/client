@@ -1,0 +1,126 @@
+{
+	"not-found": "No users found",
+	"loading": "Loading…",
+	"select-tooltip": "Select a user",
+
+	"columns": {
+		"name": "Name",
+		"status": "Status",
+		"last-login": "Last login"
+	},
+
+	"pagination": {
+		"showing": "Showing {{rangeStart}}–{{rangeEnd}} of {{total}}"
+	},
+
+	"invite": {
+		"button": "Invite user",
+		"title": "Invite a new user",
+		"description": "Send an invitation by email and choose the roles they receive when they accept.",
+		"email-label": "Email address",
+		"role-label": "Roles (optional)",
+		"no-role-description": "You can also assign roles after the user joins.",
+		"remove-role": "Remove {{role}}",
+		"roles-error": "Failed to load roles",
+		"cancel": "Cancel",
+		"create": "Send invitation",
+		"created-toast": "Invitation sent",
+		"error-toast": "Failed to send invitation"
+	},
+
+	"invitation": {
+		"expired": "Expired",
+		"actions": "Invitation actions",
+		"resend": "Resend invitation",
+		"resend-toast": "Invitation resent",
+		"resend-error-toast": "Failed to resend invitation",
+		"cancel": "Cancel invitation",
+		"cancel-title": "Cancel invitation?",
+		"cancel-description": "The invitation for {{email}} will be removed and its link will stop working.",
+		"keep": "Keep invitation",
+		"cancel-confirm": "Cancel invitation",
+		"cancel-toast": "Invitation cancelled",
+		"cancel-error-toast": "Failed to cancel invitation"
+	},
+
+	"registration": {
+		"title": "Create your account",
+		"description": "Complete your details to accept your invitation.",
+		"first-name": "First name",
+		"last-name": "Last name",
+		"name-required": "Enter your name.",
+		"name-too-long": "Names must be 50 characters or fewer.",
+		"password": "Password",
+		"confirm-password": "Confirm password",
+		"password-hint": "Use at least 12 characters.",
+		"password-mismatch": "Passwords do not match.",
+		"password-too-short": "Use at least 12 characters.",
+		"password-too-long": "Password must be 1024 characters or fewer.",
+		"submit": "Create account",
+		"invalid-link": "This invitation is invalid or has expired. Ask for a new invitation.",
+		"error": "Unable to complete registration. Please try again.",
+		"success-title": "Your account is ready",
+		"success-description": "Sign in to start using Laterite.",
+		"sign-in": "Sign in"
+	},
+
+	"dialog": {
+		"title": "Manage user",
+		"description": "Adjust what this user can see and do within the workspace.",
+		"roles-tab": "Roles",
+		"roles-tab-description": "Assign roles to this user.",
+		"permissions-tab": "Permissions",
+		"permissions-tab-description": "Control the permissions granted to this user.",
+		"roles-placeholder": "Add role…",
+		"roles-empty": "No roles assigned",
+		"no-roles": "No roles found",
+		"save": "Save changes",
+		"save-success": "User updated",
+		"save-error": "Failed to update user",
+		"details-tab": "Details",
+		"details-user-id": "User ID",
+		"details-created": "Created",
+		"details-copy-email": "Copy email",
+		"details-copy-user-id": "Copy user ID",
+		"details-copied": "Copied to clipboard",
+		"details-copy-failed": "Copying failed",
+		"approve": "Approve user",
+		"approve-title": "This user is awaiting approval",
+		"approve-description": "They signed in with Google for the first time. Approve them to let them sign in.",
+		"approve-success": "User approved",
+		"approve-error": "Failed to approve user",
+		"block": "Block user",
+		"block-title": "Block this user",
+		"block-description": "A blocked user cannot sign in. An open session ends shortly after.",
+		"block-confirm-title": "Block this user?",
+		"block-confirm-description": "They will be signed out and cannot sign in again until the block is lifted.",
+		"block-success": "User blocked",
+		"block-error": "Failed to block user",
+		"unblock": "Unblock user",
+		"unblock-title": "This user is blocked",
+		"unblock-description": "Lift the block to let them sign in again.",
+		"unblock-success": "User unblocked",
+		"unblock-error": "Failed to unblock user",
+		"discard": {
+			"title": "Discard changes?",
+			"description": "Your unsaved changes will be lost.",
+			"keep": "Keep editing",
+			"confirm": "Discard"
+		}
+	},
+
+	"system": {
+		"cli": {
+			"name": "Administrator",
+			"description": "Actions carried out by an administrator of this workspace."
+		},
+		"cron": {
+			"name": "Automation",
+			"description": "Actions carried out automatically, such as scheduled clean-ups."
+		}
+	},
+
+	"user": {
+		"not-found": "User could not be found."
+	}
+}

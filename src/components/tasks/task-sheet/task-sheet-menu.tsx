@@ -1,0 +1,96 @@
+// SPDX-FileCopyrightText: 2026 Wibo Kuipers
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuShortcut,
+	DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import { useGlobalDialog } from "@/context/dialog";
+import { Task } from "@/lib/common/server/entity-types";
+import { useTask } from "@/lib/common/tasks/usetask";
+import { BellDot, Calendar, Link, Trash } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useShortcut, useShortcuts } from "@/context/shortcuts";
+import { copySharableTaskLink, getSharableTaskLink } from "@/lib/common/tasks/share";
+import { NotificationPreferencesDialog } from "@/components/settings/notification-preferences";
+import { useState } from "react";
+
+interface TaskSheetMenuProps {
+	taskId: Task["task_id"];
+	children: React.ReactNode;
+}
+
+export const TaskSheetMenu: React.FC<TaskSheetMenuProps> = ({ children, taskId }) => {
+	const { t } = useTranslation(["common", "tasks"]);
+	const { trash } = useTask();
+	const { closeTaskSheet, setTaskScheduleDialog, taskSheet } = useGlobalDialog();
+	const { displayShortcut } = useShortcuts();
+	const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+	useShortcut("trash-open-task", () => trash(taskId));
+	useShortcut("schedule-open-task", () =>
+		setTaskScheduleDialog({
+			open: true,
+			taskId
+		})
+	);
+
+	const shareLink = taskSheet["associatedId"] && taskSheet["associationType"] ? getSharableTaskLink(taskSheet["associatedId"], taskSheet["associationType"], taskId) : undefined;
+
+	return (
+		<>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
+				<DropdownMenuContent className="w-64" align="end">
+					<DropdownMenuGroup>
+						{shareLink && (
+							<DropdownMenuItem onClick={() => copySharableTaskLink(shareLink)}>
+								<Link />
+								{t("tasks:copy-link")}
+							</DropdownMenuItem>
+						)}
+
+						<DropdownMenuItem
+							onClick={() =>
+								setTaskScheduleDialog({
+									open: true,
+									taskId
+								})
+							}
+						>
+							<Calendar />
+							{t("tasks:schedule.label")}
+							<DropdownMenuShortcut>{displayShortcut("schedule-open-task")}</DropdownMenuShortcut>
+						</DropdownMenuItem>
+
+						<DropdownMenuItem onClick={() => setNotificationsOpen(true)}>
+							<BellDot />
+							{t("tasks:notification-settings")}
+						</DropdownMenuItem>
+					</DropdownMenuGroup>
+					<DropdownMenuSeparator />
+					<DropdownMenuGroup>
+						<DropdownMenuItem
+							variant="destructive"
+							onClick={() => {
+								trash(taskId);
+								closeTaskSheet();
+							}}
+						>
+							<Trash />
+							{t("tasks:delete")}
+							<DropdownMenuShortcut>{displayShortcut("trash-open-task")}</DropdownMenuShortcut>
+						</DropdownMenuItem>
+					</DropdownMenuGroup>
+				</DropdownMenuContent>
+			</DropdownMenu>
+
+			<NotificationPreferencesDialog scope={["task"]} associatedId={taskId} resourceType="task" open={notificationsOpen} onOpenChange={setNotificationsOpen} />
+		</>
+	);
+};

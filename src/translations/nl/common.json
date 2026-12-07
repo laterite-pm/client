@@ -1,0 +1,78 @@
+{
+	"search": "Zoeken",
+	"progress": "Voortgang",
+	"description": "Beschrijving",
+	"due-date": "Vervaldatum",
+	"status": "Status",
+	"assignee": "Verantwoordelijke",
+	"assignees": "Verantwoordelijken",
+	"collaborators": "Medewerkers",
+	"activity": "Activiteit",
+	"comments": "Reacties",
+	"restore": "Herstellen",
+	"manage": "Beheren",
+	"general": "Algemeen",
+	"fields": "Velden",
+	"files": "Bestanden",
+	"organisation": "Organisatie",
+	"appearance": "Uiterlijk",
+	"profile": "Profiel",
+	"notifications": "Meldingen",
+	"users": "Gebruikers",
+	"roles": "Rollen",
+	"team": "Team",
+	"save": "Opslaan",
+	"save-changes": "Wijzigingen opslaan",
+	"cancel": "Annuleren",
+	"create": "Aanmaken",
+	"name": "Naam",
+	"loading": "Bezig met laden…",
+	"recently-assigned": "Recent toegewezen",
+
+	"icon-picker": {
+		"search": "Zoek iconen…",
+		"clear": "Zoekopdracht wissen",
+		"select": "Kies een icoon",
+		"no-results": "Geen iconen gevonden voor \"{{query}}\""
+	},
+	"dropzone": {
+		"upload-file": "Bestand uploaden",
+		"upload-files": "Bestanden uploaden",
+		"description": "Sleep hierheen of klik om te bladeren.",
+		"browse-file": "Bestand kiezen",
+		"browse-files": "Bestanden kiezen",
+		"remove": "{{name}} verwijderen"
+	},
+	"searchbar-placeholder": "Type om te zoeken...",
+	"datepicker-placeholder": "Selecteer een datum",
+
+	"select-account": "Account selecteren",
+
+	"textarea-placeholder": "Begin met typen...",
+	"untitled-note-placeholder": "Naamloze notitie",
+	"new-note": "Nieuwe notitie",
+	"delete-note": {
+		"title": "Notitie verwijderen",
+		"description": "Hiermee wordt de notitie “{{name}}” permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
+		"confirm": "Verwijderen",
+		"deleted-toast": "Notitie verwijderd"
+	},
+	"editor-status": {
+		"saved": "Opgeslagen",
+		"unsaved": "Niet-opgeslagen wijzigingen",
+		"words_one": "{{count, number}} woord",
+		"words_other": "{{count, number}} woorden",
+		"selected": "{{count, number}} geselecteerd",
+		"characters_one": "{{count, number}} teken",
+		"characters_other": "{{count, number}} tekens",
+		"reading-time": "{{count}} min. lezen",
+		"position": "Rg {{line}}, Kol {{column}}"
+	},
+
+	"firstname": "Voornaam",
+	"lastname": "Achternaam",
+
+	"error": {
+		"risk-blocked": "Deze actie is tijdelijk geblokkeerd vanwege verdachte activiteit. Probeer het later opnieuw."
+	}
+}

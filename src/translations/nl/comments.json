@@ -1,0 +1,20 @@
+{
+	"delete": "Reactie verwijderen",
+	"restore": "Reactie herstellen",
+	"reply": "Antwoorden",
+	"submit": "Reageren",
+	"empty": "Nog geen reacties",
+	"comment-placeholder": "Schrijf een reactie...",
+	"reply-placeholder": "Schrijf een antwoord...",
+	"deleted-on": "Deze reactie is verwijderd op {{date}}",
+	"post-shortcut": "Cmd/Ctrl + Enter om te plaatsen",
+	"newline-shortcut": "Enter voor een nieuwe regel",
+	"trashed": "Reactie verwijderd",
+	"restored": "Reactie hersteld",
+	"create-error": "Fout bij het maken van de reactie",
+	"update-error": "Fout bij het bijwerken van de reactie",
+	"restore-error": "Fout bij het herstellen van de reactie",
+	"trash-error": "Fout bij het verwijderen van de reactie",
+	"notification": "Reageerde op taak <task>{{task}}</task>",
+	"mention-notification": "Heeft je genoemd in taak <task>{{task}}</task>"
+}

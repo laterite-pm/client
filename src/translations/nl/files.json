@@ -1,0 +1,19 @@
+{
+	"new-file": "Nieuw bestand",
+	"new-folder": "Nieuwe map",
+	"folder-name": "Mapnaam",
+	"create": "Aanmaken",
+	"creating": "Aanmaken...",
+
+	"types": {
+		"checklist": "Checklist"
+	},
+
+	"variants": {
+		"thumb": "Thumbnail",
+		"sm": "Klein",
+		"md": "Middel",
+		"lg": "Groot",
+		"original": "Origineel"
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"new-file": "Create a new file",
+	"new-folder": "New folder",
+	"folder-name": "Folder name",
+	"create": "Create",
+	"creating": "Creating...",
+
+	"types": {
+		"checklist": "Checklist"
+	},
+
+	"variants": {
+		"thumb": "Thumbnail",
+		"sm": "Small",
+		"md": "Medium",
+		"lg": "Large",
+		"original": "Original"
+	}
+}
