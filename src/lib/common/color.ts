@@ -6,15 +6,20 @@ import { CSSProperties, useMemo } from "react";
 
 /**
  * Convert a HEX color to RGB
- * @param color - The input color in hex format (e.g., "#ff0000" or "ff0000")
- * @returns The color in RGB format as array [r, g, b]
+ * @param color - The input color in hex format (e.g., "#ff0000", "ff0000" or "#f00")
+ * @returns The color in RGB format as array [r, g, b], with NaN components when the input is not a hex color
  */
 export function hexToRGB(color: string) {
 	color = color.replace(/^#/, "");
-	const bigint = parseInt(color, 16);
-	const r = (bigint >> 16) & 255;
-	const g = (bigint >> 8) & 255;
-	const b = bigint & 255;
+	if (color.length === 3 || color.length === 4) {
+		color = color
+			.split("")
+			.map((character) => character + character)
+			.join("");
+	}
+	const r = parseInt(color.slice(0, 2), 16);
+	const g = parseInt(color.slice(2, 4), 16);
+	const b = parseInt(color.slice(4, 6), 16);
 	return [r, g, b];
 }
 
@@ -63,7 +68,6 @@ export function lightenColor(color: string, amount = 0.8) {
 export function darkenColor(color: string, amount = 0.8) {
 	const [r, g, b] = hexToRGB(color);
 
-	// Lighten by mixing with white
 	const darkenedR = Math.round(r + (0 - r) * amount);
 	const darkenedG = Math.round(g + (0 - g) * amount);
 	const darkenedB = Math.round(b + (0 - b) * amount);
@@ -82,7 +86,10 @@ export function getRelativeLuminance(color: string): number {
 		let r, g, b;
 
 		if (color.startsWith("#")) {
-			[r, g, b] = hexToRGB(color);
+			[r, g, b] = hexToRGB(color).map((component) => component / 255);
+			if (isNaN(r) || isNaN(g) || isNaN(b)) {
+				throw new Error("Invalid hex color format");
+			}
 		} else if (color.startsWith("rgb")) {
 			const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*[\d.]+)?\)/);
 			if (match) {
@@ -144,11 +151,11 @@ export function changeOpacity(color: string, opacity: number): string {
 /**
  * Generate a style object based on the current theme for custom HEX colors
  *
- * @param color - The base color to use for styling (any valid CSS color format that isn't in Tailwind's palette)
- * @returns A CSS style object with appropriate background and text colors
- *          - For light theme: Lightened background with original text color
- *          - For dark theme: Darkened background with original text color
- *          - Returns empty object if no color is provided
+ * @param color - The base color in hex format (e.g., "#7a3de5" or "#73e")
+ * @returns A CSS style object with border, background and text colors
+ *          - For light theme: Lightened background, text darkened until it is readable on it
+ *          - For dark theme: Translucent dark background, text lightened until it is readable on it
+ *          - Returns empty object if no valid hex color is provided
  *
  * @example
  * const projectColor = useCustomColorStyle("#7a3de5"); // Custom purple
@@ -158,37 +165,42 @@ export function useCustomColorStyle(color: string | undefined) {
 	const { themeType } = useTheme();
 
 	const style: CSSProperties = useMemo(() => {
-		if (color) {
-			const relativeLuminance = getRelativeLuminance(color);
+		if (!color || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) return {};
 
-			if (themeType === "light") {
-				let border = lightenColor(color, 0.6);
-				let background = lightenColor(color, 0.8);
-				if (relativeLuminance > 250000) {
-					border = darkenColor(color, 0.3);
-					// let background = lightenColor(color, 0.8);
-				}
+		if (themeType === "light") {
+			const background = lightenColor(color, 0.8);
+			const backgroundLuminance = getRelativeLuminance(background);
 
-				return {
-					borderColor: border,
-					backgroundColor: background,
-					color: darkenColor(color, 0.1)
-				};
+			// Darken the text until it reaches a 3:1 contrast ratio on the background.
+			let darkenSteps = 2;
+			let text = darkenColor(color, 0.1);
+			while (darkenSteps < 20 && (backgroundLuminance + 0.05) / (getRelativeLuminance(text) + 0.05) < 3) {
+				darkenSteps++;
+				text = darkenColor(color, darkenSteps / 20);
 			}
-			if (themeType === "dark") {
-				let border = darkenColor(color, 0.6);
-				let background = changeOpacity(darkenColor(color, 0.6), 0.2);
-				if (relativeLuminance < 0.15) {
-					border = lightenColor(color, 0.2);
-					background = lightenColor(color, 0.4);
-				}
 
-				return {
-					borderColor: border,
-					backgroundColor: background,
-					color: color
-				};
+			return {
+				// A lightened border disappears next to the background for colors that are already light.
+				borderColor: getRelativeLuminance(color) > 0.5 ? darkenColor(color, 0.3) : lightenColor(color, 0.6),
+				backgroundColor: background,
+				color: text
+			};
+		}
+		if (themeType === "dark") {
+			// Lighten the text until it is readable on a dark surface. Border and background are
+			// derived from it so dark colors do not disappear into the surface either.
+			let lightenSteps = 0;
+			let text = color;
+			while (lightenSteps < 10 && getRelativeLuminance(text) < 0.3) {
+				lightenSteps++;
+				text = lightenColor(color, lightenSteps / 10);
 			}
+
+			return {
+				borderColor: darkenColor(text, 0.6),
+				backgroundColor: changeOpacity(darkenColor(text, 0.6), 0.2),
+				color: text
+			};
 		}
 		return {};
 	}, [color, themeType]);
