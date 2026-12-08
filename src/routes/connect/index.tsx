@@ -60,6 +60,9 @@ function RouteComponent() {
 				host: parsed.data.host,
 				email: parsed.data.email,
 				password: parsed.data.password
+			}).catch((e) => {
+				console.error(e);
+				return t("error.unexpected-error");
 			});
 
 			if (r !== true) {
@@ -67,7 +70,10 @@ function RouteComponent() {
 				setSubmitLoading(false);
 				return;
 			}
-		} else console.error(parsed.error);
+		} else {
+			console.error(parsed.error);
+			setSubmitLoading(false);
+		}
 	};
 
 	return (

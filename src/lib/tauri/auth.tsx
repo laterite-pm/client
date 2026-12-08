@@ -203,6 +203,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 			.catch(() => {
 				setSession(null);
 				setAuthenticated(false);
+
+				// Without a stored session there is nobody to sign back in as, so only a new connection helps.
+				if (window.location.pathname !== "/connect") window.location.replace("/connect");
 			});
 	}, []);
 
