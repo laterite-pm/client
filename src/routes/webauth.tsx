@@ -6,10 +6,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useAuth } from "@auth";
 import { fetchSingle } from "@fetch";
-import { useTheme } from "@/context/theme";
 import { Image } from "@/components/ui/Image";
 import { Organisation } from "@/lib/common/server/entity-types";
-import { apiHost } from "@/lib/common/api-host";
+import { Logo } from "@/components/layout/logo";
 
 export const Route = createFileRoute("/webauth")({
 	component: RouteComponent
@@ -25,7 +24,6 @@ type PexelsPhoto = {
 
 function RouteComponent() {
 	const auth = useAuth();
-	const { themeType } = useTheme();
 	const { data: organisation } = useQuery({
 		queryKey: ["organisation"],
 		queryFn: () => fetchSingle<Organisation>({ method: "GET", url: "/settings/organisation" }, auth)
@@ -55,24 +53,12 @@ function RouteComponent() {
 		staleTime: Infinity
 	});
 
-	const logoImage = themeType === "dark" && organisation?.logo_dark ? "logo-dark" : "logo";
-	const logo = logoImage === "logo-dark" ? organisation?.logo_dark : organisation?.logo;
-	const logoReady = !!logo && Object.keys(logo.urls).length > 0;
-
 	return (
 		<div className="bg-background grid min-h-screen w-full lg:grid-cols-2">
 			<div className="flex items-center justify-center px-6 py-12">
 				<div className="w-full max-w-sm">
 					<div className="mb-10 flex h-10 items-center">
-						{logoReady ? (
-							<img
-								src={`${apiHost}/api/public/organisation/${logoImage}?variant=lg&v=${logo.file_id}`}
-								alt={organisation?.name ?? ""}
-								className="h-full w-40 object-contain object-left"
-							/>
-						) : (
-							<span className="text-foreground text-lg font-semibold tracking-tight">{organisation?.name}</span>
-						)}
+						<Logo />
 					</div>
 
 					<Outlet />

@@ -48,7 +48,7 @@ function RootComponent() {
 	useEffect(() => {
 		const faviconLink = document.querySelector("link[rel='icon']")!;
 		if (!organisation?.favicon) {
-			faviconLink.setAttribute("href", "/vite.svg");
+			faviconLink.setAttribute("href", "/laterite-icon-colored.svg");
 			return;
 		}
 

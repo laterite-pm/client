@@ -14,10 +14,11 @@ import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/common/utils";
 
 interface CommandPaletteProps {
-	triggerClassName?: string;
+	/** `pill` is the compact titlebar trigger, `field` a full-width search field. */
+	variant?: "pill" | "field";
 }
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ triggerClassName }) => {
+export const CommandPalette: React.FC<CommandPaletteProps> = ({ variant = "pill" }) => {
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 	const { t } = useTranslation();
@@ -56,17 +57,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ triggerClassName
 				variant="ghost"
 				size="xs"
 				className={cn(
-					"group/command-palette bg-background/60 text-foreground-muted hover:border-primary/30 hover:bg-background-elevated hover:text-foreground border-border/70 text-2xs h-6 rounded-full border px-2 pr-1.5 font-medium shadow-xs [&>span]:gap-1.5",
-					triggerClassName
+					"group/command-palette text-foreground-muted hover:text-foreground border font-medium shadow-xs",
+					variant === "pill" && "bg-background/60 hover:border-primary/30 hover:bg-background-elevated border-border/70 text-2xs h-6 rounded-full px-2 pr-1.5 [&>span]:gap-1.5",
+					variant === "field" && "bg-background hover:bg-background border-border hover:border-input-border h-8 w-full rounded-md px-2 pr-1.5 text-xs [&>span]:w-full [&>span]:gap-2"
 				)}
 			>
-				<Search className="size-3" />
+				<Search className={variant === "field" ? "size-3.5" : "size-3"} />
 
 				<span>{t("common:search")}</span>
 
 				<Kbd
-					style={{ fontSize: "6px" }}
-					className="bg-background-surface/80 border-border/70 group-hover/command-palette:text-foreground h-4 min-w-4 rounded-full border px-1 text-[0.55rem] leading-none tracking-normal"
+					style={variant === "pill" ? { fontSize: "6px" } : undefined}
+					className={cn(
+						"group-hover/command-palette:text-foreground border leading-none tracking-normal",
+						variant === "pill" && "bg-background-surface/80 border-border/70 h-4 min-w-4 rounded-full px-1 text-[0.55rem]",
+						variant === "field" && "bg-background-surface border-border text-2xs ml-auto h-5 min-w-5 rounded-sm px-1.5"
+					)}
 				>
 					{displayShortcut("command-palette")}
 				</Kbd>
