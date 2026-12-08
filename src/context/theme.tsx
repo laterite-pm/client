@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { fetchSingle, sendServerRequest } from "@fetch";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@auth";
+import { isTauri } from "@/lib/common/platform";
 import { meQueryOptions } from "@/lib/common/permission";
 import { useUpdateUserSettings } from "@/lib/common/user-settings";
 import PageLoader from "@/components/layout/page-loader";
@@ -117,14 +118,19 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 	const waitingForUser = auth.authenticated === true && mePending;
 	const activeTheme = me?.settings.theme ?? "default";
 
+	// The desktop app has no server to ask until an account is connected.
+	const hasServer = !isTauri || !!auth.activeSession;
+
 	const { data: themes } = useQuery({
 		queryKey: ["config", "themes"],
-		queryFn: () => fetchThemes(auth)
+		queryFn: () => fetchThemes(auth),
+		enabled: hasServer
 	});
 
 	const { data: fetchedTheme, isPending: themePending } = useQuery({
 		queryKey: ["config", "theme", activeTheme],
-		queryFn: () => fetchTheme(activeTheme, auth),
+		// Resolving to null instead of disabling the query lets the fallback theme below apply.
+		queryFn: () => (hasServer ? fetchTheme(activeTheme, auth) : null),
 		enabled: !waitingForUser,
 		// Keep the current theme while switching, so the page loader does not show again.
 		placeholderData: (previousTheme) => previousTheme,

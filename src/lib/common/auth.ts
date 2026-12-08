@@ -15,6 +15,7 @@ export interface AuthContext {
 	sessions: Array<DisplaySession>;
 	setActiveSession: (host: string, userId: string) => Promise<void>;
 	activeSession: Session;
+	signInWithProvider: (values: { host: string; provider: SsoProvider }) => Promise<true | string>;
 
 	// Web version specific
 	setSession: React.Dispatch<React.SetStateAction<Session | null>>;
@@ -39,6 +40,8 @@ export type TokenBody = {
 
 export type SsoTokenBody = {
 	code: string;
+	// Proves the desktop app redeeming the code is the one that started the sign-in.
+	verifier?: string;
 };
 
 export type SsoProvider = "google" | "github";

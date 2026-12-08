@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { sendServerRequest } from "@fetch";
+import { useAuth } from "@auth";
 import { AuthProviders, SsoProvider } from "@/lib/common/auth";
 import { isTauri } from "@/lib/common/platform";
 import { Button } from "@/components/ui/button";
@@ -30,32 +31,62 @@ const providers: Record<SsoProvider, { label: string; icon: () => React.JSX.Elem
 };
 
 /**
- * Renders a button per single sign-on provider the server has enabled. Each one leaves the app
- * for the provider, which returns to the sign-in page.
- * Renders nothing in the desktop app, which the provider cannot return to.
+ * Renders a button per single sign-on provider the server has enabled. On the web each one leaves
+ * the app for the provider, which returns to the sign-in page. The desktop app signs in through
+ * the system browser instead and stays open.
  *
- * @param redirect - The app path to open after signing in.
+ * @param redirect - The app path to open after signing in. Web only.
+ * @param host - The server to sign in to. Desktop only, where nothing renders without it.
+ * @param onError - Receives the message of a failed desktop sign-in.
  */
-export const SsoButtons = ({ redirect }: { redirect?: string }) => {
+export const SsoButtons = ({ redirect, host, onError }: { redirect?: string; host?: string; onError?: (error: string) => void }) => {
 	const { t } = useTranslation("auth");
+	const { signInWithProvider } = useAuth();
 	const [enabled, setEnabled] = useState<SsoProvider[]>([]);
 	const [loading, setLoading] = useState<SsoProvider | null>(null);
+	const attempt = useRef(0);
 
 	useEffect(() => {
-		if (isTauri) return;
+		setEnabled([]);
+		if (isTauri && !host) return;
 
-		sendServerRequest<AuthProviders>({ url: "/auth/providers", method: "GET" }).then((r) =>
+		let stale = false;
+
+		sendServerRequest<AuthProviders>({ host: host, url: "/auth/providers", method: "GET" }).then((r) =>
 			r.match(
-				(response) => setEnabled((response.data?.[0]?.providers ?? []).filter((provider) => provider in providers)),
+				(response) => {
+					if (!stale) setEnabled((response.data?.[0]?.providers ?? []).filter((provider) => provider in providers));
+				},
 				(err) => console.error(err)
 			)
 		);
-	}, []);
+
+		return () => {
+			stale = true;
+		};
+	}, [host]);
 
 	if (enabled.length === 0) return null;
 
-	const start = (provider: SsoProvider) => {
+	const start = async (provider: SsoProvider) => {
+		if (isTauri && !host) return;
+
 		setLoading(provider);
+
+		if (isTauri && host) {
+			// A sign-in abandoned in the browser only ends when it times out, so the buttons stay
+			// usable and the outcome of an earlier attempt is ignored.
+			attempt.current += 1;
+			const current = attempt.current;
+
+			const result = await signInWithProvider({ host, provider });
+			if (current !== attempt.current) return;
+
+			setLoading(null);
+			if (result !== true) onError?.(result);
+			return;
+		}
+
 		const query = redirect ? `?redirect=${encodeURIComponent(redirect)}` : "";
 		window.location.href = `${apiHost}/api/sso/${provider}/start${query}`;
 	};
@@ -73,7 +104,7 @@ export const SsoButtons = ({ redirect }: { redirect?: string }) => {
 					const Icon = providers[provider].icon;
 
 					return (
-						<Button key={provider} type="button" variant="outline" size="lg" className="flex-1" loading={loading === provider} disabled={loading !== null} onClick={() => start(provider)}>
+						<Button key={provider} type="button" variant="outline" size="lg" className="flex-1" loading={loading === provider} disabled={!isTauri && loading !== null} onClick={() => start(provider)}>
 							<Icon />
 							{providers[provider].label}
 						</Button>

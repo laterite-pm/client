@@ -3,19 +3,23 @@
 
 use auth::{
     session::{get_active_session, get_sessions, set_active_session},
+    sso::sso_sign_in,
     token::{store_tokens, Session},
 };
 use config::setup::{get_config_content, init_config, Config};
+use deep_link::{open_deep_link, take_deep_link_path};
 #[cfg(target_os = "macos")]
 use tauri::TitleBarStyle;
 
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_deep_link::DeepLinkExt;
 use tokio::sync::RwLock;
 use utils::error::Get;
 
 mod auth;
 mod config;
+mod deep_link;
 mod utils;
 
 fn create_window(app: &AppHandle, name: &str, path: &str, resizable: bool, size: Option<[f64; 2]>) {
@@ -83,6 +87,7 @@ struct AppState {
     config: Arc<RwLock<Config>>,
     app_handle: AppHandle,
     session: Arc<Mutex<Option<Session>>>,
+    deep_link_path: Arc<Mutex<Option<String>>>,
 }
 
 impl AppState {
@@ -103,9 +108,26 @@ pub fn run() {
         ),
     };
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+
+    // Has to be the first plugin. It passes the link a second copy was started with to the deep link plugin.
+    #[cfg(any(windows, target_os = "linux"))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        let window = app
+            .get_webview_window("main")
+            .or_else(|| app.get_webview_window("connect"));
+
+        if let Some(window) = window {
+            window.unminimize().ok();
+            window.set_focus().ok();
+        }
+    }));
+
+    builder
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_os::init())
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             store_tokens,
             after_new_connection,
@@ -113,6 +135,8 @@ pub fn run() {
             get_active_session,
             get_sessions,
             set_active_session,
+            sso_sign_in,
+            take_deep_link_path,
         ])
         .setup(|app| {
             let app_handle = app.app_handle();
@@ -141,8 +165,26 @@ pub fn run() {
                 config,
                 app_handle: app_handle.clone(),
                 session: Arc::new(Mutex::new(active_session)),
+                deep_link_path: Arc::new(Mutex::new(None)),
             };
             app.manage(state);
+
+            // An installer registers the scheme, a development build or an AppImage has to do it itself.
+            #[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
+            app.deep_link().register_all()?;
+
+            // The link the app was started with. macOS reports it through on_open_url instead.
+            #[cfg(any(windows, target_os = "linux"))]
+            for url in app.deep_link().get_current()?.unwrap_or_default() {
+                open_deep_link(app_handle, &url);
+            }
+
+            let deep_link_handle = app_handle.clone();
+            app.deep_link().on_open_url(move |event| {
+                for url in event.urls() {
+                    open_deep_link(&deep_link_handle, &url);
+                }
+            });
 
             Ok(())
         })

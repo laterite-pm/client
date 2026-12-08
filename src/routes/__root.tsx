@@ -3,7 +3,7 @@
 
 import "../styles/main.css";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
-import { titlebarHeight, isTauri } from "@/lib/common/platform";
+import { titlebarHeight, isTauri, isMacOS } from "@/lib/common/platform";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthContext, useAuth } from "@auth";
 import { SignInCard } from "@/components/auth/signInCard";
@@ -121,11 +121,13 @@ function RootComponent() {
 	return (
 		<>
 			<div className="relative h-screen select-none">
-				{isTauri && Titlebar && <Titlebar />}
+				{isTauri && (Titlebar ? <Titlebar /> : <div className={isMacOS ? "h-8" : "h-9"} />)}
+
 				<main className="flex w-full" style={{ height: !isTauri ? "100vh" : `calc(100vh - (var(--spacing) * ${titlebarHeight}))` }}>
 					<Outlet />
 				</main>
-				<Toaster />
+
+				{pathname !== "/connect" && <Toaster />}
 			</div>
 
 			{shouldShowSignInCard && <SignInCard />}

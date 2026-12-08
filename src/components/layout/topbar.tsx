@@ -36,6 +36,12 @@ const TopBar: React.FC<TopBarProps> = ({ left, right, className }) => {
 	const { open: sidebarOpen, setOpen: setSidebarOpen } = useSidebar();
 	const { darkSidebarAndTopbar, activeThemeDefinition } = useTheme();
 	const darkVariant = darkSidebarAndTopbar ? activeThemeDefinition?.default.dark : undefined;
+	const hasBreadcrumbs = useRouterState({ select: (state) => state.matches.some((match) => match.staticData?.crumb) });
+
+	// The web version always shows the sidebar toggle, the desktop app has nothing to show without content.
+	if (isTauri && !left && !right && !hasBreadcrumbs) {
+		return null;
+	}
 
 	return (
 		<>

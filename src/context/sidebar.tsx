@@ -44,7 +44,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 
 	const { data: pins } = useQuery({
 		queryKey: ["sidebar-pins", "project"],
-		queryFn: () => fetchPinned(auth)
+		queryFn: () => fetchPinned(auth),
+		enabled: auth.authenticated === true
 	});
 
 	return <SidebarContext.Provider value={{ open, setOpen, notificationsOpen, setNotificationsOpen, pins: pins ?? undefined }}>{children}</SidebarContext.Provider>;

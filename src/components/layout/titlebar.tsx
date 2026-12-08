@@ -45,9 +45,11 @@ const Titlebar = () => {
 				</div>
 			)}
 
-			<div className="absolute inset-x-0 mx-auto flex h-full w-fit items-center">
-				<CommandPalette size="small" />
-			</div>
+			{pathname !== "/connect" && (
+				<div className="absolute inset-x-0 mx-auto flex h-full w-fit items-center">
+					<CommandPalette size="small" />
+				</div>
+			)}
 
 			<div>{platform() !== "macos" && <TitleBarButtons />}</div>
 		</div>

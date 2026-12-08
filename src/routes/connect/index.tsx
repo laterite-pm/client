@@ -2,16 +2,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@radix-ui/react-label";
 import { z } from "zod";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { LogicalSize } from "@tauri-apps/api/dpi";
 import { AlertCircle } from "lucide-react";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@auth";
+import { SsoButtons } from "@/components/auth/ssoButtons";
+import { isTauri } from "@/lib/common/platform";
 
 export const dbConnectionSchema = z.object({
 	host: z.string().nonempty(),
@@ -38,6 +42,33 @@ function RouteComponent() {
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [submitLoading, setSubmitLoading] = useState(false);
+	const [ssoHost, setSsoHost] = useState<string>();
+	const content = useRef<HTMLDivElement>(null);
+
+	// The window cannot be resized by hand, so it follows the height of the form, which changes
+	// with an error and with the server's sign-in options.
+	useEffect(() => {
+		const element = content.current;
+		if (!isTauri || !element) return;
+
+		const observer = new ResizeObserver(() => {
+			// Measured from the top of the window, which includes the titlebar above the form.
+			getCurrentWindow().setSize(new LogicalSize(350, Math.ceil(element.getBoundingClientRect().bottom)));
+		});
+		observer.observe(element);
+
+		return () => observer.disconnect();
+	}, []);
+
+	// The server's sign-in options are only looked up once the URL has stopped changing.
+	useEffect(() => {
+		const timeout = setTimeout(() => {
+			const trimmed = host.trim().replace(/\/+$/, "");
+			setSsoHost(/^https?:\/\/./.test(trimmed) ? trimmed : undefined);
+		}, 400);
+
+		return () => clearTimeout(timeout);
+	}, [host]);
 
 	const submit = async () => {
 		setSubmitLoading(true);
@@ -78,12 +109,13 @@ function RouteComponent() {
 
 	return (
 		<div
+			ref={content}
 			onKeyDown={(e) => {
 				if (e.key === "Enter") {
 					submit();
 				}
 			}}
-			className="flex w-full flex-col p-8"
+			className="flex w-full flex-col self-start p-8"
 		>
 			<div className="mb-10">
 				<h2 className="mb-1 text-xl font-bold">{t("new-connection.title")}</h2>
@@ -115,6 +147,10 @@ function RouteComponent() {
 			<Button onClick={submit} className="mt-10" loading={submitLoading}>
 				{t("sign-in")}
 			</Button>
+
+			<div className="mt-4 empty:mt-0">
+				<SsoButtons host={ssoHost} onError={setError} />
+			</div>
 		</div>
 	);
 }

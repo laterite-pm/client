@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+		<title>{{title}} | Laterite</title>
+		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 2000'%3E%3Cdefs%3E%3ClinearGradient id='i-fill' gradientUnits='userSpaceOnUse' gradientTransform='matrix(-900.5,2001.1,-2001.1,-900.5,1450.7,-27.4)' x2='1'%3E%3Cstop offset='0' stop-color='%23fbb32d'/%3E%3Cstop offset='0.5' stop-color='%23f98d1a'/%3E%3Cstop offset='0.75' stop-color='%23f67213'/%3E%3Cstop offset='1' stop-color='%23f24e0d'/%3E%3C/linearGradient%3E%3Cpath id='i-slab-1' d='M6.9,928c-1.7,0.6 -3.6,0.3 -4.9,-0.8c-1.4,-1.1 -2.1,-2.8 -1.9,-4.6c45,-304.7 256.9,-589.3 545.3,-705.2c299.3,-120.3 663.4,-55.1 910.2,151c1.4,1.1 2,2.9 1.8,4.6c-0.3,1.8 -1.5,3.2 -3.2,3.9c-110.4,42 -1337,509.1 -1447.3,551.1Z'/%3E%3Cpath id='i-slab-2' d='M434.6,1438.7c-2,0.8 -4.3,0.2 -5.7,-1.5c-97.2,-119.2 -159.6,-266.2 -173.2,-427.9c-0.2,-2.3 1.1,-4.3 3.2,-5.1c79.9,-30.5 1500.8,-571.5 1580.7,-602c2.1,-0.8 4.5,-0.1 5.8,1.7c92,122.5 148.4,271.7 155.5,434.7c0.1,2.2 -1.2,4.1 -3.2,4.9c-77.9,29.7 -1485.2,565.5 -1563.1,595.2Z'/%3E%3Cpath id='i-slab-3' d='M1718.8,1121.8c1.7,-0.6 3.6,-0.3 5,0.9c1.3,1.1 2,3 1.7,4.7c-76,392.6 -435.6,700.7 -865.2,714.8c-211.8,7 -405.6,-58.7 -556.2,-173.5c-1.4,-1.1 -2.2,-2.9 -1.9,-4.7c0.3,-1.8 1.5,-3.3 3.2,-4c111.3,-42.4 1302,-495.8 1413.4,-538.2Z'/%3E%3C/defs%3E%3Cuse href='%23i-slab-1' fill='url(%23i-fill)'/%3E%3Cuse href='%23i-slab-2' fill='url(%23i-fill)'/%3E%3Cuse href='%23i-slab-3' fill='url(%23i-fill)'/%3E%3C/svg%3E" />
+
+		<style>
+			/* The "light" and "dark" variants of the app's default theme. */
+			:root {
+				--theme-0: hsl(220 33% 99%);
+				--theme-600: hsl(220 12% 75%);
+				--theme-700: hsl(220 10% 55%);
+				--theme-900: hsl(220 15% 25%);
+				--theme-1000: hsl(220 20% 15%);
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--theme-0: hsl(222 16% 5%);
+					--theme-600: hsl(220 12% 28%);
+					--theme-700: hsl(220 12% 52%);
+					--theme-900: hsl(220 15% 80%);
+					--theme-1000: hsl(220 30% 95%);
+				}
+			}
+
+			*,
+			::before,
+			::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				-webkit-font-smoothing: antialiased;
+			}
+
+			body {
+				margin: 0;
+				background: var(--theme-0);
+				color: var(--theme-900);
+				font-family:
+					ui-sans-serif,
+					system-ui,
+					-apple-system,
+					"Segoe UI",
+					Roboto,
+					"Helvetica Neue",
+					Arial,
+					sans-serif;
+				line-height: 1.5;
+			}
+
+			::selection {
+				background: color-mix(in srgb, hsl(16 85% 50%) 30%, transparent);
+			}
+
+			.page {
+				/* Clips the dot pattern, which is wider than a phone screen. */
+				position: relative;
+				overflow: hidden;
+				min-height: 100vh;
+				min-height: 100dvh;
+				display: grid;
+				grid-template-rows: auto 1fr;
+				justify-items: center;
+				padding: 2.5rem 1.5rem;
+				text-align: center;
+			}
+
+			.wordmark {
+				display: block;
+				height: 26px;
+				width: auto;
+				fill: #211408;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				.wordmark {
+					fill: #f0f2f6;
+				}
+			}
+
+			main {
+				position: relative;
+				width: 100%;
+				max-width: 30rem;
+				align-self: center;
+				/* Matches the header, so the content sits in the middle of the page instead of the space below the header. */
+				padding: 3rem 0 calc(3rem + 26px);
+			}
+
+			/* The app's dot pattern in rings around the message, fading out and keeping the message itself clear. */
+			.rings {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				z-index: -1;
+				width: 1100px;
+				height: 1100px;
+				translate: -50% -50%;
+				opacity: 0.7;
+				pointer-events: none;
+				-webkit-mask-image: radial-gradient(closest-side, transparent 8%, #000 26%, transparent 100%);
+				mask-image: radial-gradient(closest-side, transparent 8%, #000 26%, transparent 100%);
+			}
+
+			.rings::before {
+				--ring: radial-gradient(closest-side, transparent 70%, #000 86%, transparent 100%);
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: radial-gradient(var(--theme-600) 1.5px, transparent 0) center / 10px 10px;
+				-webkit-mask: var(--ring), var(--ring), var(--ring);
+				mask: var(--ring), var(--ring), var(--ring);
+				-webkit-mask-repeat: no-repeat;
+				mask-repeat: no-repeat;
+				-webkit-mask-position: center;
+				mask-position: center;
+				-webkit-mask-size:
+					40% 40%,
+					72% 72%,
+					100% 100%;
+				mask-size:
+					40% 40%,
+					72% 72%,
+					100% 100%;
+			}
+
+			h1 {
+				margin: 0;
+				color: var(--theme-1000);
+				font-size: 2rem;
+				line-height: 1.15;
+				font-weight: 600;
+				letter-spacing: -0.025em;
+				text-wrap: balance;
+			}
+
+			p {
+				margin: 0.75rem auto 0;
+				max-width: 26rem;
+				color: var(--theme-700);
+				line-height: 1.6;
+				text-wrap: pretty;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="page">
+			<header>
+				<svg class="wordmark" viewBox="0 0 7894 2000" role="img" aria-label="Laterite">
+					<defs>
+						<linearGradient id="wordmark-fill" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-900.5,2001.1,-2001.1,-900.5,1450.7,-27.4)" x2="1">
+							<stop offset="0" stop-color="#fbb32d" />
+							<stop offset="0.5" stop-color="#f98d1a" />
+							<stop offset="0.75" stop-color="#f67213" />
+							<stop offset="1" stop-color="#f24e0d" />
+						</linearGradient>
+						<radialGradient id="wordmark-glow" gradientUnits="userSpaceOnUse" gradientTransform="matrix(950.5,0,0,950.5,620.2,472.9)" cx="0" cy="0" r="1">
+							<stop offset="0" stop-color="#fffbc2" stop-opacity="0.3" />
+							<stop offset="1" stop-color="#ffea80" stop-opacity="0" />
+						</radialGradient>
+						<linearGradient id="wordmark-edge-1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(170.2,447.1,-447.1,170.2,525.3,218.7)" x2="1">
+							<stop offset="0" stop-color="#fffad6" stop-opacity="0.65" />
+							<stop offset="0.3" stop-color="#fffad6" stop-opacity="0" />
+						</linearGradient>
+						<linearGradient id="wordmark-edge-2" gradientUnits="userSpaceOnUse" gradientTransform="matrix(166.7,437.9,-437.9,166.7,1018.1,715.1)" x2="1">
+							<stop offset="0" stop-color="#fffad6" stop-opacity="0.65" />
+							<stop offset="0.3" stop-color="#fffad6" stop-opacity="0" />
+						</linearGradient>
+						<linearGradient id="wordmark-edge-3" gradientUnits="userSpaceOnUse" gradientTransform="matrix(180.6,474.2,-474.2,180.6,1009.7,1391.8)" x2="1">
+							<stop offset="0" stop-color="#fffad6" stop-opacity="0.65" />
+							<stop offset="0.3" stop-color="#fffad6" stop-opacity="0" />
+						</linearGradient>
+						<path id="wordmark-slab-1" d="M6.9,928c-1.7,0.6 -3.6,0.3 -4.9,-0.8c-1.4,-1.1 -2.1,-2.8 -1.9,-4.6c45,-304.7 256.9,-589.3 545.3,-705.2c299.3,-120.3 663.4,-55.1 910.2,151c1.4,1.1 2,2.9 1.8,4.6c-0.3,1.8 -1.5,3.2 -3.2,3.9c-110.4,42 -1337,509.1 -1447.3,551.1Z" />
+						<clipPath id="wordmark-clip-1"><use href="#wordmark-slab-1" /></clipPath>
+						<path id="wordmark-slab-2" d="M434.6,1438.7c-2,0.8 -4.3,0.2 -5.7,-1.5c-97.2,-119.2 -159.6,-266.2 -173.2,-427.9c-0.2,-2.3 1.1,-4.3 3.2,-5.1c79.9,-30.5 1500.8,-571.5 1580.7,-602c2.1,-0.8 4.5,-0.1 5.8,1.7c92,122.5 148.4,271.7 155.5,434.7c0.1,2.2 -1.2,4.1 -3.2,4.9c-77.9,29.7 -1485.2,565.5 -1563.1,595.2Z" />
+						<clipPath id="wordmark-clip-2"><use href="#wordmark-slab-2" /></clipPath>
+						<path id="wordmark-slab-3" d="M1718.8,1121.8c1.7,-0.6 3.6,-0.3 5,0.9c1.3,1.1 2,3 1.7,4.7c-76,392.6 -435.6,700.7 -865.2,714.8c-211.8,7 -405.6,-58.7 -556.2,-173.5c-1.4,-1.1 -2.2,-2.9 -1.9,-4.7c0.3,-1.8 1.5,-3.3 3.2,-4c111.3,-42.4 1302,-495.8 1413.4,-538.2Z" />
+						<clipPath id="wordmark-clip-3"><use href="#wordmark-slab-3" /></clipPath>
+					</defs>
+					<use href="#wordmark-slab-1" fill="url(#wordmark-fill)" />
+					<use href="#wordmark-slab-1" fill="url(#wordmark-glow)" />
+					<use href="#wordmark-slab-1" fill="none" stroke="url(#wordmark-edge-1)" stroke-width="26" clip-path="url(#wordmark-clip-1)" />
+					<use href="#wordmark-slab-2" fill="url(#wordmark-fill)" />
+					<use href="#wordmark-slab-2" fill="url(#wordmark-glow)" />
+					<use href="#wordmark-slab-2" fill="none" stroke="url(#wordmark-edge-2)" stroke-width="26" clip-path="url(#wordmark-clip-2)" />
+					<use href="#wordmark-slab-3" fill="url(#wordmark-fill)" />
+					<use href="#wordmark-slab-3" fill="url(#wordmark-glow)" />
+					<use href="#wordmark-slab-3" fill="none" stroke="url(#wordmark-edge-3)" stroke-width="26" clip-path="url(#wordmark-clip-3)" />
+					<g transform="matrix(1.205923,0,0,1.132279,-330.200738,-2936.216623)"><g><g transform="matrix(1429.551466,0,0,1429.551466,2385,3986)"><rect x="0.058" y="-0.723" width="0.131" height="0.723"/></g><g transform="matrix(1429.551466,0,0,1429.551466,2695.212668,3986)"><path d="M0.26,0.01c-0.044,0 -0.084,-0.011 -0.119,-0.033c-0.035,-0.022 -0.063,-0.052 -0.083,-0.09c-0.02,-0.038 -0.03,-0.081 -0.03,-0.128c0,-0.048 0.01,-0.091 0.03,-0.129c0.02,-0.038 0.048,-0.068 0.083,-0.09c0.035,-0.022 0.075,-0.033 0.119,-0.033c0.035,-0 0.066,0.007 0.093,0.021c0.027,0.014 0.049,0.033 0.066,0.058c0.016,0.025 0.025,0.053 0.027,0.085l0,0.174c-0.001,0.032 -0.01,0.06 -0.027,0.085c-0.016,0.025 -0.038,0.044 -0.066,0.059c-0.027,0.014 -0.058,0.021 -0.093,0.021Zm0.024,-0.121c0.037,-0 0.066,-0.012 0.089,-0.037c0.023,-0.024 0.034,-0.056 0.034,-0.095c0,-0.025 -0.005,-0.048 -0.016,-0.068c-0.01,-0.02 -0.025,-0.035 -0.043,-0.046c-0.018,-0.011 -0.04,-0.017 -0.065,-0.017c-0.024,-0 -0.045,0.006 -0.064,0.017c-0.018,0.011 -0.033,0.026 -0.043,0.046c-0.01,0.02 -0.015,0.042 -0.015,0.068c0,0.026 0.005,0.049 0.015,0.068c0.01,0.02 0.025,0.035 0.043,0.046c0.018,0.011 0.04,0.017 0.064,0.017Zm0.116,0.111l0,-0.13l0.021,-0.118l-0.021,-0.116l0,-0.119l0.13,0l0,0.483l-0.13,-0Z"/></g><g transform="matrix(1429.551466,0,0,1429.551466,3492.902386,3986)"><path d="M0.129,-0l0,-0.684l0.131,0l0,0.684l-0.131,-0Zm-0.113,-0.368l0,-0.115l0.357,0l0,0.115l-0.357,0Z"/></g><g transform="matrix(1429.551466,0,0,1429.551466,3988.956744,3986)"><path d="M0.289,0.01c-0.051,0 -0.096,-0.011 -0.135,-0.033c-0.039,-0.022 -0.07,-0.051 -0.093,-0.089c-0.023,-0.038 -0.034,-0.081 -0.034,-0.13c0,-0.048 0.011,-0.091 0.034,-0.129c0.022,-0.038 0.053,-0.068 0.091,-0.09c0.039,-0.022 0.082,-0.033 0.129,-0.033c0.047,0 0.088,0.011 0.123,0.031c0.036,0.021 0.064,0.05 0.084,0.086c0.02,0.036 0.031,0.078 0.031,0.123c0,0.009 -0.001,0.017 -0.002,0.026c-0.001,0.009 -0.003,0.019 -0.005,0.03l-0.406,0.001l0,-0.098l0.345,-0.001l-0.053,0.041c-0.001,-0.029 -0.007,-0.053 -0.016,-0.072c-0.009,-0.019 -0.022,-0.034 -0.039,-0.044c-0.017,-0.01 -0.038,-0.016 -0.062,-0.016c-0.026,0 -0.049,0.006 -0.068,0.018c-0.019,0.012 -0.034,0.028 -0.044,0.049c-0.01,0.021 -0.016,0.046 -0.016,0.075c0,0.029 0.006,0.055 0.017,0.076c0.011,0.022 0.027,0.038 0.047,0.05c0.021,0.012 0.045,0.017 0.072,0.018c0.025,-0 0.047,-0.004 0.067,-0.012c0.02,-0.008 0.037,-0.021 0.052,-0.037l0.077,0.077c-0.023,0.027 -0.052,0.048 -0.085,0.062c-0.034,0.014 -0.07,0.021 -0.11,0.021Z"/></g><g transform="matrix(1429.551466,0,0,1429.551466,4719.457543,3986)"><path d="M0.058,-0l0,-0.483l0.131,0l0,0.483l-0.131,-0Zm0.131,-0.267l-0.051,-0.034c0.006,-0.059 0.023,-0.106 0.052,-0.141c0.029,-0.034 0.07,-0.052 0.124,-0.051c0.023,-0 0.044,0.004 0.063,0.012c0.019,0.008 0.036,0.02 0.051,0.037l-0.082,0.094c-0.007,-0.008 -0.016,-0.014 -0.027,-0.018c-0.01,-0.004 -0.022,-0.006 -0.035,-0.006c-0.028,0 -0.051,0.009 -0.069,0.026c-0.018,0.018 -0.027,0.045 -0.026,0.081Z"/></g><g transform="matrix(1429.551466,0,0,1429.551466,5271.264409,3986)"><path d="M0.058,-0l0,-0.483l0.132,0l0,0.483l-0.132,-0Zm0.066,-0.561c-0.021,0 -0.039,-0.007 -0.053,-0.021c-0.014,-0.014 -0.021,-0.032 -0.021,-0.053c0,-0.021 0.007,-0.038 0.021,-0.053c0.014,-0.015 0.032,-0.022 0.053,-0.022c0.022,0 0.04,0.007 0.053,0.022c0.014,0.015 0.021,0.032 0.021,0.053c0,0.021 -0.007,0.039 -0.021,0.053c-0.014,0.014 -0.032,0.021 -0.053,0.021Z"/></g><g transform="matrix(1429.551466,0,0,1429.551466,5582.906628,3986)"><path d="M0.129,-0l0,-0.684l0.131,0l0,0.684l-0.131,-0Zm-0.113,-0.368l0,-0.115l0.357,0l0,0.115l-0.357,0Z"/></g><g transform="matrix(1429.551466,0,0,1429.551466,6078.960987,3986)"><path d="M0.289,0.01c-0.051,0 -0.096,-0.011 -0.135,-0.033c-0.039,-0.022 -0.07,-0.051 -0.093,-0.089c-0.023,-0.038 -0.034,-0.081 -0.034,-0.13c0,-0.048 0.011,-0.091 0.034,-0.129c0.022,-0.038 0.053,-0.068 0.091,-0.09c0.039,-0.022 0.082,-0.033 0.129,-0.033c0.047,0 0.088,0.011 0.123,0.031c0.036,0.021 0.064,0.05 0.084,0.086c0.02,0.036 0.031,0.078 0.031,0.123c0,0.009 -0.001,0.017 -0.002,0.026c-0.001,0.009 -0.003,0.019 -0.005,0.03l-0.406,0.001l0,-0.098l0.345,-0.001l-0.053,0.041c-0.001,-0.029 -0.007,-0.053 -0.016,-0.072c-0.009,-0.019 -0.022,-0.034 -0.039,-0.044c-0.017,-0.01 -0.038,-0.016 -0.062,-0.016c-0.026,0 -0.049,0.006 -0.068,0.018c-0.019,0.012 -0.034,0.028 -0.044,0.049c-0.01,0.021 -0.016,0.046 -0.016,0.075c0,0.029 0.006,0.055 0.017,0.076c0.011,0.022 0.027,0.038 0.047,0.05c0.021,0.012 0.045,0.017 0.072,0.018c0.025,-0 0.047,-0.004 0.067,-0.012c0.02,-0.008 0.037,-0.021 0.052,-0.037l0.077,0.077c-0.023,0.027 -0.052,0.048 -0.085,0.062c-0.034,0.014 -0.07,0.021 -0.11,0.021Z"/></g></g></g>
+				</svg>
+			</header>
+
+			<main>
+				<div class="rings"></div>
+
+				<h1>{{title}}</h1>
+				<p>{{message}}</p>
+			</main>
+		</div>
+	</body>
+</html>
