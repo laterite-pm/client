@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Only releases with user-facing changes are listed. A release that is not listed
+contains packaging or CI changes only; the occasional fix it carries is included
+in the next listed release.
+
+## [Unreleased]
+
+## [0.1.2] - 2026-12-08
+
+### Added
+
+- Desktop: SSO sign-in. The connect window shows a button per provider the entered server has enabled, and the sign-in itself happens in the system browser. Requires server 0.1.1 or later.
+- Desktop: `laterite://open?server=<server url>&path=<app path>` links open a page in the app. A link to another server switches to an account on that server, or opens the connect window when there is none.
+
+### Changed
+
+- Desktop: the connect window follows the height of its form.
+- Desktop: the top bar is hidden on pages that have nothing to show in it.
+- The maintenance page shows the Laterite logo.
+
+## [0.1.1] - 2026-12-08
+
+### Added
+
+- Desktop app installers for macOS (Apple Silicon and Intel), Linux (`.deb`, `.rpm`, `.AppImage`) and Windows (`.msi`, `.exe`), named `laterite-desktop-<version>-<platform>.<extension>`.
+- Laterite logo in the app, as favicon and as desktop app icon.
+- Built-in default theme, used when the server does not return one.
+
+### Changed
+
+- Release archives of the web version are named `laterite-web-<version>` instead of `laterite-client-<version>-web`.
+
+### Fixed
+
+- Custom colors are readable in both light and dark themes: the text is darkened or lightened until it contrasts with its background.
+- Custom colors in shorthand hex format, such as `#73e`, are converted correctly.
+
+## [0.1.0] - 2026-12-07
+
+Initial release.
+
+[Unreleased]: https://github.com/laterite-pm/client/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/laterite-pm/client/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/laterite-pm/client/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/laterite-pm/client/releases/tag/v0.1.0
