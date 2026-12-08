@@ -14,7 +14,7 @@ permissions:
 jobs:
   web:
     name: Web build
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-16vcpu-ubuntu-2604
     permissions:
       contents: write
 
@@ -67,20 +67,20 @@ jobs:
       matrix:
         include:
           - name: macOS Apple Silicon
-            os: macos-26
+            os: blacksmith-6vcpu-macos-26
             target: aarch64-apple-darwin
             installers: dmg/*.dmg
           - name: macOS Intel
-            os: macos-26
+            os: blacksmith-6vcpu-macos-26
             target: x86_64-apple-darwin
             installers: dmg/*.dmg
           # An older Ubuntu keeps the binaries usable on older distributions.
           - name: Linux
-            os: ubuntu-22.04
+            os: blacksmith-16vcpu-ubuntu-2604
             target: x86_64-unknown-linux-gnu
             installers: deb/*.deb rpm/*.rpm appimage/*.AppImage
           - name: Windows
-            os: windows-latest
+            os: blacksmith-16vcpu-ubuntu-2404-arm
             target: x86_64-pc-windows-msvc
             installers: msi/*.msi nsis/*.exe
 
@@ -126,7 +126,7 @@ jobs:
   checksums:
     name: Checksums
     needs: desktop
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     permissions:
       contents: write
 
