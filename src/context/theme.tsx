@@ -10,6 +10,7 @@ import { meQueryOptions } from "@/lib/common/permission";
 import { useUpdateUserSettings } from "@/lib/common/user-settings";
 import PageLoader from "@/components/layout/page-loader";
 import { cn } from "@/lib/common/utils";
+import fallbackTheme from "./fallback-theme";
 
 type ThemeProviderProps = {
 	children: React.ReactNode;
@@ -30,7 +31,7 @@ type ThemeEntry = {
 	definition: string;
 };
 
-type ThemeDefinition = {
+export type ThemeDefinition = {
 	default: {
 		dark: string;
 		light: string;
@@ -121,7 +122,7 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 		queryFn: () => fetchThemes(auth)
 	});
 
-	const { data: singleTheme, isPending: themePending } = useQuery({
+	const { data: fetchedTheme, isPending: themePending } = useQuery({
 		queryKey: ["config", "theme", activeTheme],
 		queryFn: () => fetchTheme(activeTheme, auth),
 		enabled: !waitingForUser,
@@ -130,6 +131,9 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 		// fetchTheme already falls back to the default theme, and the desktop connect window has no server to retry against.
 		retry: false
 	});
+
+	// fetchTheme resolves to null when the server does not respond.
+	const singleTheme = fetchedTheme ?? (themePending ? undefined : fallbackTheme);
 
 	const storedVariant = me?.settings["theme-variant"] ?? "light";
 	// A variant the theme does not have falls back to the theme's default one of the type that was showing.
