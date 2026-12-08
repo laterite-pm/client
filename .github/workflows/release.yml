@@ -43,7 +43,7 @@ jobs:
 
       - name: Package
         run: |
-          name="laterite-client-$GITHUB_REF_NAME-web"
+          name="laterite-web-$GITHUB_REF_NAME"
           mv dist "$name"
           cp LICENSE "$name/"
           tar -czf "$name.tar.gz" "$name"
@@ -53,7 +53,7 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" laterite-client-*.tar.gz laterite-client-*.zip SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" laterite-web-*.tar.gz laterite-web-*.zip SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
 
   desktop:
     name: Desktop build (${{ matrix.name }})
@@ -69,19 +69,23 @@ jobs:
           - name: macOS Apple Silicon
             os: blacksmith-6vcpu-macos-26
             target: aarch64-apple-darwin
+            platform: macos-aarch64
             installers: dmg/*.dmg
           - name: macOS Intel
             os: blacksmith-6vcpu-macos-26
             target: x86_64-apple-darwin
+            platform: macos-x86_64
             installers: dmg/*.dmg
           # An older Ubuntu keeps the binaries usable on older distributions.
           - name: Linux
             os: blacksmith-16vcpu-ubuntu-2604
             target: x86_64-unknown-linux-gnu
+            platform: linux-x86_64
             installers: deb/*.deb rpm/*.rpm appimage/*.AppImage
           - name: Windows
-            os: blacksmith-16vcpu-ubuntu-2404-arm
+            os: blacksmith-16vcpu-windows-2025
             target: x86_64-pc-windows-msvc
+            platform: windows-x86_64
             installers: msi/*.msi nsis/*.exe
 
     steps:
@@ -116,12 +120,17 @@ jobs:
       - name: Build
         run: pnpm tauri build --target ${{ matrix.target }}
 
+      # Named like the server archives: laterite-desktop-v1.2.3-macos-aarch64.dmg
       - name: Upload to release
         shell: bash
         working-directory: src-tauri/target/${{ matrix.target }}/release/bundle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.installers }}
+        run: |
+          for installer in ${{ matrix.installers }}; do
+            mv "$installer" "laterite-desktop-$GITHUB_REF_NAME-${{ matrix.platform }}.${installer##*.}"
+          done
+          gh release upload "$GITHUB_REF_NAME" laterite-desktop-*
 
   checksums:
     name: Checksums
