@@ -13,7 +13,6 @@ import { useTheme } from "@/context/theme";
 import SidebarPins from "./pins";
 import SidebarNotifications from "./notifications";
 import SidebarAccountMenu from "./account-menu";
-import { Logo } from "../logo";
 
 const Sidebar = () => {
 	const { t } = useTranslation("sidebar");
@@ -48,7 +47,11 @@ const Sidebar = () => {
 					open ? "w-64 max-md:min-w-64" : "w-0 border-r-0 md:w-14 md:border-r"
 				)}
 			>
-				<div className={cn("p-3 pt-4 pb-0 transition-all", !open && "-mt-8 p-0 opacity-0")}>{!isTauri && <CommandPalette variant="field" />}</div>
+				{!isTauri && (
+					<div className={cn("p-3 pt-4 pb-0 transition-all", !open && "-mt-8 p-0 opacity-0")}>
+						<CommandPalette />
+					</div>
+				)}
 
 				<Menu className="p-3 pt-4 pb-0">
 					<MenuSection>

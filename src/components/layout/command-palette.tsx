@@ -14,11 +14,11 @@ import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/common/utils";
 
 interface CommandPaletteProps {
-	/** `pill` is the compact titlebar trigger, `field` a full-width search field. */
-	variant?: "pill" | "field";
+	/** `default` fills the width of its container, `small` is the fixed-width titlebar trigger. */
+	size?: "default" | "small";
 }
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ variant = "pill" }) => {
+export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default" }) => {
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 	const { t } = useTranslation();
@@ -57,21 +57,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ variant = "pill"
 				variant="ghost"
 				size="xs"
 				className={cn(
-					"group/command-palette text-foreground-muted hover:text-foreground border font-medium shadow-xs",
-					variant === "pill" && "bg-background/60 hover:border-primary/30 hover:bg-background-elevated border-border/70 text-2xs h-6 rounded-full px-2 pr-1.5 [&>span]:gap-1.5",
-					variant === "field" && "bg-background hover:bg-background border-border hover:border-input-border h-8 w-full rounded-md px-2 pr-1.5 text-xs [&>span]:w-full [&>span]:gap-2"
+					"group/command-palette bg-background text-foreground-muted hover:bg-background hover:text-foreground border-border hover:border-input-border rounded-md border px-2 font-medium shadow-xs [&>span]:w-full",
+					size === "small" && "text-2xs h-6 w-48 pr-1 [&>span]:gap-1.5",
+					size === "default" && "h-8 w-full pr-1.5 text-xs [&>span]:gap-2"
 				)}
 			>
-				<Search className={variant === "field" ? "size-3.5" : "size-3"} />
+				<Search className={size === "small" ? "size-3" : "size-3.5"} />
 
 				<span>{t("common:search")}</span>
 
 				<Kbd
-					style={variant === "pill" ? { fontSize: "6px" } : undefined}
 					className={cn(
-						"group-hover/command-palette:text-foreground border leading-none tracking-normal",
-						variant === "pill" && "bg-background-surface/80 border-border/70 h-4 min-w-4 rounded-full px-1 text-[0.55rem]",
-						variant === "field" && "bg-background-surface border-border text-2xs ml-auto h-5 min-w-5 rounded-sm px-1.5"
+						"bg-background-surface border-border group-hover/command-palette:text-foreground ml-auto rounded-sm border leading-none tracking-normal",
+						size === "small" && "h-4 min-w-4 px-1 text-[0.55rem]",
+						size === "default" && "text-2xs h-5 min-w-5 px-1.5"
 					)}
 				>
 					{displayShortcut("command-palette")}
