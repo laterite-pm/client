@@ -21,13 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Tag must match package.json
-        run: |
-          version=$(node -p "require('./package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in package.json"
-            exit 1
-          fi
+      - name: Set version from tag
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
 
       - uses: pnpm/action-setup@v6
         with:
@@ -59,3 +54,91 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" laterite-client-*.tar.gz laterite-client-*.zip SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+
+  desktop:
+    name: Desktop build (${{ matrix.name }})
+    needs: web
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS Apple Silicon
+            os: macos-26
+            target: aarch64-apple-darwin
+            installers: dmg/*.dmg
+          - name: macOS Intel
+            os: macos-26
+            target: x86_64-apple-darwin
+            installers: dmg/*.dmg
+          # An older Ubuntu keeps the binaries usable on older distributions.
+          - name: Linux
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            installers: deb/*.deb rpm/*.rpm appimage/*.AppImage
+          - name: Windows
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            installers: msi/*.msi nsis/*.exe
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential curl wget file
+
+      # tauri.conf.json reads its version from package.json.
+      - name: Set version from tag
+        shell: bash
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
+
+      - name: Add Rust target
+        run: rustup target add ${{ matrix.target }}
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm tauri build --target ${{ matrix.target }}
+
+      - name: Upload to release
+        shell: bash
+        working-directory: src-tauri/target/${{ matrix.target }}/release/bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.installers }}
+
+  checksums:
+    name: Checksums
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    # Replaces the SHA256SUMS of the web job with one that also lists the installers.
+    steps:
+      - name: Update SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --dir assets
+          cd assets
+          rm SHA256SUMS
+          sha256sum * > SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber

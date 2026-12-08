@@ -1,7 +1,7 @@
 {
 	"name": "laterite",
 	"private": true,
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"license": "AGPL-3.0-only",
 	"type": "module",
 	"scripts": {
@@ -9,6 +9,7 @@
 		"dev:web": "VITE_PLATFORM=web vite",
 		"build": "tsc && vite build",
 		"build:web": "VITE_PLATFORM=web vite build",
+		"build:desktop": "vite build",
 		"preview": "vite preview",
 		"tauri": "tauri",
 		"dev:desktop": "tauri dev --config src-tauri/tauri.dev.conf.json"
