@@ -35,7 +35,7 @@ const Titlebar = () => {
 	const { open: sidebarOpen, setOpen: setSidebarOpen } = useSidebar();
 
 	return (
-		<div data-tauri-drag-region className={cn("bg-background-surface border-border flex w-screen justify-between border-b", platform() === "macos" ? "h-8" : "h-9")}>
+		<div data-tauri-drag-region className={cn("bg-background-surface border-border relative flex w-screen justify-between border-b", platform() === "macos" ? "h-8" : "h-9")}>
 			{pathname !== "/connect" && (
 				<div onClick={() => setSidebarOpen(!sidebarOpen)} className={cn("flex h-full items-center transition-all", sidebarOpen ? "ml-58" : isMacOS ? "ml-20" : "ml-4.5")}>
 					<Button variant="ghost" size="icon-xs">
@@ -45,7 +45,9 @@ const Titlebar = () => {
 				</div>
 			)}
 
-			<CommandPalette />
+			<div className="absolute inset-x-0 mx-auto flex h-full w-fit items-center">
+				<CommandPalette size="small" />
+			</div>
 
 			<div>{platform() !== "macos" && <TitleBarButtons />}</div>
 		</div>
