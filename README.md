@@ -40,7 +40,7 @@ cp .env.example .env
 | Command           | What it does                                              |
 | ----------------- | --------------------------------------------------------- |
 | `pnpm dev:web`    | Web app on http://localhost:2809                          |
-| `pnpm tauri dev`  | Desktop app                                               |
+| `pnpm tauri:dev`  | Desktop app, with the "DEV" icon                          |
 | `pnpm build:web`  | Web build in `dist/`                                      |
 | `pnpm tauri build`| Desktop installers in `src-tauri/target/release/bundle/`  |
 
