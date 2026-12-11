@@ -11,7 +11,6 @@ import { AuthContext, useAuth } from "@auth";
 import { fetch, sendServerRequest } from "@fetch";
 import type { PlannerEvent } from "@/lib/common/server/entity-types";
 import type { DraftPlannerEvent } from "@/components/planner/week";
-import { col, query, Join } from "@/lib/common/server/queryv2";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
@@ -20,22 +19,17 @@ const PAGE_SIZE = 50;
 const eventsQueryOptions = (authContext: AuthContext, windowStart: string, windowEnd: string) => ({
 	queryKey: ["events", authContext, windowStart, windowEnd],
 	queryFn: async ({ pageParam }: { pageParam: number }) =>
-		await fetch<PlannerEvent>(
+		await fetch<PlannerEvent, [], { columns: string[]; from: string; to: string; limit: number; offset: number }>(
 			{
 				method: "POST",
 				url: "/planner/events/query",
-				body: query()
-					.setColumns(["event_id", "event_name", "event_start", "event_end", "event_description", "event_disallow_overlap"])
-					.addFilter(col("event_start").lte(windowEnd))
-					.addFilter(col("event_end").gte(windowStart))
-					.addJoin(
-						Join.left("tasks", "event_resource_id", "task_id")
-							.setFromTable("planner_events")
-							.setColumns(["task_name", "task_id"])
-							.addFilter(col("event_resource_type", "planner_events").eq("task"))
-					)
-					.setLimit(PAGE_SIZE)
-					.setOffset(pageParam)
+				body: {
+					columns: ["event_id", "event_name", "event_start", "event_end", "event_description", "event_disallow_overlap"],
+					from: windowStart,
+					to: windowEnd,
+					limit: PAGE_SIZE,
+					offset: pageParam
+				}
 			},
 			authContext
 		),

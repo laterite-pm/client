@@ -253,6 +253,9 @@ const useTaskDndHandlers = ({ associatedId, associationType, filters }: UseTaskD
 				},
 				(err) => {
 					toast.error((err as Record<string, any>).message ?? err);
+
+					// The task is no longer part of this context, so our data is stale
+					if ((err as Record<string, any>).error === "task-association-not-found") queryClient.refetchQueries({ queryKey });
 				}
 			);
 		},
