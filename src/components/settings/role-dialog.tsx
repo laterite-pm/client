@@ -56,7 +56,7 @@ export function RoleDialog({ role, associatedType: fixedAssociationType, associa
 	const hasChanges =
 		role !== undefined &&
 		trimmedName.length > 0 &&
-		(trimmedName !== role.role_name || associationType !== role.role_association_type || roleAssociatedId !== role.role_associated_id || permissionsChanged);
+		(trimmedName !== role.role_name || permissionsChanged);
 
 	const saveRole = useMutation({
 		mutationFn: async () => {
@@ -65,12 +65,6 @@ export function RoleDialog({ role, associatedType: fixedAssociationType, associa
 				body = {};
 				if (trimmedName !== role.role_name) {
 					body.role_name = trimmedName;
-				}
-				if (associationType !== role.role_association_type) {
-					body.role_association_type = associationType;
-				}
-				if (roleAssociatedId !== role.role_associated_id) {
-					body.role_associated_id = roleAssociatedId;
 				}
 				if (permissionsChanged && selectedPermissions !== null) {
 					body.permissions = selectedPermissions;
@@ -162,7 +156,8 @@ export function RoleDialog({ role, associatedType: fixedAssociationType, associa
 							<Select
 								value={associationType ?? "global"}
 								onValueChange={(value) => setAssociationType(value === "project" || value === "task" ? value : null)}
-								disabled={saveRole.isPending}
+								// The server refuses to change the association of an existing role.
+								disabled={role !== undefined || saveRole.isPending}
 							>
 								<SelectTrigger id={`${inputIdPrefix}-association-type`}>
 									<SelectValue />
