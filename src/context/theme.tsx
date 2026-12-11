@@ -4,7 +4,7 @@
 import { AuthContext } from "@/lib/common/auth";
 import { createContext, useContext, useEffect, useState } from "react";
 import { fetchSingle, sendServerRequest } from "@fetch";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@auth";
 import { isTauri } from "@/lib/common/platform";
 import { meQueryOptions } from "@/lib/common/permission";
@@ -12,10 +12,6 @@ import { useUpdateUserSettings } from "@/lib/common/user-settings";
 import PageLoader from "@/components/layout/page-loader";
 import { cn } from "@/lib/common/utils";
 import fallbackTheme from "./fallback-theme";
-
-type ThemeProviderProps = {
-	children: React.ReactNode;
-};
 
 export type Theme = {
 	theme_id: string;
@@ -48,8 +44,11 @@ type Themes = {
 };
 
 type ThemeProviderState = {
+	/** The variant that is showing */
 	activeThemeVariant: string;
-	setActiveThemeVariant: (variant: string) => void;
+	/** The variant the user chose: the name of a variant, or "system" to follow the light or dark mode of the device */
+	selectedThemeVariant: string;
+	selectThemeVariant: (variant: string) => void;
 	themes?: Themes;
 	activeThemeDefinition?: ThemeDefinition;
 	setActiveTheme?: (theme: string) => void;
@@ -62,7 +61,8 @@ type ThemeProviderState = {
 
 const initialState: ThemeProviderState = {
 	activeThemeVariant: "light",
-	setActiveThemeVariant: () => null,
+	selectedThemeVariant: "system",
+	selectThemeVariant: () => null,
 	activeTheme: "default",
 	themeType: "light",
 	setThemeType: () => null,
@@ -72,66 +72,38 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
-const fetchThemes = async (authContext: AuthContext) => {
-	return await fetchSingle<Themes>(
-		{
-			method: "GET",
-			url: "/config/themes"
-		},
-		authContext
-	);
-};
+const fetchThemes = (auth: AuthContext) => fetchSingle<Themes>({ method: "GET", url: "/config/themes" }, auth);
 
-const fetchTheme = async (themeId: string, authContext: AuthContext) => {
-	const r = await sendServerRequest<ThemeDefinition>(
-		{
-			method: "GET",
-			url: "/config/themes/" + themeId
-		},
-		authContext
-	);
+const fetchTheme = async (themeId: string, auth: AuthContext) => {
+	const result = await sendServerRequest<ThemeDefinition>({ method: "GET", url: "/config/themes/" + themeId }, auth);
 
-	return r.match(
-		(d) => d.data?.[0],
-		async (err) => {
-			console.error(err);
+	return result.match(
+		(response) => response.data?.[0],
+		(error) => {
+			console.error(error);
 
-			return await fetchSingle<ThemeDefinition>(
-				{
-					method: "GET",
-					url: "/config/themes/default"
-				},
-				authContext
-			);
+			return fetchSingle<ThemeDefinition>({ method: "GET", url: "/config/themes/default" }, auth);
 		}
 	);
 };
 
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const auth = useAuth();
-	const queryClient = useQueryClient();
 	const updateSettings = useUpdateUserSettings();
 	const { data: me, isPending: mePending } = useQuery({ ...meQueryOptions(auth), enabled: auth.authenticated === true });
-	const [themeType, setThemeTypeState] = useState<ThemeProviderState["themeType"]>("light");
-
-	// The theme is a setting of the user, so when someone is signed in it is not known before they are loaded.
-	const waitingForUser = auth.authenticated === true && mePending;
-	const activeTheme = me?.settings.theme ?? "default";
 
 	// The desktop app has no server to ask until an account is connected.
 	const hasServer = !isTauri || !!auth.activeSession;
+	const activeTheme = me?.settings.theme ?? "default";
 
-	const { data: themes } = useQuery({
-		queryKey: ["config", "themes"],
-		queryFn: () => fetchThemes(auth),
-		enabled: hasServer
-	});
+	const { data: themes } = useQuery({ queryKey: ["config", "themes"], queryFn: () => fetchThemes(auth), enabled: hasServer });
 
 	const { data: fetchedTheme, isPending: themePending } = useQuery({
 		queryKey: ["config", "theme", activeTheme],
 		// Resolving to null instead of disabling the query lets the fallback theme below apply.
 		queryFn: () => (hasServer ? fetchTheme(activeTheme, auth) : null),
-		enabled: !waitingForUser,
+		// The theme is a setting of the user, so when someone is signed in it is not known before they are loaded.
+		enabled: !(auth.authenticated === true && mePending),
 		// Keep the current theme while switching, so the page loader does not show again.
 		placeholderData: (previousTheme) => previousTheme,
 		// fetchTheme already falls back to the default theme, and the desktop connect window has no server to retry against.
@@ -139,81 +111,70 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 	});
 
 	// fetchTheme resolves to null when the server does not respond.
-	const singleTheme = fetchedTheme ?? (themePending ? undefined : fallbackTheme);
+	const themeDefinition = fetchedTheme ?? (themePending ? undefined : fallbackTheme);
 
-	const storedVariant = me?.settings["theme-variant"] ?? "light";
-	// A variant the theme does not have falls back to the theme's default one of the type that was showing.
-	const activeThemeVariant = singleTheme && (storedVariant === "default" || !(storedVariant in singleTheme)) ? singleTheme.default[themeType] : storedVariant;
+	// The variant is a choice per device, so unlike the theme it is not a setting of the user.
+	const [selectedThemeVariant, setSelectedThemeVariant] = useState(() => localStorage.getItem("themeVariant") || "system");
+	const [systemThemeType, setSystemThemeType] = useState<"dark" | "light">(() => (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+	const [themeType, setThemeTypeState] = useState<"dark" | "light">("light");
+
+	let activeThemeVariant = selectedThemeVariant;
+
+	if (selectedThemeVariant === "system") {
+		activeThemeVariant = themeDefinition?.default[systemThemeType] ?? systemThemeType;
+	} else if (themeDefinition && (selectedThemeVariant === "default" || !(selectedThemeVariant in themeDefinition))) {
+		// A variant the theme does not have falls back to the theme's default one of the type that was showing.
+		activeThemeVariant = themeDefinition.default[themeType];
+	}
 
 	useEffect(() => {
-		if (singleTheme) setThemeTypeState(singleTheme[activeThemeVariant]?.config?.themeType ?? "light");
-	}, [singleTheme, activeThemeVariant]);
+		const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+		const followSystem = () => setSystemThemeType(prefersDark.matches ? "dark" : "light");
+
+		prefersDark.addEventListener("change", followSystem);
+
+		return () => prefersDark.removeEventListener("change", followSystem);
+	}, []);
 
 	useEffect(() => {
-		const variant = activeThemeVariant || "light";
+		if (themeDefinition) setThemeTypeState(themeDefinition[activeThemeVariant]?.config?.themeType ?? "light");
+	}, [themeDefinition, activeThemeVariant]);
 
-		const root = window.document.documentElement;
-		if (singleTheme) {
-			root.classList.remove(...Object.keys(singleTheme).filter((themeVariant) => themeVariant !== "default"));
-		}
+	useEffect(() => {
+		document.documentElement.classList.add(activeThemeVariant);
 
-		// if (theme === "system") {
-		// 	const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-		//
-		// 	root.classList.add(systemTheme);
-		// 	return;
-		// }
+		return () => document.documentElement.classList.remove(activeThemeVariant);
+	}, [activeThemeVariant]);
 
-		root.classList.add(variant);
-
-		return () => {
-			root.classList.remove(variant);
-		};
-	}, [activeThemeVariant, singleTheme]);
-
-	// Selecting a theme unsets the stored choice, so the theme's own default applies until the user toggles it again.
-	const darkSidebarAndTopbar = me?.settings["theme-dark-chrome"] ?? singleTheme?.default.darkSidebarAndTopbar ?? false;
+	const selectThemeVariant = (variant: string) => {
+		localStorage.setItem("themeVariant", variant);
+		setSelectedThemeVariant(variant);
+	};
 
 	const value = {
-		darkSidebarAndTopbar,
-		setDarkSidebarAndTopbar: (darkSidebarAndTopbar: boolean) => updateSettings({ "theme-dark-chrome": darkSidebarAndTopbar }),
-		activeThemeVariant,
 		themes: themes ?? undefined,
-		activeThemeDefinition: singleTheme ?? undefined,
 		activeTheme,
-		setActiveTheme: async (theme: string) => {
-			// The variant is saved along, as the one showing may not exist in the new theme.
-			const definition = await queryClient.query({ queryKey: ["config", "theme", theme], queryFn: () => fetchTheme(theme, auth) });
-
-			updateSettings({
-				theme,
-				"theme-variant": definition && activeThemeVariant in definition ? activeThemeVariant : definition?.default[themeType],
-				"theme-dark-chrome": null
-			});
-		},
+		activeThemeDefinition: themeDefinition,
+		setActiveTheme: (theme: string) => updateSettings({ theme, "theme-dark-chrome": null }),
+		activeThemeVariant,
+		selectedThemeVariant,
+		selectThemeVariant,
 		themeType,
 		setThemeType: (themeType: "dark" | "light") => {
-			const variant = singleTheme?.default[themeType];
-			if (!variant) return;
-
-			updateSettings({ "theme-variant": variant });
+			if (themeDefinition) selectThemeVariant(themeDefinition.default[themeType]);
 		},
-		setActiveThemeVariant: (variant: string) => updateSettings({ "theme-variant": variant })
+		// Selecting a theme unsets the stored choice, so the theme's own default applies until the user toggles it again.
+		darkSidebarAndTopbar: me?.settings["theme-dark-chrome"] ?? themeDefinition?.default.darkSidebarAndTopbar ?? false,
+		setDarkSidebarAndTopbar: (darkSidebarAndTopbar: boolean) => updateSettings({ "theme-dark-chrome": darkSidebarAndTopbar })
 	};
 
 	return (
-		<ThemeProviderContext.Provider {...props} value={value}>
-			<PageLoader className={cn("absolute z-10000", !themePending && "pointer-events-none opacity-0 delay-500")} fallbackColors={!singleTheme} />
-			{singleTheme && <style>{`:root {${singleTheme?.[activeThemeVariant]?.definition ?? ""}}`}</style>}
+		<ThemeProviderContext.Provider value={value}>
+			<PageLoader className={cn("absolute z-10000", !themePending && "pointer-events-none opacity-0 delay-500")} fallbackColors={!themeDefinition} />
+			{themeDefinition && <style>{`:root {${themeDefinition[activeThemeVariant]?.definition ?? ""}}`}</style>}
 			{children}
 		</ThemeProviderContext.Provider>
 	);
 }
 
-export const useTheme = () => {
-	const context = useContext(ThemeProviderContext);
-
-	if (context === undefined) throw new Error("useTheme must be used within a ThemeProvider");
-
-	return context;
-};
+export const useTheme = () => useContext(ThemeProviderContext);

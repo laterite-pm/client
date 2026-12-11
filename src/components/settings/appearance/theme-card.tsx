@@ -14,7 +14,7 @@ import { cn } from "@/lib/common/utils";
 
 export const ThemeCard: React.FC = () => {
 	const { t } = useTranslation();
-	const { themes, activeThemeDefinition, activeThemeVariant, setActiveThemeVariant, setActiveTheme, activeTheme, themeType, darkSidebarAndTopbar, setDarkSidebarAndTopbar } =
+	const { themes, activeThemeDefinition, selectedThemeVariant, selectThemeVariant, setActiveTheme, activeTheme, themeType, darkSidebarAndTopbar, setDarkSidebarAndTopbar } =
 		useTheme();
 	const themeArray = useMemo(() => {
 		if (!themes) return [];
@@ -33,7 +33,35 @@ export const ThemeCard: React.FC = () => {
 			<CardContent className="space-y-3">
 				<SettingsSection>
 					<SettingsRow title={t("settings:appearance.theme-variant.title")} subtitle={t("settings:appearance.theme-variant.subtitle")} orientation="vertical">
-						<RadioCardGroup onValueChange={(v: string) => setActiveThemeVariant(v)} value={activeThemeVariant} className="grid grid-cols-1 sm:grid-cols-2">
+						<RadioCardGroup onValueChange={(v: string) => selectThemeVariant(v)} value={selectedThemeVariant} className="grid grid-cols-1 sm:grid-cols-2">
+							{activeThemeDefinition && (
+								<FieldLabel htmlFor="theme-system" className="w-full cursor-pointer rounded-xl border">
+									<div className="w-full space-y-3 overflow-hidden p-4 transition-colors">
+										<div className="flex overflow-hidden rounded-md border">
+											<div className={`themevariant-${activeThemeDefinition.default.light} bg-background flex-1 space-y-2 border-r p-3`}>
+												<div className="bg-primary-muted h-4 w-1/2 rounded" />
+												<div className="bg-background-surface h-2 w-full rounded" />
+												<div className="bg-background-surface h-2 w-4/5 rounded" />
+												<div className="bg-background-surface mt-2 h-16 rounded" />
+												<div className="bg-background-surface h-2 w-2/3 rounded" />
+											</div>
+											<div className={`themevariant-${activeThemeDefinition.default.dark} bg-background flex-1 space-y-2 p-3`}>
+												<div className="bg-primary-muted h-4 w-1/2 rounded" />
+												<div className="bg-background-surface h-2 w-full rounded" />
+												<div className="bg-background-surface h-2 w-4/5 rounded" />
+												<div className="bg-background-surface mt-2 h-16 rounded" />
+												<div className="bg-background-surface h-2 w-2/3 rounded" />
+											</div>
+										</div>
+
+										<div className="flex items-center justify-between">
+											<span className="font-medium">{t("settings:appearance.theme-variant.system")}</span>
+											<RadioGroupItem value="system" id="theme-system" />
+										</div>
+									</div>
+								</FieldLabel>
+							)}
+
 							{activeThemeDefinition &&
 								Object.keys(activeThemeDefinition).map(
 									(activeTheme) =>

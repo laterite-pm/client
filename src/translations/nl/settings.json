@@ -56,7 +56,8 @@
 		"subtitle": "Pas Laterite aan zodat het echt bij jouw stijl past",
 		"theme-variant": {
 			"title": "Thema variant",
-			"subtitle": "Selecteer de variant met jouw voorkeur"
+			"subtitle": "Selecteer de variant met jouw voorkeur",
+			"system": "Systeem"
 		},
 		"dark-chrome": {
 			"title": "Donkere zijbalk en topbalk",

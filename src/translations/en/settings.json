@@ -56,7 +56,8 @@
 		"subtitle": "Customize Laterite to make it feel truly yours",
 		"theme-variant": {
 			"title": "Theme variant",
-			"subtitle": "Select your preffered theme flavour"
+			"subtitle": "Select your preffered theme flavour",
+			"system": "System"
 		},
 		"dark-chrome": {
 			"title": "Dark sidebar and topbar",

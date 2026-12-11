@@ -11,6 +11,14 @@ in the next listed release.
 
 ## [Unreleased]
 
+### Added
+
+- "System" theme variant, which follows the light or dark mode of the device. It is the variant used until another one is chosen.
+
+### Changed
+
+- The theme variant is remembered per device instead of per user, so it has to be chosen once more after updating. The theme itself still follows the user.
+
 ## [0.1.2] - 2026-12-08
 
 ### Added

@@ -126,7 +126,6 @@ export type UserSettings = {
 	"task-list-compact"?: boolean;
 	"task-list-show-checkboxes"?: boolean;
 	theme?: string;
-	"theme-variant"?: string;
 	"theme-dark-chrome"?: boolean | null;
 };
 
