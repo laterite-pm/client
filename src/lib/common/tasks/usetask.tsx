@@ -39,7 +39,7 @@ export const useTask = (taskId?: string) => {
 	const setDue = useSetTaskDue();
 	const setClosed = useSetTaskClosed();
 	const setField = useSetTaskField();
-	const { addCollaborators, setAssignee } = useAddTaskCollaborators();
+	const { addCollaborators, removeCollaborators, setAssignee } = useAddTaskCollaborators();
 
 	return {
 		trash: (fnTaskId?: string) => {
@@ -93,6 +93,11 @@ export const useTask = (taskId?: string) => {
 			const finalTaskId = id ?? taskId;
 			if (!finalTaskId) throw new Error("Task ID is required");
 			return addCollaborators(user_ids, finalTaskId);
+		},
+		removeCollaborators: (user_ids: string[], id?: string) => {
+			const finalTaskId = id ?? taskId;
+			if (!finalTaskId) throw new Error("Task ID is required");
+			return removeCollaborators(user_ids, finalTaskId);
 		},
 		setAssignee: (data: Parameters<typeof setAssignee>[0], id?: string) => {
 			const finalTaskId = id ?? taskId;

@@ -28,6 +28,19 @@ export const useAddTaskCollaborators = () => {
 		);
 	};
 
+	const removeCollaborators = (users: string[], taskId: string) => {
+		return sendServerRequest<Task, [], { user_ids: string[] }>(
+			{
+				url: `/tasks/${taskId}/collaborators`,
+				method: "DELETE",
+				body: {
+					user_ids: users
+				}
+			},
+			auth
+		);
+	};
+
 	const setAssignee = (userId: string, taskId: string) => {
 		return sendServerRequest<Record<string, any>, [], { user_id: string }>(
 			{
@@ -41,5 +54,5 @@ export const useAddTaskCollaborators = () => {
 		);
 	};
 
-	return { addCollaborators, setAssignee };
+	return { addCollaborators, removeCollaborators, setAssignee };
 };

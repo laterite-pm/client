@@ -28,9 +28,13 @@ export interface UserAvatarGroupProps extends React.HTMLAttributes<HTMLDivElemen
 	 * Size of the avatars
 	 */
 	size?: "xs" | "sm" | "md" | "lg";
+	/**
+	 * Whether hovering an avatar shows the card of that user, turn it off when the group itself opens something on hover
+	 */
+	hoverCards?: boolean;
 }
 
-export function UserAvatarGroup({ users, maxCount = 4, overlap = 8, size = "md", className, ...props }: UserAvatarGroupProps) {
+export function UserAvatarGroup({ users, maxCount = 4, overlap = 8, size = "md", hoverCards = true, className, ...props }: UserAvatarGroupProps) {
 	const { activeSession } = useAuth();
 	const sortedUsers = [...users].sort((a, b) => {
 		if (a.user_id === activeSession?.user_id) return -1;
@@ -60,13 +64,29 @@ export function UserAvatarGroup({ users, maxCount = 4, overlap = 8, size = "md",
 							zIndex: visibleUsers.length - index
 						}}
 					>
-						<div className={cn(sizeClasses[size], "border-background flex items-center justify-center overflow-hidden rounded-full border-2")}>
-							<UserAvatar user_id={user.user_id} first_name={user.first_name} last_name={user.last_name} />
+						{/* The fallback colors are translucent, the background keeps the avatar underneath from showing through. */}
+						<div
+							data-slot="avatar-group-item"
+							className={cn(sizeClasses[size], "border-background bg-background flex items-center justify-center overflow-hidden rounded-full border-2")}
+						>
+							{hoverCards ? (
+								<UserAvatar user_id={user.user_id} first_name={user.first_name} last_name={user.last_name} />
+							) : (
+								<UserAvatarRaw user_id={user.user_id} first_name={user.first_name} last_name={user.last_name} />
+							)}
 						</div>
 					</div>
 				))}
 
-				{remainingCount > 0 && (
+				{remainingCount > 0 && !hoverCards && (
+					<div className="relative hover:z-1000!" style={{ marginLeft: -overlap, zIndex: 0 }}>
+						<Avatar data-slot="avatar-group-item" className={cn(sizeClasses[size], "border-background bg-background-surface border-2")}>
+							<AvatarFallback>+{remainingCount}</AvatarFallback>
+						</Avatar>
+					</div>
+				)}
+
+				{remainingCount > 0 && hoverCards && (
 					<HoverCard openDelay={500}>
 						<HoverCardTrigger>
 							<div

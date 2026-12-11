@@ -7,7 +7,7 @@ import { LateriteServerResponse } from "@/lib/common/server/fetch";
 import { AuthContext } from "@/lib/common/auth";
 import { parseServerError } from "@/lib/common/server/server-response";
 
-export function del<T, J extends unknown[]>(url: string, params?: Record<string, string>, headers?: Record<string, string>, authContext?: AuthContext) {
+export function del<T, J extends unknown[], B>(url: string, params?: Record<string, string>, body?: B, headers?: Record<string, string>, authContext?: AuthContext) {
 	return ResultAsync.fromPromise(
 		(async () => {
 			params = params ?? {};
@@ -15,7 +15,8 @@ export function del<T, J extends unknown[]>(url: string, params?: Record<string,
 
 			const response = await axios.delete(url, {
 				headers: headers,
-				params: params
+				params: params,
+				data: body
 			});
 
 			const data = {

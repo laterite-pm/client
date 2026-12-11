@@ -8,7 +8,7 @@ import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, nl } from "date-fns/locale";
-import { Activity as ActivityIcon, Calendar, Flag, FolderKanban, History, ListChecks, MessageSquare, Move, Pencil, Trash, UserCheck, Users } from "lucide-react";
+import { Activity as ActivityIcon, Calendar, Flag, FolderKanban, History, ListChecks, MessageSquare, Move, Pencil, Trash, UserCheck, UserMinus, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity, ActivityItem } from "@/components/ui/activity";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +43,7 @@ const icons: Record<string, React.ReactNode> = {
 	trash: <Trash />,
 	restore: <History />,
 	"add-collaborator": <Users />,
+	"remove-collaborator": <UserMinus />,
 	"set-assignee": <UserCheck />,
 	"set-due": <Calendar />,
 	"set-priority": <Flag />,

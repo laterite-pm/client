@@ -9,16 +9,16 @@ import { fetch, sendServerRequest } from "@fetch";
 import { LateriteServerResponse } from "@/lib/common/server/fetch";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useCallback, useState } from "react";
-import { ChevronRight, LockKeyhole, UserPlus } from "lucide-react";
+import { ChevronRight, LockKeyhole, LogOut, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { TaskSheetFiles } from "./task-sheet-files";
 import { TaskSheetHeader } from "./task-sheet-header";
-import { TaskSheetDetails } from "./task-sheet-details";
+import { fetchAssignee, TaskSheetDetails } from "./task-sheet-details";
+import { TaskSheetCollaborators } from "./task-sheet-collaborators";
 import { useTask } from "@/lib/common/tasks/usetask";
 import { useGlobalDialog } from "@/context/dialog";
-import { UserAvatarGroup } from "@/components/ui/avatar-group";
 import { UserSelect } from "@/components/ui/user-select";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -72,9 +72,9 @@ const fetchCollaborators = async (taskId: string | undefined, authContext: AuthC
 export const TaskSheet = () => {
 	const auth = useAuth();
 	const queryClient = useQueryClient();
-	const { update, addCollaborators } = useTask();
+	const { update, addCollaborators, removeCollaborators } = useTask();
 	const { t } = useTranslation(["task", "common"]);
-	const { setTaskSheet, taskSheet } = useGlobalDialog();
+	const { setTaskSheet, closeTaskSheet, taskSheet } = useGlobalDialog();
 	const {
 		data: task,
 		refetch,
@@ -90,6 +90,13 @@ export const TaskSheet = () => {
 	const { data: collaborators, refetch: refetchCollaborators } = useQuery({
 		queryKey: ["task-collaborators", taskSheet["taskId"]],
 		queryFn: () => fetchCollaborators(taskSheet["taskId"], auth),
+		enabled: taskSheet["open"]
+	});
+
+	// Shares its cache with the assignee shown in the task details.
+	const { data: assignee } = useQuery({
+		queryKey: ["task-assignee", taskSheet["taskId"]],
+		queryFn: () => fetchAssignee(taskSheet["taskId"], auth),
 		enabled: taskSheet["open"]
 	});
 
@@ -151,6 +158,39 @@ export const TaskSheet = () => {
 				(err) => {
 					console.error(err);
 					toast.error((err as Record<string, any>).message ?? err);
+				}
+			);
+		},
+		[taskSheet["taskId"]]
+	);
+
+	const removeTaskCollaborator = useCallback(
+		async (userId: string) => {
+			const r = await removeCollaborators([userId], taskSheet["taskId"]);
+
+			r.match(
+				async (_) => {
+					if (userId !== auth.activeSession?.user_id) {
+						refetchCollaborators();
+						refetchActivity();
+						return;
+					}
+
+					queryClient.invalidateQueries({ queryKey: taskSectionsQueryKey });
+
+					// Leaving takes away your access when the task is not in a project you can see.
+					const refetched = await refetch();
+					if (refetched.error?.error === "insufficient-permissions") {
+						closeTaskSheet();
+						return;
+					}
+
+					refetchCollaborators();
+					refetchActivity();
+				},
+				(err) => {
+					console.error(err);
+					toast.error(err.error === "collaborator-is-assignee" ? t("tasks:remove-collaborator-assignee") : err.message);
 				}
 			);
 		},
@@ -341,7 +381,7 @@ export const TaskSheet = () => {
 						{!taskSheet.expanded && (
 							<div className="flex items-center gap-2 border-t px-6 py-2">
 								<p className="text-sm">{t("common:collaborators")}: </p>
-								<div className="flex items-center">{collaborators && <UserAvatarGroup size="sm" users={collaborators} />}</div>
+								{collaborators && <TaskSheetCollaborators collaborators={collaborators} assigneeId={assignee?.user_id} onRemove={removeTaskCollaborator} />}
 
 								<UserSelect tooltipText="tasks:add-collaborator" onChange={(user_id) => addTaskCollaborator(user_id)}>
 									<Avatar className="h-8 w-8 cursor-pointer border border-dashed text-xs">
@@ -354,6 +394,12 @@ export const TaskSheet = () => {
 								{!collaborators?.some((u) => u.user_id === auth.activeSession?.user_id) && (
 									<Button onClick={() => addTaskCollaborator(auth.activeSession?.user_id!)} size="sm" variant="ghost" icon="handshake" className="ml-auto">
 										{t("tasks:collaborate")}
+									</Button>
+								)}
+
+								{collaborators?.some((u) => u.user_id === auth.activeSession?.user_id) && assignee?.user_id !== auth.activeSession?.user_id && (
+									<Button onClick={() => removeTaskCollaborator(auth.activeSession?.user_id!)} size="sm" variant="ghost-muted" icon={LogOut} className="ml-auto">
+										{t("tasks:leave-task")}
 									</Button>
 								)}
 							</div>
@@ -376,7 +422,7 @@ export const TaskSheet = () => {
 								<p className="text-muted-foreground text-sm">{t("common:collaborators")}</p>
 
 								<div className="flex items-center gap-2">
-									<div className="flex items-center">{collaborators && <UserAvatarGroup size="sm" users={collaborators} />}</div>
+									{collaborators && <TaskSheetCollaborators collaborators={collaborators} assigneeId={assignee?.user_id} onRemove={removeTaskCollaborator} />}
 
 									<UserSelect tooltipText="tasks:add-collaborator" onChange={(user_id) => addTaskCollaborator(user_id)}>
 										<Avatar className="h-8 w-8 cursor-pointer border border-dashed text-xs">
@@ -390,6 +436,12 @@ export const TaskSheet = () => {
 								{!collaborators?.some((u) => u.user_id === auth.activeSession?.user_id) && (
 									<Button onClick={() => addTaskCollaborator(auth.activeSession?.user_id!)} size="sm" variant="outline" icon="handshake">
 										{t("tasks:collaborate")}
+									</Button>
+								)}
+
+								{collaborators?.some((u) => u.user_id === auth.activeSession?.user_id) && assignee?.user_id !== auth.activeSession?.user_id && (
+									<Button onClick={() => removeTaskCollaborator(auth.activeSession?.user_id!)} size="sm" variant="outline" icon={LogOut}>
+										{t("tasks:leave-task")}
 									</Button>
 								)}
 							</div>

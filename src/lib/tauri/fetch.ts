@@ -76,7 +76,9 @@ async function executeRequest<T = Record<string, any>, J extends unknown[] = [],
 	}
 
 	const requestUrl = appendParams(formatServerUrl(url, host ?? authContext?.activeSession?.host), params);
-	const requestBody = method === "GET" || method === "DELETE" ? undefined : isFormData ? body : JSON.stringify(body ?? {});
+	// A DELETE only carries a body when the caller passes one.
+	const requestBody =
+		method === "GET" || (method === "DELETE" && typeof body === "undefined") ? undefined : isFormData ? body : JSON.stringify(body ?? {});
 	const response = await tauriFetch(requestUrl, {
 		method,
 		headers: requestHeaders,

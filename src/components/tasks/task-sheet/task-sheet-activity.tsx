@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Calendar, CircleCheck, CircleDot, Flag, History, Import, ListChecks, Move, Pencil, SquarePen, Trash, UserCheck, Users } from "lucide-react";
+import { Calendar, CircleCheck, CircleDot, Flag, History, Import, ListChecks, Move, Pencil, SquarePen, Trash, UserCheck, UserMinus, Users } from "lucide-react";
 import { Activity, ActivityItem } from "@/components/ui/activity";
 import { Trans } from "react-i18next";
 import { UserDisplay } from "@/components/users/UserDisplay";
@@ -104,6 +104,8 @@ const getActivityIcon = (action: string) => {
 			return <Import />;
 		case "add-collaborator":
 			return <Users />;
+		case "remove-collaborator":
+			return <UserMinus />;
 		case "set-assignee":
 			return <UserCheck />;
 		case "set-due":
@@ -181,6 +183,10 @@ const getActivityTranslationKey = (action: string, logMeta: any, userId: string,
 		return "activity:tasks.add-collaborator-self";
 	}
 
+	if (action === "remove-collaborator" && logMeta?.user_ids?.[0] === userId) {
+		return "activity:tasks.remove-collaborator-self";
+	}
+
 	if (action === "set-due" && !logMeta?.from?.task_due_start && !logMeta?.from?.task_due_end) {
 		return "activity:tasks.set-due-to";
 	}
@@ -211,7 +217,7 @@ const getActivityComponents = (action: string, logMeta: any, logUserId: string, 
 		}
 	}
 
-	if (action === "add-collaborator" && logMeta?.user_ids?.length > 0) {
+	if ((action === "add-collaborator" || action === "remove-collaborator") && logMeta?.user_ids?.length > 0) {
 		components.collaborator = (
 			<strong>
 				<UserDisplay userId={logMeta.user_ids[0]} />

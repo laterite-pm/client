@@ -101,7 +101,7 @@ function dispatchRequest<T, J extends unknown[], B>(
 	if (method === "POST") return post<T, J, B>(url, params, body, headers, authContext);
 	if (method === "PATCH") return patch<T, J, B>(url, params, body, headers, authContext);
 	if (method === "PUT") return put<T, J, B>(url, params, body, headers, authContext);
-	if (method === "DELETE") return del<T, J>(url, params, headers, authContext);
+	if (method === "DELETE") return del<T, J, B>(url, params, body, headers, authContext);
 	return get<T, J>(url, params, headers, authContext);
 }
 

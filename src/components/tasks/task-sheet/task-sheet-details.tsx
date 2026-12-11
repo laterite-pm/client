@@ -21,7 +21,7 @@ import { useGlobalDialog } from "@/context/dialog";
 import { taskSectionsQueryKey } from "../query";
 import { cn } from "@/lib/common/utils";
 
-const fetchAssignee = async (taskId: string | undefined, authContext: AuthContext) => {
+export const fetchAssignee = async (taskId: string | undefined, authContext: AuthContext) => {
 	if (typeof taskId === "undefined") return null;
 
 	return await fetchSingle<User>(
