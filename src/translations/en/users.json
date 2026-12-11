@@ -2,6 +2,13 @@
 	"not-found": "No users found",
 	"loading": "Loading…",
 	"select-tooltip": "Select a user",
+	"joined": "Joined {{date}}",
+	"shared": {
+		"open-tasks_one": "{{count}} open task together",
+		"open-tasks_other": "{{count}} open tasks together",
+		"projects_one": "{{count}} shared project",
+		"projects_other": "{{count}} shared projects"
+	},
 
 	"columns": {
 		"name": "Name",

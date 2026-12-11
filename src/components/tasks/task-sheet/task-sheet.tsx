@@ -62,7 +62,7 @@ const fetchCollaborators = async (taskId: string | undefined, authContext: AuthC
 		{
 			method: "GET",
 			url: `/tasks/${taskId}/collaborators`,
-			params: { columns: ["first_name", "last_name", "user_id"] }
+			params: { columns: ["first_name", "last_name", "user_id", "email"] }
 		},
 		authContext,
 		{ showToastOnError: false }

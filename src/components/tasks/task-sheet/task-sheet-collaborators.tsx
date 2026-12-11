@@ -12,7 +12,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface TaskSheetCollaboratorsProps {
-	collaborators: Pick<User, "user_id" | "first_name" | "last_name">[];
+	collaborators: Pick<User, "user_id" | "first_name" | "last_name" | "email">[];
 	/** The assignee can not be removed, the server keeps them as a collaborator. */
 	assigneeId: string | undefined;
 	onRemove: (userId: string) => void;
@@ -44,20 +44,25 @@ export const TaskSheetCollaborators: React.FC<TaskSheetCollaboratorsProps> = ({ 
 				<UserAvatarGroup size="sm" users={collaborators} hoverCards={false} />
 			</PopoverTrigger>
 
-			<PopoverContent align="start" side="top">
-				<PopoverHeader>
+			<PopoverContent align="start" side="top" className="w-80 gap-1 p-1.5">
+				<PopoverHeader className="flex-row items-center justify-between px-2 pt-1.5 pb-1">
 					<PopoverTitle>{t("common:collaborators")}</PopoverTitle>
+					<span className="text-foreground-muted text-xs tabular-nums">{sortedCollaborators.length}</span>
 				</PopoverHeader>
 
-				<div className="-mx-1 flex max-h-64 flex-col gap-0.5 overflow-y-auto">
+				<div className="flex max-h-72 flex-col overflow-y-auto">
 					{sortedCollaborators.map((user) => (
-						<div key={user.user_id} className="flex min-h-9 items-center gap-2 px-1">
-							<UserAvatarRaw className="size-7" user_id={user.user_id} first_name={user.first_name} last_name={user.last_name} />
+						<div key={user.user_id} className="hover:bg-popover-highlight flex items-center gap-2.5 rounded-md px-2 py-1.5">
+							<UserAvatarRaw user_id={user.user_id} first_name={user.first_name} last_name={user.last_name} />
 
-							<span className="min-w-0 flex-1 truncate">
-								{user.first_name} {user.last_name}
-								{user.user_id === activeSession?.user_id && <span className="text-foreground-muted"> ({t("tasks:collaborator-you")})</span>}
-							</span>
+							<div className="flex min-w-0 flex-1 flex-col">
+								<span className="truncate font-medium">
+									{user.first_name} {user.last_name}
+									{user.user_id === activeSession?.user_id && <span className="text-foreground-muted font-normal"> ({t("tasks:collaborator-you")})</span>}
+								</span>
+
+								{user.email && <span className="text-foreground-muted truncate text-xs">{user.email}</span>}
+							</div>
 
 							{user.user_id === assigneeId ? (
 								<Badge size="sm" variant="gray" title={t("tasks:remove-collaborator-assignee")}>

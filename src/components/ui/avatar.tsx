@@ -5,7 +5,7 @@ import * as React from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
 import { cn, initials } from "@/lib/common/utils";
-import { LucideProps, UserX } from "lucide-react";
+import { CalendarDays, FolderKanban, ListChecks, LucideProps, Mail, UserX } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { SYSTEM_USERS, useUsers } from "@/context/users";
@@ -15,6 +15,9 @@ import { DynamicIcon, IconName } from "lucide-react/dynamic";
 import { getUserColor, UserColor } from "@/lib/common/user-color";
 import { blurhashToDataURL } from "@/lib/common/image";
 import { Loader } from "@/components/ui/loader";
+import { useAuth } from "@auth";
+import { fetchSingle } from "@fetch";
+import { useQuery } from "@tanstack/react-query";
 
 const Avatar = React.forwardRef<React.ElementRef<typeof AvatarPrimitive.Root>, React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>>(({ className, ...props }, ref) => {
 	return <AvatarPrimitive.Root ref={ref} data-slot="avatar" className={cn("relative flex size-8 shrink-0 overflow-hidden rounded-full", className)} {...props} />;
@@ -84,14 +87,27 @@ const UserAvatarRaw = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvat
 UserAvatarRaw.displayName = "UserAvatarRaw";
 
 const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarProps>(({ user_id, first_name, last_name, className, ...props }, ref) => {
-	const { t } = useTranslation("users");
+	const { t, i18n } = useTranslation("users");
 	const { getUser } = useUsers();
 	const [user, setUser] = useState<User | null>(null);
 	const [cardLoading, setCardLoading] = useState(true);
+	const [cardOpened, setCardOpened] = useState(false);
+	const auth = useAuth();
+
+	// Only requested once the card is opened, avatars are rendered in long lists.
+	const { data: shared } = useQuery({
+		queryKey: ["user-shared", user_id],
+		queryFn: () =>
+			fetchSingle<{ open_tasks: number; projects: number }>({ method: "GET", url: `/users/${user_id}/shared` }, auth, { showToastOnError: false, throwOnError: false }),
+		enabled: cardOpened && !!user_id && user_id !== auth.activeSession?.user_id && !SYSTEM_USERS[user_id],
+		staleTime: 5 * 60 * 1000
+	});
 
 	const fetchUser = useCallback(
 		async (open: boolean) => {
 			if (!open) return;
+
+			setCardOpened(true);
 
 			if (!user_id) {
 				setCardLoading(false);
@@ -106,18 +122,15 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 
 	const formattedJoinDate = useMemo(() => {
 		if (!user?.user_created) return "";
-		const date = new Date(user.user_created);
-		const month = date.toLocaleDateString("en-US", { month: "long" });
-		const year = date.getFullYear();
-		return `Joined ${month} ${year}`;
-	}, [user?.user_created]);
+		return new Date(user.user_created).toLocaleDateString(i18n.language, { month: "long", year: "numeric" });
+	}, [user?.user_created, i18n.language]);
 
 	return (
 		<HoverCard onOpenChange={fetchUser} openDelay={500}>
 			<HoverCardTrigger asChild>
 				<UserAvatarRaw ref={ref} {...props} className={className} user_id={user_id} first_name={first_name} last_name={last_name} />
 			</HoverCardTrigger>
-			<HoverCardContent className="w-auto">
+			<HoverCardContent className="w-auto overflow-hidden p-0">
 				{cardLoading && (
 					<div className="flex h-full w-full items-center justify-center p-6">
 						<Loader />
@@ -126,23 +139,64 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 
 				{!cardLoading &&
 					(user && user_id && SYSTEM_USERS[user_id] ? (
-						<div className="max-w-64 space-y-1">
+						<div className="max-w-64 space-y-1 p-4">
 							<h4 className="text-sm font-semibold">{user.first_name}</h4>
 							<div className="text-muted-foreground text-xs">{t(`users:system.${SYSTEM_USERS[user_id]}.description`)}</div>
 						</div>
 					) : user ? (
-						<div className="flex justify-between gap-4">
-							<UserAvatarRaw user_id={user_id} first_name={first_name} last_name={last_name} />
+						<div className="w-64">
+							<div className={cn("h-12", avatarColorVariants[user_id ? getUserColor(user_id) : "primary"])} />
 
-							<div className="space-y-1">
-								<h4 className="text-sm font-semibold">
+							<div className="flex flex-col gap-3 px-4 pb-4">
+								{/* The fallback color is translucent, the background keeps the banner from showing through. */}
+								<UserAvatarRaw
+									className="border-popover bg-popover -mt-7 size-14 border-4 text-base"
+									user_id={user_id}
+									first_name={user.first_name}
+									last_name={user.last_name}
+								/>
+
+								<h4 className="truncate text-base leading-5 font-semibold">
 									{user.first_name} {user.last_name}
 								</h4>
-								<div className="text-muted-foreground text-xs">{formattedJoinDate}</div>
+
+								<div className="flex flex-col gap-2 border-t pt-3">
+									{user.email && (
+										<a href={`mailto:${user.email}`} className="text-muted-foreground hover:text-foreground flex items-center gap-2 text-xs">
+											<Mail className="size-3.5 shrink-0" />
+											<span className="truncate">{user.email}</span>
+										</a>
+									)}
+
+									{formattedJoinDate && (
+										<div className="text-muted-foreground flex items-center gap-2 text-xs">
+											<CalendarDays className="size-3.5 shrink-0" />
+											{t("users:joined", { date: formattedJoinDate })}
+										</div>
+									)}
+								</div>
+
+								{shared && (shared.open_tasks > 0 || shared.projects > 0) && (
+									<div className="flex flex-col gap-2 border-t pt-3">
+										{shared.open_tasks > 0 && (
+											<div className="text-muted-foreground flex items-center gap-2 text-xs">
+												<ListChecks className="size-3.5 shrink-0" />
+												{t("users:shared.open-tasks", { count: shared.open_tasks })}
+											</div>
+										)}
+
+										{shared.projects > 0 && (
+											<div className="text-muted-foreground flex items-center gap-2 text-xs">
+												<FolderKanban className="size-3.5 shrink-0" />
+												{t("users:shared.projects", { count: shared.projects })}
+											</div>
+										)}
+									</div>
+								)}
 							</div>
 						</div>
 					) : (
-						<span className="text-danger">{t("users:not-found")}</span>
+						<div className="text-danger p-4">{t("users:not-found")}</div>
 					))}
 			</HoverCardContent>
 		</HoverCard>

@@ -2,6 +2,13 @@
 	"not-found": "Geen gebruikers gevonden",
 	"loading": "Bezig met laden…",
 	"select-tooltip": "Selecteer een gebruiker",
+	"joined": "Lid sinds {{date}}",
+	"shared": {
+		"open-tasks_one": "{{count}} open taak samen",
+		"open-tasks_other": "{{count}} open taken samen",
+		"projects_one": "{{count}} gedeeld project",
+		"projects_other": "{{count}} gedeelde projecten"
+	},
 
 	"columns": {
 		"name": "Naam",
