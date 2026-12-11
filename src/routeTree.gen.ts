@@ -32,6 +32,7 @@ import { Route as AppSettingsRolesRouteImport } from './routes/app/settings/role
 import { Route as AppSettingsUsersRouteImport } from './routes/app/settings/users'
 import { Route as AppTasksIndexRouteImport } from './routes/app/tasks/index'
 import { Route as AppTasksPage_idRouteImport } from './routes/app/tasks/$page_id'
+import { Route as ShareTaskTask_idRouteImport } from './routes/share/task/$task_id'
 import { Route as AppProjectsProject_idIndexRouteImport } from './routes/app/projects/$project_id/index'
 import { Route as AppProjectsProject_idPage_idRouteImport } from './routes/app/projects/$project_id/$page_id'
 import { Route as AppProjectsProject_idSettingsRouteImport } from './routes/app/projects/$project_id/settings'
@@ -157,6 +158,11 @@ const AppTasksPage_idRoute = AppTasksPage_idRouteImport.update({
   path: '/$page_id',
   getParentRoute: () => AppTasksRoute,
 } as any)
+const ShareTaskTask_idRoute = ShareTaskTask_idRouteImport.update({
+  id: '/share/task/$task_id',
+  path: '/share/task/$task_id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppProjectsProject_idIndexRoute =
   AppProjectsProject_idIndexRouteImport.update({
     id: '/',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/app/settings/roles': typeof AppSettingsRolesRoute
   '/app/settings/users': typeof AppSettingsUsersRoute
   '/app/tasks/$page_id': typeof AppTasksPage_idRoute
+  '/share/task/$task_id': typeof ShareTaskTask_idRoute
   '/app/planner/': typeof AppPlannerIndexRoute
   '/app/projects/': typeof AppProjectsIndexRoute
   '/app/tasks/': typeof AppTasksIndexRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/app/settings/roles': typeof AppSettingsRolesRoute
   '/app/settings/users': typeof AppSettingsUsersRoute
   '/app/tasks/$page_id': typeof AppTasksPage_idRoute
+  '/share/task/$task_id': typeof ShareTaskTask_idRoute
   '/app/planner': typeof AppPlannerIndexRoute
   '/app/projects': typeof AppProjectsIndexRoute
   '/app/tasks': typeof AppTasksIndexRoute
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/app/settings/roles': typeof AppSettingsRolesRoute
   '/app/settings/users': typeof AppSettingsUsersRoute
   '/app/tasks/$page_id': typeof AppTasksPage_idRoute
+  '/share/task/$task_id': typeof ShareTaskTask_idRoute
   '/app/planner/': typeof AppPlannerIndexRoute
   '/app/projects/': typeof AppProjectsIndexRoute
   '/app/tasks/': typeof AppTasksIndexRoute
@@ -325,6 +334,7 @@ export interface FileRouteTypes {
     | '/app/settings/roles'
     | '/app/settings/users'
     | '/app/tasks/$page_id'
+    | '/share/task/$task_id'
     | '/app/planner/'
     | '/app/projects/'
     | '/app/tasks/'
@@ -354,6 +364,7 @@ export interface FileRouteTypes {
     | '/app/settings/roles'
     | '/app/settings/users'
     | '/app/tasks/$page_id'
+    | '/share/task/$task_id'
     | '/app/planner'
     | '/app/projects'
     | '/app/tasks'
@@ -387,6 +398,7 @@ export interface FileRouteTypes {
     | '/app/settings/roles'
     | '/app/settings/users'
     | '/app/tasks/$page_id'
+    | '/share/task/$task_id'
     | '/app/planner/'
     | '/app/projects/'
     | '/app/tasks/'
@@ -408,6 +420,7 @@ export interface RootRouteChildren {
   InviteAcceptEmailRoute: typeof InviteAcceptEmailRoute
   NDelivery_idRoute: typeof NDelivery_idRoute
   ConnectIndexRoute: typeof ConnectIndexRoute
+  ShareTaskTask_idRoute: typeof ShareTaskTask_idRoute
   ShareTaskAssociation_typeAssociated_idTask_idRoute: typeof ShareTaskAssociation_typeAssociated_idTask_idRoute
 }
 
@@ -573,6 +586,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/tasks/$page_id'
       preLoaderRoute: typeof AppTasksPage_idRouteImport
       parentRoute: typeof AppTasksRoute
+    }
+    '/share/task/$task_id': {
+      id: '/share/task/$task_id'
+      path: '/share/task/$task_id'
+      fullPath: '/share/task/$task_id'
+      preLoaderRoute: typeof ShareTaskTask_idRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/projects/$project_id/': {
       id: '/app/projects/$project_id/'
@@ -762,6 +782,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteAcceptEmailRoute: InviteAcceptEmailRoute,
   NDelivery_idRoute: NDelivery_idRoute,
   ConnectIndexRoute: ConnectIndexRoute,
+  ShareTaskTask_idRoute: ShareTaskTask_idRoute,
   ShareTaskAssociation_typeAssociated_idTask_idRoute:
     ShareTaskAssociation_typeAssociated_idTask_idRoute,
 }

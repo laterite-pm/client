@@ -9,7 +9,17 @@ import { TaskAssociationType } from "../server/association-types";
 // TODO: For the tauri version this will not work, we need something for that later
 const appHost = window.location.origin;
 
-export function getSharableTaskLink(associatedId: string, associationType: TaskAssociationType, taskId: string) {
+/**
+ * Builds a link that opens the task sheet.
+ *
+ * @param inheritedProjectId - Project the parent tasks of a subtask belong to, the link opens the subtask on top of that project.
+ */
+export function getSharableTaskLink(associatedId: string | undefined, associationType: TaskAssociationType | undefined, taskId: string, inheritedProjectId?: string | null) {
+	if (!associatedId || !associationType) {
+		if (inheritedProjectId) return `${appHost}/share/task/${taskId}?project=${inheritedProjectId}`;
+		return `${appHost}/share/task/${taskId}`;
+	}
+
 	return `${appHost}/share/task/${associationType}/${associatedId}/${taskId}`;
 }
 

@@ -13,6 +13,7 @@ import {
 import { useGlobalDialog } from "@/context/dialog";
 import { Task } from "@/lib/common/server/entity-types";
 import { useTask } from "@/lib/common/tasks/usetask";
+import { useQueryClient } from "@tanstack/react-query";
 import { BellDot, Calendar, Link, Trash } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShortcut, useShortcuts } from "@/context/shortcuts";
@@ -29,6 +30,7 @@ export const TaskSheetMenu: React.FC<TaskSheetMenuProps> = ({ children, taskId }
 	const { t } = useTranslation(["common", "tasks"]);
 	const { trash } = useTask();
 	const { closeTaskSheet, setTaskScheduleDialog, taskSheet } = useGlobalDialog();
+	const queryClient = useQueryClient();
 	const { displayShortcut } = useShortcuts();
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
 
@@ -40,20 +42,28 @@ export const TaskSheetMenu: React.FC<TaskSheetMenuProps> = ({ children, taskId }
 		})
 	);
 
-	const shareLink = taskSheet["associatedId"] && taskSheet["associationType"] ? getSharableTaskLink(taskSheet["associatedId"], taskSheet["associationType"], taskId) : undefined;
-
 	return (
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
 				<DropdownMenuContent className="w-64" align="end">
 					<DropdownMenuGroup>
-						{shareLink && (
-							<DropdownMenuItem onClick={() => copySharableTaskLink(shareLink)}>
-								<Link />
-								{t("tasks:copy-link")}
-							</DropdownMenuItem>
-						)}
+						<DropdownMenuItem
+							onClick={() =>
+								copySharableTaskLink(
+									getSharableTaskLink(
+										taskSheet["associatedId"],
+										taskSheet["associationType"],
+										taskId,
+										// Read from the task the sheet already fetched, a subtask is opened without an association.
+										queryClient.getQueryData<Task>(["task", taskId, taskSheet["associatedId"]])?.inherited_associated_id
+									)
+								)
+							}
+						>
+							<Link />
+							{t("tasks:copy-link")}
+						</DropdownMenuItem>
 
 						<DropdownMenuItem
 							onClick={() =>

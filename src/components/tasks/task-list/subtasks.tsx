@@ -5,8 +5,8 @@ import { TaskSection } from "@/lib/common/tasks/groups";
 import { toast } from "sonner";
 import { useTaskList } from "./context";
 import { useTask } from "@/lib/common/tasks/usetask";
-import { cn } from "@/lib/common/utils";
-import { useState } from "react";
+import { cn, focusAndSelectElement } from "@/lib/common/utils";
+import { useRef, useState } from "react";
 import { useGlobalDialogActions } from "@/context/dialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@auth";
@@ -14,6 +14,7 @@ import { fetch, sendServerRequest } from "@fetch";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { taskSectionsQueryKey } from "../query";
+import { TaskContextMenu } from "../task-context-menu";
 import { TaskListCells } from "./cells";
 
 interface TaskListSubtasksProps {
@@ -120,6 +121,7 @@ const TaskListSubtask: React.FC<TaskListSubtaskProps> = ({ subtask, parentId, de
 	const { setTaskSheet } = useGlobalDialogActions();
 	const { update, setAssignee, setStatus, setDue, setClosed, setField } = useTask(subtask.task_id);
 	const [expanded, setExpanded] = useState(false);
+	const titleRef = useRef<HTMLSpanElement>(null);
 
 	const submit = async (request: Promise<{ match: (ok: () => void, err: (err: unknown) => void) => void }>) => {
 		const result = await request;
@@ -159,29 +161,32 @@ const TaskListSubtask: React.FC<TaskListSubtaskProps> = ({ subtask, parentId, de
 
 	return (
 		<>
-			<div
-				onClick={() => setTaskSheet({ open: true, taskId: subtask.task_id })}
-				className={cn(
-					"hover:bg-background-elevated group relative flex cursor-pointer flex-row",
-					displayStyle === "open" && "px-7 last:border-b",
-					subtask.task_closed && "bg-background-surface"
-				)}
-			>
-				<TaskListCells
-					task={subtask}
-					associationType="project"
-					associatedId={subtask.inherited_associated_id ?? undefined}
-					depth={depth}
-					expanded={expanded}
-					onExpandedChange={setExpanded}
-					onTitleSubmit={submitTitle}
-					onClosedChange={(closed) => submit(setClosed(closed))}
-					onAssigneeChange={(userId) => submit(setAssignee(userId))}
-					onDueChange={(range) => submit(setDue({ start: range.from, end: range.to }))}
-					onStatusChange={(statusId) => submit(setStatus(statusId, parentId))}
-					onFieldChange={(fieldId, value) => submit(setField(fieldId, value, parentId))}
-				/>
-			</div>
+			<TaskContextMenu taskId={subtask.task_id} inheritedProjectId={subtask.inherited_associated_id} onRename={() => focusAndSelectElement(titleRef.current)}>
+				<div
+					onClick={() => setTaskSheet({ open: true, taskId: subtask.task_id })}
+					className={cn(
+						"hover:bg-background-elevated group relative flex cursor-pointer flex-row",
+						displayStyle === "open" && "px-7 last:border-b",
+						subtask.task_closed && "bg-background-surface"
+					)}
+				>
+					<TaskListCells
+						task={subtask}
+						associationType="project"
+						associatedId={subtask.inherited_associated_id ?? undefined}
+						depth={depth}
+						titleRef={titleRef}
+						expanded={expanded}
+						onExpandedChange={setExpanded}
+						onTitleSubmit={submitTitle}
+						onClosedChange={(closed) => submit(setClosed(closed))}
+						onAssigneeChange={(userId) => submit(setAssignee(userId))}
+						onDueChange={(range) => submit(setDue({ start: range.from, end: range.to }))}
+						onStatusChange={(statusId) => submit(setStatus(statusId, parentId))}
+						onFieldChange={(fieldId, value) => submit(setField(fieldId, value, parentId))}
+					/>
+				</div>
+			</TaskContextMenu>
 
 			{expanded && !!subtask.subtask_count && <TaskListSubtasks parentId={subtask.task_id} depth={depth + 1} />}
 		</>

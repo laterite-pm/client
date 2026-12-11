@@ -28,18 +28,28 @@ interface TaskContextMenuProps {
 	onRename?: () => void;
 	associatedId?: string;
 	associationType?: TaskAssociationType;
+	/** Project the parent tasks of a subtask belong to, used for its share link. */
+	inheritedProjectId?: string | null;
 	sections?: TaskSection[];
 	sectionId?: string;
 	onMoveToSection?: (section: TaskSection) => void;
 }
 
-export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({ children, taskId, onRename, associatedId, associationType, sections, sectionId, onMoveToSection }) => {
+export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
+	children,
+	taskId,
+	onRename,
+	associatedId,
+	associationType,
+	inheritedProjectId,
+	sections,
+	sectionId,
+	onMoveToSection
+}) => {
 	const { t } = useTranslation(["common", "tasks"]);
 	const { setTaskScheduleDialog } = useGlobalDialogActions();
 	const { trash } = useTask();
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
-
-	const shareLink = associatedId && associationType ? getSharableTaskLink(associatedId, associationType, taskId) : undefined;
 
 	return (
 		<>
@@ -82,12 +92,10 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({ children, task
 
 					<ContextMenuSeparator />
 
-					{shareLink && (
-						<ContextMenuItem onClick={() => copySharableTaskLink(shareLink)}>
-							<Link />
-							{t("tasks:copy-link")}
-						</ContextMenuItem>
-					)}
+					<ContextMenuItem onClick={() => copySharableTaskLink(getSharableTaskLink(associatedId, associationType, taskId, inheritedProjectId))}>
+						<Link />
+						{t("tasks:copy-link")}
+					</ContextMenuItem>
 
 					<ContextMenuItem onClick={() => setNotificationsOpen(true)}>
 						<BellDot />

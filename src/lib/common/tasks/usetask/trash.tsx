@@ -79,6 +79,10 @@ export const useTrashTask = (trashedTaskCache: React.MutableRefObject<TrashedCac
 				});
 			}
 
+			// Subtasks live in their own queries, and their parent shows a subtask count.
+			queryClient.invalidateQueries({ queryKey: ["task-subtasks"] });
+			queryClient.invalidateQueries({ queryKey: taskSectionsQueryKey });
+
 			toast({
 				message: t("tasks:trashed", { name: "" }),
 				action: {

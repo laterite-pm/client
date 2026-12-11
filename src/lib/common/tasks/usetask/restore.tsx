@@ -65,6 +65,9 @@ export const useRestoreTask = (trashedTaskCache: React.MutableRefObject<TrashedC
 				});
 			}
 
+			queryClient.invalidateQueries({ queryKey: ["task-subtasks"] });
+			queryClient.invalidateQueries({ queryKey: taskSectionsQueryKey });
+
 			toast({ message: t("tasks:restored", { name: "" }) });
 		},
 		onError: (err: Error) => {
