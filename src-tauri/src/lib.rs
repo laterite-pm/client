@@ -36,7 +36,9 @@ fn create_window(app: &AppHandle, name: &str, path: &str, resizable: bool, size:
             .minimizable(true)
             .maximizable(resizable)
             .closable(true)
-            .inner_size(size[0], size[1]);
+            .inner_size(size[0], size[1])
+            // Tauri's own handler swallows file drops, so they never reach the editor in the webview.
+            .disable_drag_drop_handler();
 
     // Disable window decorations on non-MacOS
     #[cfg(not(target_os = "macos"))]

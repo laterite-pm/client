@@ -5,7 +5,7 @@ import { CodePrismExtension } from "@lexical/code-prism";
 import { HistoryExtension } from "@lexical/history";
 import { LinkNode } from "@lexical/link";
 import { ListNode, ListItemNode } from "@lexical/list";
-import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+import { DRAG_DROP_PASTE, HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { BOLD_STAR, CHECK_LIST, CODE, HEADING, ITALIC_STAR, ORDERED_LIST, QUOTE, STRIKETHROUGH, UNORDERED_LIST } from "@lexical/markdown";
 import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -164,12 +164,15 @@ function EditorContent({
 	const [focused, setFocused] = useState(false);
 	const [isEmpty, setIsEmpty] = useState(true);
 	const [uploadingImageCount, setUploadingImageCount] = useState(0);
+	const [draggingFiles, setDraggingFiles] = useState(false);
+	const dragEnterCount = useRef(0);
 	const unsavedState = useRef<EditorState | null>(null);
 	const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
 	const expanded = focusMode === "always-expanded" || focused;
 	const compact = focusMode === "compact" && !focused;
 	const hasToolbar = (!readOnly && tools.length > 0) || !!toolbarStart || !!toolbarEnd;
+	const canDropImages = !readOnly && tools.includes("images");
 
 	useEffect(() => {
 		editor.setEditable(!readOnly);
@@ -242,13 +245,52 @@ function EditorContent({
 				onBlur?.(isEmpty);
 				save();
 			}}
-			className={cn("flex flex-col rounded-lg border", expanded || readOnly ? "cursor-text" : "cursor-pointer", className, compact && compactClassName)}
+			onDragEnter={(event) => {
+				if (!canDropImages || !event.dataTransfer.types.includes("Files")) return;
+
+				dragEnterCount.current += 1;
+				setDraggingFiles(true);
+			}}
+			onDragLeave={(event) => {
+				if (!canDropImages || !event.dataTransfer.types.includes("Files")) return;
+
+				// Enter and leave also fire for every child element, so the drag only left the editor when they are balanced.
+				dragEnterCount.current -= 1;
+				if (dragEnterCount.current <= 0) {
+					dragEnterCount.current = 0;
+					setDraggingFiles(false);
+				}
+			}}
+			onDragOver={(event) => {
+				// Makes the whole editor a drop target, otherwise the browser opens a file dropped next to the text.
+				if (!canDropImages || !event.dataTransfer.types.includes("Files")) return;
+
+				event.preventDefault();
+				event.dataTransfer.dropEffect = "copy";
+			}}
+			onDrop={(event) => {
+				dragEnterCount.current = 0;
+				setDraggingFiles(false);
+
+				// Drops on the text are already handled by the images plugin.
+				if (!canDropImages || event.defaultPrevented || event.dataTransfer.files.length === 0) return;
+
+				event.preventDefault();
+				editor.dispatchCommand(DRAG_DROP_PASTE, Array.from(event.dataTransfer.files));
+			}}
+			className={cn(
+				"relative flex flex-col overflow-hidden rounded-lg border transition-shadow",
+				expanded || readOnly ? "cursor-text" : "cursor-pointer",
+				className,
+				compact && compactClassName,
+				draggingFiles && "border-primary ring-primary/20 border-dashed ring-2"
+			)}
 		>
 			{hasToolbar && (
 				<EditorToolbar
 					className={cn(
 						"sticky top-0 z-10 rounded-t-lg transition-all",
-						focusMode !== "always-expanded" && (focused ? "max-h-10 opacity-100" : "max-h-0 opacity-0"),
+						focusMode !== "always-expanded" && (focused ? "max-h-10 opacity-100" : "pointer-events-none max-h-0 opacity-0"),
 						toolbarClassName
 					)}
 				>
@@ -313,6 +355,12 @@ function EditorContent({
 
 					{(statusBar || vimMode) && <EditorStatusBar vimMode={vimMode} saved={!hasUnsavedChanges} onSave={save} />}
 				</div>
+
+				{draggingFiles && isEmpty && (
+					<div className="bg-input text-primary pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[inherit] text-sm">
+						{t("common:drop-images-here")}
+					</div>
+				)}
 
 				{actions && (
 					<div

@@ -135,7 +135,10 @@ export class ImageNode extends DecoratorNode<ReactNode> {
 	}
 
 	createDOM(_config: EditorConfig): HTMLElement {
-		return document.createElement("div");
+		// Inline, so the line break Lexical keeps after a trailing image does not show up as an empty line below it.
+		const element = document.createElement("span");
+		element.className = "inline-block max-w-full align-bottom";
+		return element;
 	}
 
 	updateDOM(): false {

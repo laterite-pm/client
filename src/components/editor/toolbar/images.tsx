@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $createParagraphNode, $getSelection, $insertNodes, $isRangeSelection } from "lexical";
+import { $insertNodes } from "lexical";
 import { useRef } from "react";
 import { createImageNode } from "../plugins/images/node";
 
@@ -36,12 +36,7 @@ const ToolbarImages = ({ onImageAdded }: ToolbarImagesProps) => {
 						editor.update(() => {
 							const node = createImageNode({ altText: file.name, src });
 							nodeKey = node.getKey();
-							$insertNodes([node, $createParagraphNode()]);
-
-							const selection = $getSelection();
-							if ($isRangeSelection(selection)) {
-								selection.focus.getNode().selectEnd();
-							}
+							$insertNodes([node]);
 						});
 
 						if (!onImageAdded || !nodeKey) return;
