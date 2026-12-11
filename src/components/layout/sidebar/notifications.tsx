@@ -33,7 +33,7 @@ const SidebarNotifications = () => {
 		<Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
 			<PopoverTrigger
 				className={cn(
-					"hover:bg-sidebar-highlight relative flex h-8 cursor-pointer items-center justify-between gap-8 overflow-hidden rounded-md p-1.5 transition-all",
+					"text-sidebar-foreground hover:bg-sidebar-highlight relative flex h-8 cursor-pointer items-center justify-between gap-8 overflow-hidden rounded-md p-1.5 transition-all",
 					open ? "w-full" : "w-8",
 					notificationsOpen && "bg-sidebar-highlight"
 				)}

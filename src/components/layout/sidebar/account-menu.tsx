@@ -30,7 +30,7 @@ const SidebarAccountMenu = () => {
 			<DropdownMenuTrigger asChild>
 				<div
 					className={cx(
-						"hover:bg-sidebar-highlight/70 relative flex w-8 cursor-pointer items-center gap-2 overflow-hidden rounded-md p-0 transition-all",
+						"text-sidebar-foreground hover:bg-sidebar-highlight/70 relative flex w-8 cursor-pointer items-center gap-2 overflow-hidden rounded-md p-0 transition-all",
 						open ? "w-full justify-start p-1.5" : null
 					)}
 				>

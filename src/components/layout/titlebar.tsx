@@ -11,6 +11,7 @@ import { isMacOS } from "@/lib/common/platform";
 import { useLocation } from "@tanstack/react-router";
 import { CommandPalette } from "./command-palette";
 import { Button } from "../ui/button";
+import { useTheme } from "@/context/theme";
 
 const appWindow = getCurrentWindow();
 
@@ -33,12 +34,23 @@ const close = async () => {
 const Titlebar = () => {
 	const { pathname } = useLocation();
 	const { open: sidebarOpen, setOpen: setSidebarOpen } = useSidebar();
+	const { darkSidebarAndTopbar, activeThemeDefinition } = useTheme();
+	const darkVariant = darkSidebarAndTopbar ? activeThemeDefinition?.default.dark : undefined;
 
 	return (
-		<div data-tauri-drag-region className={cn("bg-background-surface border-border relative flex w-screen justify-between border-b", platform() === "macos" ? "h-8" : "h-9")}>
+		<div
+			data-tauri-drag-region
+			className={cn(
+				"bg-background-surface border-border relative flex w-screen justify-between border-b transition-colors",
+				darkVariant && `themevariant-${darkVariant} dark`,
+				platform() === "macos" ? "h-8" : "h-9"
+			)}
+		>
+			{darkVariant && activeThemeDefinition && <style>{`.themevariant-${darkVariant} {${activeThemeDefinition[darkVariant].definition}}`}</style>}
+
 			{pathname !== "/connect" && (
-				<div onClick={() => setSidebarOpen(!sidebarOpen)} className={cn("flex h-full items-center transition-all", sidebarOpen ? "ml-58" : isMacOS ? "ml-20" : "ml-4.5")}>
-					<Button variant="ghost" size="icon-xs">
+				<div onClick={() => setSidebarOpen(!sidebarOpen)} className={cn("flex h-full items-center transition-[margin]", sidebarOpen ? "ml-58" : isMacOS ? "ml-20" : "ml-4.5")}>
+					<Button variant="ghost" size="icon-xs" className="text-foreground">
 						{sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
 						<span className="sr-only">{sidebarOpen ? "Close sidebar" : "Open sidebar"}</span>
 					</Button>

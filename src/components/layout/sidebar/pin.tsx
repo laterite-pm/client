@@ -40,7 +40,7 @@ const SidebarPin = ({ pin, index, onLinkClick, onDelete }: SidebarPinProps) => {
 					// dnd-kit gives a draggable without a role the role "button".
 					role="link"
 					to={`/app/projects/` + pin.pin_associated_id}
-					className="flex items-center gap-2 rounded-md border p-1.5 text-sm transition-colors"
+					className="flex items-center gap-2 rounded-md text-sidebar-foreground border p-1.5 text-sm transition-colors"
 					activeOptions={{ exact: false }}
 					activeProps={{ className: "border-border bg-sidebar-highlight" }}
 					inactiveProps={{ className: "border-transparent hover:bg-active-background-muted" }}

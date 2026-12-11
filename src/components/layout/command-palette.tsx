@@ -68,7 +68,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 
 				<Kbd
 					className={cn(
-						"bg-background-surface border-border group-hover/command-palette:text-foreground ml-auto rounded-sm border leading-none tracking-normal",
+						"bg-background-surface border-border group-hover/command-palette:text-foreground ml-auto rounded-sm border leading-none tracking-normal transition-colors",
 						size === "small" && "h-4 min-w-4 px-1 text-[0.55rem]",
 						size === "default" && "text-2xs h-5 min-w-5 px-1.5"
 					)}
