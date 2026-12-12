@@ -22,6 +22,7 @@ import { Role, User, UserPermission } from "@/lib/common/server/entity-types";
 import { RowWithMeta } from "@/lib/common/server/fetch";
 import { cn } from "@/lib/common/utils";
 import { PermissionsScope } from "@/components/permissions";
+import { mePermissionsQueryOptions, permissionMatch } from "@/lib/common/permission";
 import { DetailsTab } from "./details-tab";
 import { PermissionsTab } from "./permissions-tab";
 import { RolesTab } from "./roles-tab";
@@ -46,17 +47,30 @@ export const UserDialog: React.FC<UserDialogProps> = ({ user, scope, trigger, as
 	const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
 	const canBlock = auth.hasPermission("users:block") && auth.activeSession?.user_id !== user.user_id;
 
+	// Permissions granted by a role in the project aren't in the session.
+	const { data: myPermissions } = useQuery(mePermissionsQueryOptions(associatedId, auth));
+
+	const canReadRoles = permissionMatch(myPermissions?.data, "roles:read");
+	const canReadPermissions = permissionMatch(myPermissions?.data, "users:read-permissions");
+	const canGrant = permissionMatch(myPermissions?.data, "users:grant-permissions");
+	const initialTab = scope === "project" ? (canReadRoles ? "roles" : "permissions") : "details";
+
 	const { data: userRoles } = useQuery({
 		queryKey: ["user-roles", user.user_id, associatedId],
 		queryFn: () => fetchSingle<RowWithMeta<UserRole>>({ method: "GET", url: `/users/${user.user_id}/roles`, params: { associated_id: associatedId, global: associatedId === undefined } }, auth),
-		enabled: open
+		enabled: open && canReadRoles
 	});
 
 	const { data: permissions } = useQuery({
 		queryKey: ["permissions", user.user_id, associatedId],
 		queryFn: () => fetchSingle<RowWithMeta<UserPermission>>({ method: "GET", url: `/users/${user.user_id}/permissions`, params: { associated_id: associatedId } }, auth),
-		enabled: open
+		enabled: open && canReadPermissions
 	});
+
+	// In a project, someone who may read neither tab gets no dialog.
+	if (scope === "project" && myPermissions && !canReadRoles && !canReadPermissions) {
+		return trigger;
+	}
 
 	return (
 		<Dialog
@@ -66,7 +80,7 @@ export const UserDialog: React.FC<UserDialogProps> = ({ user, scope, trigger, as
 					setPendingNavigation("close");
 				} else {
 					setOpen(isOpen);
-					setActiveTab(scope === "project" ? "roles" : "details");
+					setActiveTab(initialTab);
 				}
 			}}
 		>
@@ -90,8 +104,8 @@ export const UserDialog: React.FC<UserDialogProps> = ({ user, scope, trigger, as
 				>
 					<TabsList>
 						{scope !== "project" && <TabsTrigger value="details">{t("users:dialog.details-tab")}</TabsTrigger>}
-						<TabsTrigger value="roles">{t("users:dialog.roles-tab")}</TabsTrigger>
-						<TabsTrigger value="permissions">{t("users:dialog.permissions-tab")}</TabsTrigger>
+						{canReadRoles && <TabsTrigger value="roles">{t("users:dialog.roles-tab")}</TabsTrigger>}
+						{canReadPermissions && <TabsTrigger value="permissions">{t("users:dialog.permissions-tab")}</TabsTrigger>}
 					</TabsList>
 
 					{scope !== "project" && (
@@ -100,37 +114,43 @@ export const UserDialog: React.FC<UserDialogProps> = ({ user, scope, trigger, as
 						</TabsContent>
 					)}
 
-					<TabsContent value="roles" className="flex min-h-0 flex-1 flex-col">
-						<p className="text-muted-foreground mb-2 text-sm">{t("users:dialog.roles-tab-description")}</p>
-						{userRoles ? (
-							<RolesTab
-								userId={user.user_id}
-								associatedId={associatedId}
-								associatedType={associatedType}
-								userRoles={userRoles.data}
-								onUnsavedChanges={setUnsavedChanges}
-								onSaved={() => setOpen(false)}
-							/>
-						) : (
-							<div className="text-muted-foreground flex h-24 items-center justify-center text-sm">{t("users:loading")}</div>
-						)}
-					</TabsContent>
+					{canReadRoles && (
+						<TabsContent value="roles" className="flex min-h-0 flex-1 flex-col">
+							<p className="text-muted-foreground mb-2 text-sm">{t("users:dialog.roles-tab-description")}</p>
+							{userRoles ? (
+								<RolesTab
+									userId={user.user_id}
+									associatedId={associatedId}
+									associatedType={associatedType}
+									userRoles={userRoles.data}
+									canEdit={canGrant}
+									onUnsavedChanges={setUnsavedChanges}
+									onSaved={() => setOpen(false)}
+								/>
+							) : (
+								<div className="text-muted-foreground flex h-24 items-center justify-center text-sm">{t("users:loading")}</div>
+							)}
+						</TabsContent>
+					)}
 
-					<TabsContent value="permissions" className="flex min-h-0 flex-1 flex-col">
-						<p className="text-muted-foreground mb-2 text-sm">{t("users:dialog.permissions-tab-description")}</p>
-						{permissions ? (
-							<PermissionsTab
-								userId={user.user_id}
-								scope={scope}
-								associatedId={associatedId}
-								permissions={permissions.data}
-								onUnsavedChanges={setUnsavedChanges}
-								onSaved={() => setOpen(false)}
-							/>
-						) : (
-							<div className="text-muted-foreground flex h-24 items-center justify-center text-sm">{t("users:loading")}</div>
-						)}
-					</TabsContent>
+					{canReadPermissions && (
+						<TabsContent value="permissions" className="flex min-h-0 flex-1 flex-col">
+							<p className="text-muted-foreground mb-2 text-sm">{t("users:dialog.permissions-tab-description")}</p>
+							{permissions ? (
+								<PermissionsTab
+									userId={user.user_id}
+									scope={scope}
+									associatedId={associatedId}
+									permissions={permissions.data}
+									canEdit={canGrant}
+									onUnsavedChanges={setUnsavedChanges}
+									onSaved={() => setOpen(false)}
+								/>
+							) : (
+								<div className="text-muted-foreground flex h-24 items-center justify-center text-sm">{t("users:loading")}</div>
+							)}
+						</TabsContent>
+					)}
 
 				</Tabs>
 

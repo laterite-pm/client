@@ -12,17 +12,19 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { UserPermission } from "@/lib/common/server/entity-types";
 import { LateriteServerResponse } from "@/lib/common/server/fetch";
+import { cn } from "@/lib/common/utils";
 
 interface PermissionTabProps {
 	userId: string;
 	scope?: PermissionsScope;
 	associatedId?: string;
 	permissions: UserPermission[];
+	canEdit: boolean;
 	onUnsavedChanges: (unsaved: boolean) => void;
 	onSaved: () => void;
 }
 
-export const PermissionsTab: React.FC<PermissionTabProps> = ({ userId, scope, associatedId, permissions: grants, onUnsavedChanges, onSaved }) => {
+export const PermissionsTab: React.FC<PermissionTabProps> = ({ userId, scope, associatedId, permissions: grants, canEdit, onUnsavedChanges, onSaved }) => {
 	const { t } = useTranslation();
 	const auth = useAuth();
 	const queryClient = useQueryClient();
@@ -88,11 +90,11 @@ export const PermissionsTab: React.FC<PermissionTabProps> = ({ userId, scope, as
 
 	return (
 		<>
-			<div className="min-h-0 flex-1 overflow-y-auto">
+			<div className={cn("min-h-0 flex-1 overflow-y-auto", !canEdit && "pointer-events-none")}>
 				<PermissionsSelect scope={scope} defaultSelectedPermissions={permissions} lockedPermissions={inheritedPermissions} onValueChange={setSelectedPermissions} />
 			</div>
 
-			{permissionsChanged && (
+			{canEdit && permissionsChanged && (
 				<DialogFooter className="mt-4">
 					<Button onClick={() => savePermissions.mutate()} loading={savePermissions.isPending} disabled={savePermissions.isPending}>
 						{t("users:dialog.save")}

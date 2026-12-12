@@ -32,7 +32,7 @@ export const meQueryOptions = (auth: AuthContext) => {
  * The permissions of the current user, granted globally or scoped to the given
  * associated resource.
  */
-export const mePermissionsQueryOptions = (associatedId: string, auth: AuthContext) => {
+export const mePermissionsQueryOptions = (associatedId: string | undefined, auth: AuthContext) => {
 	return queryOptions({
 		queryKey: ["me-permissions", associatedId],
 		queryFn: () => fetchSingle<RowWithMeta<UserPermission>>({ method: "GET", url: "/auth/me/permissions", params: { associated_id: associatedId } }, auth)

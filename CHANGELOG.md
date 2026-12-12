@@ -20,6 +20,10 @@ in the next listed release.
 - The theme variant is remembered per device instead of per user, so it has to be chosen once more after updating. The theme itself still follows the user.
 - The sign-in page takes the organisation's name, logo and photos from the public API. Requires the server release that adds `GET /api/public/organisation`; with an older server the sign-in page shows none of them.
 
+### Fixed
+
+- The user dialog shows its Roles and Permissions tabs only to users who may read them, and keeps them read-only for users who may not grant. Before, anyone could change them and got an error on save.
+
 ## [0.1.2] - 2026-12-08
 
 ### Added

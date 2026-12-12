@@ -25,11 +25,12 @@ interface RolesTabProps {
 	associatedId?: string;
 	associatedType?: Role["role_association_type"];
 	userRoles: UserRole[];
+	canEdit: boolean;
 	onUnsavedChanges: (unsaved: boolean) => void;
 	onSaved: () => void;
 }
 
-export const RolesTab: React.FC<RolesTabProps> = ({ userId, associatedId, associatedType, userRoles, onUnsavedChanges, onSaved }) => {
+export const RolesTab: React.FC<RolesTabProps> = ({ userId, associatedId, associatedType, userRoles, canEdit, onUnsavedChanges, onSaved }) => {
 	const { t } = useTranslation();
 	const auth = useAuth();
 	const queryClient = useQueryClient();
@@ -90,59 +91,61 @@ export const RolesTab: React.FC<RolesTabProps> = ({ userId, associatedId, associ
 	return (
 		<>
 			<div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
-				<Combobox
-					items={unassignedRoles}
-					value={null}
-					open={comboboxOpen}
-					inputValue={search}
-					filter={null}
-					itemToStringLabel={(role: Role) => role.role_name}
-					isItemEqualToValue={(item, value) => item.role_id === value.role_id}
-					onOpenChange={(isOpen) => {
-						setComboboxOpen(isOpen);
-						if (!isOpen) {
+				{canEdit && (
+					<Combobox
+						items={unassignedRoles}
+						value={null}
+						open={comboboxOpen}
+						inputValue={search}
+						filter={null}
+						itemToStringLabel={(role: Role) => role.role_name}
+						isItemEqualToValue={(item, value) => item.role_id === value.role_id}
+						onOpenChange={(isOpen) => {
+							setComboboxOpen(isOpen);
+							if (!isOpen) {
+								setSearch("");
+							}
+						}}
+						onValueChange={(role) => {
+							if (role) {
+								setSelectedRoles([...selectedRoles, { role_id: role.role_id, role_name: role.role_name, role_associated_id: associatedId ?? null }]);
+							}
+							setComboboxOpen(false);
 							setSearch("");
-						}
-					}}
-					onValueChange={(role) => {
-						if (role) {
-							setSelectedRoles([...selectedRoles, { role_id: role.role_id, role_name: role.role_name, role_associated_id: associatedId ?? null }]);
-						}
-						setComboboxOpen(false);
-						setSearch("");
-					}}
-					onInputValueChange={(value, { reason }) => {
-						setSearch(value);
-						if (reason !== "item-press") {
-							setComboboxOpen(true);
-						}
-					}}
-				>
-					<ComboboxTrigger>
-						<span className="text-muted-foreground truncate">{t("users:dialog.roles-placeholder")}</span>
-					</ComboboxTrigger>
-					<ComboboxContent className="p-0" align="start">
-						<ComboboxInput placeholder={t("common:searchbar-placeholder")} showTrigger={false} />
-						{isFetching && <div className="text-muted-foreground px-2 py-20 text-sm">Searching...</div>}
-						<ComboboxEmpty>{t("users:dialog.no-roles")}</ComboboxEmpty>
-						<ComboboxList>
-							{unassignedRoles.map((role) => (
-								<ComboboxItem key={role.role_id} value={role}>
-									<span className="text-sm">{role.role_name}</span>
-									{role.project_name && (
-										<span className="text-foreground-muted flex items-center gap-1.5 text-xs">
-											{t("roles:only-in-project")}
-											<Badge variant="gray" size="sm" className="pl-0.5">
-												<ProjectIcon size="small" icon={role.project_icon ?? undefined} color={role.project_color ?? undefined} />
-												{role.project_name}
-											</Badge>
-										</span>
-									)}
-								</ComboboxItem>
-							))}
-						</ComboboxList>
-					</ComboboxContent>
-				</Combobox>
+						}}
+						onInputValueChange={(value, { reason }) => {
+							setSearch(value);
+							if (reason !== "item-press") {
+								setComboboxOpen(true);
+							}
+						}}
+					>
+						<ComboboxTrigger>
+							<span className="text-muted-foreground truncate">{t("users:dialog.roles-placeholder")}</span>
+						</ComboboxTrigger>
+						<ComboboxContent className="p-0" align="start">
+							<ComboboxInput placeholder={t("common:searchbar-placeholder")} showTrigger={false} />
+							{isFetching && <div className="text-muted-foreground px-2 py-20 text-sm">Searching...</div>}
+							<ComboboxEmpty>{t("users:dialog.no-roles")}</ComboboxEmpty>
+							<ComboboxList>
+								{unassignedRoles.map((role) => (
+									<ComboboxItem key={role.role_id} value={role}>
+										<span className="text-sm">{role.role_name}</span>
+										{role.project_name && (
+											<span className="text-foreground-muted flex items-center gap-1.5 text-xs">
+												{t("roles:only-in-project")}
+												<Badge variant="gray" size="sm" className="pl-0.5">
+													<ProjectIcon size="small" icon={role.project_icon ?? undefined} color={role.project_color ?? undefined} />
+													{role.project_name}
+												</Badge>
+											</span>
+										)}
+									</ComboboxItem>
+								))}
+							</ComboboxList>
+						</ComboboxContent>
+					</Combobox>
+				)}
 
 				{selectedRoles.length === 0 ? (
 					<div className="text-muted-foreground flex h-24 items-center justify-center text-sm">{t("users:dialog.roles-empty")}</div>
@@ -151,7 +154,7 @@ export const RolesTab: React.FC<RolesTabProps> = ({ userId, associatedId, associ
 						<TableHeader>
 							<TableRow>
 								<TableHead>Name</TableHead>
-								<TableHead className="w-10" />
+								{canEdit && <TableHead className="w-10" />}
 							</TableRow>
 						</TableHeader>
 						<TableBody>
@@ -160,14 +163,16 @@ export const RolesTab: React.FC<RolesTabProps> = ({ userId, associatedId, associ
 									<TableCell>
 										<span className="font-medium">{role.role_name}</span>
 									</TableCell>
-									<TableCell>
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											icon={X}
-											onClick={() => setSelectedRoles(selectedRoles.filter((selected) => selected.role_id !== role.role_id))}
-										/>
-									</TableCell>
+									{canEdit && (
+										<TableCell>
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												icon={X}
+												onClick={() => setSelectedRoles(selectedRoles.filter((selected) => selected.role_id !== role.role_id))}
+											/>
+										</TableCell>
+									)}
 								</TableRow>
 							))}
 						</TableBody>
@@ -175,7 +180,7 @@ export const RolesTab: React.FC<RolesTabProps> = ({ userId, associatedId, associ
 				)}
 			</div>
 
-			{rolesChanged && (
+			{canEdit && rolesChanged && (
 				<DialogFooter className="mt-4">
 					<Button onClick={() => saveRoles.mutate()} loading={saveRoles.isPending} disabled={saveRoles.isPending}>
 						{t("users:dialog.save")}
