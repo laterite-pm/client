@@ -21,27 +21,31 @@ import { sendServerRequest } from "@fetch";
 import { toast } from "sonner";
 import { useIntersectionObserver } from "@/lib/common/intersection";
 import { containsMention } from "@/lib/common/editor/node";
+import { MentionableUser } from "@/components/editor/plugins/mentions";
 import { Loader } from "@/components/ui/loader";
 
 interface TaskSheetCommentsProps {
 	associatedId?: string;
+	mentionableUsers?: MentionableUser[];
 	onMentionsAdded?: () => void;
 }
 
 interface TaskSheetCommentEditorProps {
 	associatedId?: string;
+	mentionableUsers?: MentionableUser[];
 	onCommentCreated?: (content: SerializedEditorState) => void;
 }
 
 interface CommentItemProps {
 	associatedId?: string;
+	mentionableUsers?: MentionableUser[];
 	comment: CommentTreeItem;
 	isReply?: boolean;
 	onReply: (parentId: string, content: SerializedEditorState) => void;
 	isSubmitting: boolean;
 }
 
-const CommentItem: React.FC<CommentItemProps> = ({ associatedId, comment, isReply = false, onReply, isSubmitting }) => {
+const CommentItem: React.FC<CommentItemProps> = ({ associatedId, mentionableUsers, comment, isReply = false, onReply, isSubmitting }) => {
 	const { t, i18n } = useTranslation(["comments", "common"]);
 	const { activeSession } = useAuth();
 	const { trashComment, restoreComment } = useComments({ associatedId });
@@ -74,6 +78,7 @@ const CommentItem: React.FC<CommentItemProps> = ({ associatedId, comment, isRepl
 						<div className="mt-2">
 							<CommentReplyEditor
 								associatedId={associatedId}
+								mentionableUsers={mentionableUsers}
 								isSubmitting={isSubmitting}
 								onClose={() => setReplyOpen(false)}
 								onSubmit={(content) => {
@@ -86,7 +91,7 @@ const CommentItem: React.FC<CommentItemProps> = ({ associatedId, comment, isRepl
 
 					{comment.replies?.map((reply) => (
 						<div key={reply.comment_id} className="mt-3">
-							<CommentItem associatedId={associatedId} comment={reply} isReply onReply={onReply} isSubmitting={isSubmitting} />
+							<CommentItem associatedId={associatedId} mentionableUsers={mentionableUsers} comment={reply} isReply onReply={onReply} isSubmitting={isSubmitting} />
 						</div>
 					))}
 				</div>
@@ -122,11 +127,13 @@ const CommentItem: React.FC<CommentItemProps> = ({ associatedId, comment, isRepl
 
 const CommentReplyEditor = ({
 	associatedId,
+	mentionableUsers,
 	onClose,
 	onSubmit,
 	isSubmitting
 }: {
 	associatedId?: string;
+	mentionableUsers?: MentionableUser[];
 	onClose: () => void;
 	onSubmit: (content: SerializedEditorState) => void;
 	isSubmitting: boolean;
@@ -150,6 +157,7 @@ const CommentReplyEditor = ({
 			tools={["history", "styles", "lists", "images"]}
 			focusMode="expand-on-focus"
 			autoFocus
+			mentionableUsers={mentionableUsers}
 			contentClassName="px-4 py-2 text-sm"
 			onChange={(v) => setValue(v)}
 			onBlur={(isEmpty) => {
@@ -188,7 +196,7 @@ const CommentReplyEditor = ({
 	);
 };
 
-export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associatedId, onMentionsAdded }) => {
+export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associatedId, mentionableUsers, onMentionsAdded }) => {
 	const { t } = useTranslation("comments");
 	const { comments, commentsQuery, createComment } = useComments({ associatedId });
 	const commentsTopRef = useRef<HTMLDivElement>(null);
@@ -229,7 +237,7 @@ export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associated
 				{comments.length > 0 &&
 					comments.map((comment, i) => (
 						<div key={comment.comment_id}>
-							<CommentItem associatedId={associatedId} comment={comment} onReply={addReply} isSubmitting={createComment.isPending} />
+							<CommentItem associatedId={associatedId} mentionableUsers={mentionableUsers} comment={comment} onReply={addReply} isSubmitting={createComment.isPending} />
 							{i < comments.length - 1 && <Separator className="mt-4" />}
 						</div>
 					))}
@@ -241,12 +249,12 @@ export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associated
 				)}
 			</div>
 
-			<TaskSheetCommentEditor associatedId={associatedId} onCommentCreated={onCommentCreated} />
+			<TaskSheetCommentEditor associatedId={associatedId} mentionableUsers={mentionableUsers} onCommentCreated={onCommentCreated} />
 		</div>
 	);
 };
 
-const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ associatedId, onCommentCreated }) => {
+const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ associatedId, mentionableUsers, onCommentCreated }) => {
 	const { t } = useTranslation("comments");
 	const [newComment, setNewComment] = useState<SerializedEditorState | null>(null);
 	const [newCommentEditorKey, setNewCommentEditorKey] = useState(0);
@@ -277,6 +285,7 @@ const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ associa
 				placeholder="comments:comment-placeholder"
 				tools={["history", "styles", "lists", "images"]}
 				focusMode="expand-on-focus"
+				mentionableUsers={mentionableUsers}
 				contentClassName="px-4 py-2 text-sm"
 				onChange={(v) => setNewComment(v)}
 				onSubmit={submitNewComment}

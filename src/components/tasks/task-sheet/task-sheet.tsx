@@ -29,6 +29,7 @@ import { TaskSheetComments } from "./task-sheet-comments";
 import { TaskSheetSubtasks } from "./task-sheet-subtasks";
 import { taskSectionsQueryKey } from "../query";
 import { cn } from "@/lib/common/utils";
+import { mePermissionsQueryOptions, permissionMatch } from "@/lib/common/permission";
 
 const fetchTask = async (taskId: string | undefined, associatedId: string | undefined, authContext: AuthContext) => {
 	if (typeof taskId === "undefined") return null;
@@ -92,6 +93,12 @@ export const TaskSheet = () => {
 		queryFn: () => fetchCollaborators(taskSheet["taskId"], auth),
 		enabled: taskSheet["open"]
 	});
+
+	const { data: taskPermissions } = useQuery({
+		...mePermissionsQueryOptions(taskSheet["taskId"], auth),
+		enabled: taskSheet["open"] && !!taskSheet["taskId"]
+	});
+	const canUpdateTask = permissionMatch(taskPermissions?.data, "tasks:update");
 
 	// Shares its cache with the assignee shown in the task details.
 	const { data: assignee } = useQuery({
@@ -353,6 +360,7 @@ export const TaskSheet = () => {
 								<TabsContent value="comments" className="flex min-h-0 flex-1 flex-col">
 									<TaskSheetComments
 										associatedId={taskSheet["taskId"]}
+										mentionableUsers={canUpdateTask ? undefined : (collaborators ?? [])}
 										onMentionsAdded={() => {
 											refetchCollaborators();
 											refetchActivity();

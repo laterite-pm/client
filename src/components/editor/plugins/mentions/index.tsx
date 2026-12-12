@@ -8,7 +8,7 @@ import { AuthContext, useAuth } from "@auth";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { LexicalTypeaheadMenuPlugin, MenuOption, MenuTextMatch } from "@lexical/react/LexicalTypeaheadMenuPlugin";
 import { TextNode } from "lexical";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { createMentionNode } from "./node";
@@ -66,21 +66,37 @@ const fetchUsers = async (search: string | null, authContext: AuthContext) => {
 	);
 };
 
-export default function MentionsPlugin(): JSX.Element | null {
+export type MentionableUser = Pick<User, "user_id" | "first_name" | "last_name">;
+
+interface MentionsPluginProps {
+	/** When set, mentions only suggest users from this list instead of searching all server users. */
+	users?: MentionableUser[];
+}
+
+export default function MentionsPlugin({ users: mentionableUsers }: MentionsPluginProps): JSX.Element | null {
 	const [editor] = useLexicalComposerContext();
 	const auth = useAuth();
 	const [queryString, setQueryString] = useState<string | null>(null);
 	const [open, setOpen] = useState(false);
 
-	const { data: users } = useQuery({
+	const { data: fetchedUsers } = useQuery({
 		queryKey: ["users", "select", queryString],
 		queryFn: async () => {
 			const result = await fetchUsers(queryString, auth);
 			if (!result) return [];
 			return result.data.map((y) => new MentionTypeaheadOption(y.user_id, y.first_name, y.last_name));
 		},
-		enabled: open
+		enabled: open && mentionableUsers === undefined
 	});
+
+	const users = useMemo(() => {
+		if (mentionableUsers === undefined) return fetchedUsers ?? [];
+
+		const search = (queryString ?? "").toLowerCase();
+		return mentionableUsers
+			.filter((user) => `${user.first_name} ${user.last_name}`.toLowerCase().includes(search))
+			.map((user) => new MentionTypeaheadOption(user.user_id, user.first_name, user.last_name));
+	}, [mentionableUsers, fetchedUsers, queryString]);
 
 	const onSelectOption = useCallback(
 		(selectedOption: MentionTypeaheadOption, nodeToReplace: TextNode | null, closeMenu: () => void) => {
@@ -112,11 +128,11 @@ export default function MentionsPlugin(): JSX.Element | null {
 			triggerFn={checkForAtSignMentions}
 			onOpen={() => setOpen(true)}
 			onClose={() => setOpen(false)}
-			options={users ?? []}
+			options={users}
 			menuRenderFn={(anchorElementRef, { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }) => {
 				// Lexical positions the anchor element just below the caret line. The list is at most ~300px tall,
 				// so open upwards when that does not fit below the caret and there is more room above.
-				if (!anchorElementRef.current) return null;
+				if (!anchorElementRef.current || users.length === 0) return null;
 
 				const anchorRect = anchorElementRef.current.getBoundingClientRect();
 				const spaceBelow = window.innerHeight - anchorRect.bottom;

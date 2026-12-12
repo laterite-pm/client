@@ -31,7 +31,7 @@ import ToolbarStyles from "./toolbar/styles";
 import ToolbarLists from "./toolbar/lists";
 import ToolbarImages from "./toolbar/images";
 import ShortcutsPlugin from "./plugins/shortcuts";
-import MentionsPlugin from "./plugins/mentions";
+import MentionsPlugin, { MentionableUser } from "./plugins/mentions";
 import ImagesPlugin from "./plugins/images";
 import CheckboxesPlugin from "./plugins/checkboxes";
 import MarkdownPastePlugin from "./plugins/markdown-paste";
@@ -82,6 +82,8 @@ interface EditorProps {
 	onSubmit?: () => void;
 	/** Uploads an inserted or pasted image and returns its file id. The image is removed again when this returns null. */
 	uploadImage?: (file: File) => Promise<string | null>;
+	/** Restricts `@` mentions to these users. Without it, mentions search all server users. */
+	mentionableUsers?: MentionableUser[];
 
 	/** Rendered inside the input, above the text. */
 	header?: ReactNode;
@@ -149,6 +151,7 @@ function EditorContent({
 	onBlur,
 	onSubmit,
 	uploadImage,
+	mentionableUsers,
 	header,
 	actions,
 	className,
@@ -379,7 +382,7 @@ function EditorContent({
 			<SelectionAlwaysOnDisplay />
 			<ListPlugin />
 			<CheckListPlugin />
-			<MentionsPlugin />
+			<MentionsPlugin users={mentionableUsers} />
 			<ShortcutsPlugin />
 			{tools.includes("images") && <ImagesPlugin onImageAdded={onImageAdded} />}
 			<MarkdownShortcutPlugin transformers={markdownTransformers} />
