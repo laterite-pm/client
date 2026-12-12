@@ -48,8 +48,8 @@ function RouteComponent() {
 	const activePage = pages.find((page) => page.page_id === page_id);
 
 	return (
-		<Page className="flex flex-col" defaultPadding={false}>
-			<div className="border-b px-5 pt-4 md:px-10">
+		<Page className="flex flex-col overflow-hidden" defaultPadding={false}>
+			<div className="border-b pt-4 pr-[calc(1.25rem+env(safe-area-inset-right))] pl-[calc(1.25rem+env(safe-area-inset-left))] md:pr-[calc(2.5rem+env(safe-area-inset-right))] md:pl-[calc(2.5rem+env(safe-area-inset-left))]">
 				<p className="text-lg font-medium sm:text-2xl">{t("my-tasks")}</p>
 
 				<div className="mt-4 mb-2 flex items-center justify-start gap-2">
@@ -67,7 +67,7 @@ function RouteComponent() {
 				</div>
 			</div>
 
-			<div className="relative h-full overflow-auto">
+			<div className="relative min-h-0 flex-1 overflow-auto pb-[env(safe-area-inset-bottom)]">
 				{activePage?.page_type === "task-board" && <DotPatternBackground />}
 
 				<div className="flex h-full w-auto flex-col">

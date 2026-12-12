@@ -15,6 +15,7 @@ import { meQueryOptions } from "@/lib/common/permission";
 import { fetchSingle } from "@fetch";
 import { OrganisationBranding } from "@/lib/common/server/entity-types";
 import { apiHost } from "@/lib/common/api-host";
+import { useTheme } from "@/context/theme";
 
 interface MyRouterContext {
 	auth: AuthContext;
@@ -31,6 +32,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootComponent() {
 	const { pathname } = useLocation();
 	const auth = useAuth();
+	const { themeColor } = useTheme();
 	const [Titlebar, setTitlebar] = useState<React.ComponentType | null>(null);
 
 	// Global permissions are snapshotted into the session at sign-in. Keep them in sync with
@@ -46,25 +48,35 @@ function RootComponent() {
 		enabled: !isTauri
 	});
 	useEffect(() => {
+		if (isTauri) return;
+
 		const faviconLink = document.querySelector("link[rel='icon']")!;
+		const hasCustomFavicon = !!organisation?.favicon && Object.keys(organisation.favicon.urls).length > 0;
+		const faviconUrl = `${apiHost}/api/public/organisation/favicon?variant=`;
+
 		if (!organisation?.favicon) {
 			faviconLink.setAttribute("href", "/laterite-icon-colored.svg");
-			return;
+		} else if (hasCustomFavicon) {
+			faviconLink.setAttribute("href", `${faviconUrl}thumb&v=${organisation.favicon.file_id}`);
 		}
 
-		// No variants while a newly uploaded favicon is still being processed; keep the current one until then.
-		if (Object.keys(organisation.favicon.urls).length === 0) return;
+		let touchIconLink: HTMLLinkElement | null = null;
+		if (hasCustomFavicon) {
+			// iOS reads the touch icon when the app is added to the home screen.
+			touchIconLink = document.createElement("link");
+			touchIconLink.rel = "apple-touch-icon";
+			touchIconLink.href = `${faviconUrl}lg&v=${organisation.favicon!.file_id}`;
+			document.head.append(touchIconLink);
+		}
 
-		const faviconUrl = `${apiHost}/api/public/organisation/favicon?variant=`;
-		faviconLink.setAttribute("href", `${faviconUrl}thumb&v=${organisation.favicon.file_id}`);
+		const icons = hasCustomFavicon
+			? [{ src: `${faviconUrl}lg&v=${organisation.favicon!.file_id}`, sizes: "any", type: "image/png", purpose: "any" }]
+			: [
+					{ src: `${window.location.origin}/apple-touch-icon.png`, sizes: "180x180", type: "image/png", purpose: "any" },
+					{ src: `${window.location.origin}/laterite-icon-colored.svg`, sizes: "any", type: "image/svg+xml", purpose: "any" }
+				];
 
-		// iOS reads the touch icon when the app is added to the home screen.
-		const touchIconLink = document.createElement("link");
-		touchIconLink.rel = "apple-touch-icon";
-		touchIconLink.href = `${faviconUrl}lg&v=${organisation.favicon.file_id}`;
-		document.head.append(touchIconLink);
-
-		// Android reads icons from the manifest, which has to be generated to point at the organisation favicon.
+		// Android reads icons and colours from the manifest, which has to be generated dynamically for the organisation favicon and active theme.
 		const manifestUrl = URL.createObjectURL(
 			new Blob(
 				[
@@ -74,9 +86,9 @@ function RootComponent() {
 						start_url: `${window.location.origin}/`,
 						scope: `${window.location.origin}/`,
 						display: "standalone",
-						background_color: "#ffffff",
-						theme_color: "#ffffff",
-						icons: [{ src: `${faviconUrl}lg&v=${organisation.favicon.file_id}`, sizes: "any", type: "image/png", purpose: "any" }]
+						background_color: themeColor ?? "#ffffff",
+						theme_color: themeColor ?? "#ffffff",
+						icons
 					})
 				],
 				{ type: "application/manifest+json" }
@@ -88,11 +100,11 @@ function RootComponent() {
 		document.head.append(manifestLink);
 
 		return () => {
-			touchIconLink.remove();
+			touchIconLink?.remove();
 			manifestLink.remove();
 			URL.revokeObjectURL(manifestUrl);
 		};
-	}, [organisation?.favicon]);
+	}, [organisation?.favicon, themeColor]);
 
 	useEffect(() => {
 		document.title = organisation?.name ? `Laterite | ${organisation.name}` : "Laterite";
@@ -120,10 +132,10 @@ function RootComponent() {
 
 	return (
 		<>
-			<div className="relative h-screen select-none">
+			<div className="relative h-dvh select-none">
 				{isTauri && (Titlebar ? <Titlebar /> : <div className={isMacOS ? "h-8" : "h-9"} />)}
 
-				<main className="flex w-full" style={{ height: !isTauri ? "100vh" : `calc(100vh - (var(--spacing) * ${titlebarHeight}))` }}>
+				<main className="flex w-full" style={{ height: !isTauri ? "100dvh" : `calc(100vh - (var(--spacing) * ${titlebarHeight}))` }}>
 					<Outlet />
 				</main>
 

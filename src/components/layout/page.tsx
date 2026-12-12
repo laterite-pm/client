@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import TopBar, { TopBarProps } from "./topbar";
 import { cn } from "@/lib/common/utils";
 import { Loader } from "@/components/ui/loader";
@@ -55,7 +55,15 @@ const Page: React.FC<PageProps> = ({ children, topbarLeft, topbarCenter, topbarR
 		<div className="relative flex h-full flex-col">
 			<TopBar className="z-20" left={topbarLeft} center={topbarCenter} right={topbarRight} />
 
-			<div ref={pageRef} className={cn(className, defaultPadding ? "p-2 pt-4 md:p-5 lg:p-10 lg:px-8" : null, "h-full w-full overflow-auto")}>
+			<div
+				ref={pageRef}
+				className={cn(
+					"min-h-0 w-full flex-1 overflow-auto",
+					defaultPadding &&
+						"pt-4 pr-[calc(0.5rem+env(safe-area-inset-right))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[calc(0.5rem+env(safe-area-inset-left))] md:pt-5 md:pr-[calc(1.25rem+env(safe-area-inset-right))] md:pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:pl-[calc(1.25rem+env(safe-area-inset-left))] lg:pt-10 lg:pr-[calc(2rem+env(safe-area-inset-right))] lg:pb-[calc(2.5rem+env(safe-area-inset-bottom))] lg:pl-[calc(2rem+env(safe-area-inset-left))]",
+					className
+				)}
+			>
 				{children}
 			</div>
 

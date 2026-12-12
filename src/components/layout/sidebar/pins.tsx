@@ -18,11 +18,7 @@ import { setPinOrder } from "@/lib/common/pinned/set-pin-order";
 import { Pin, Project } from "@/lib/common/server/entity-types";
 import SidebarPin from "./pin";
 
-interface SidebarPinsProps {
-	onLinkClick: () => void;
-}
-
-const SidebarPins = ({ onLinkClick }: SidebarPinsProps) => {
+const SidebarPins = () => {
 	const { t } = useTranslation("sidebar");
 	const auth = useAuth();
 	const queryClient = useQueryClient();
@@ -161,7 +157,7 @@ const SidebarPins = ({ onLinkClick }: SidebarPinsProps) => {
 
 			<div className="flex-flex-col w-full gap-2">
 				{shownPins.map((pin, index) => (
-					<SidebarPin key={pin.pin_id} pin={pin} index={index} onLinkClick={onLinkClick} onDelete={removePin} />
+					<SidebarPin key={pin.pin_id} pin={pin} index={index} onDelete={removePin} />
 				))}
 			</div>
 		</div>

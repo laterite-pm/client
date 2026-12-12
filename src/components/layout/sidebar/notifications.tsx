@@ -51,7 +51,7 @@ const SidebarNotifications = () => {
 				)}
 			</PopoverTrigger>
 
-			<PopoverContent side="right" align="end" className="w-104 gap-0 p-0">
+			<PopoverContent side="right" align="end" className="w-[min(26rem,calc(100vw-1rem))] gap-0 p-0">
 				<div className="flex items-center justify-between px-4 py-3">
 					<span className="text-base font-medium">{t("notifications")}</span>
 
@@ -66,7 +66,7 @@ const SidebarNotifications = () => {
 					</Tabs>
 				</div>
 
-				<ScrollArea className="border-border flex max-h-[min(36rem,70vh)] flex-col border-t">
+				<ScrollArea className="border-border flex max-h-[min(36rem,70dvh)] flex-col border-t">
 					{visible.length === 0 && !hasMore ? (
 						<div className="flex flex-col items-center gap-1 px-4 py-8 text-center">
 							<BellOff size={20} className="text-foreground-muted mb-1" />

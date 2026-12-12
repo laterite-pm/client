@@ -58,7 +58,7 @@ const TaskSheetView = () => {
 				aria-describedby={undefined}
 				side={taskSheet.expanded ? "center" : "right"}
 				containerClassName={cn(taskSheet.expanded && "sm:p-3")}
-				className={cn("relative overflow-hidden", taskSheet.expanded && "mx-auto h-[82vh] max-h-208 max-w-6xl")}
+				className={cn("relative overflow-hidden", taskSheet.expanded && "mx-auto h-[82dvh] max-h-208 max-w-6xl")}
 			>
 				{error?.error === "insufficient-permissions" && (
 					<div className="bg-background/50 absolute top-12 right-0 bottom-0 left-0 z-50 flex flex-col items-center justify-center gap-2 p-6 text-center backdrop-blur">

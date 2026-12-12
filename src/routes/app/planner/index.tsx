@@ -3,6 +3,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { addDays, startOfWeek } from "date-fns";
+import Page from "@/components/layout/page";
 import Planner from "@/components/planner";
 import { useCallback, useMemo, useState } from "react";
 
@@ -114,5 +115,9 @@ function RouteComponent() {
 		[auth, queryClient, t]
 	);
 
-	return <Planner startDate={startDate} onStartDateChange={setStartDate} value={events} onValueChange={handleValueChange} />;
+	return (
+		<Page className="flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]" defaultPadding={false}>
+			<Planner startDate={startDate} onStartDateChange={setStartDate} value={events} onValueChange={handleValueChange} />
+		</Page>
+	);
 }

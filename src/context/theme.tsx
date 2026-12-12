@@ -57,6 +57,7 @@ type ThemeProviderState = {
 	setThemeType: (themeType: "dark" | "light") => void;
 	darkSidebarAndTopbar: boolean;
 	setDarkSidebarAndTopbar: (darkSidebarAndTopbar: boolean) => void;
+	themeColor?: string;
 };
 
 const initialState: ThemeProviderState = {
@@ -117,6 +118,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const [selectedThemeVariant, setSelectedThemeVariant] = useState(() => localStorage.getItem("themeVariant") || "system");
 	const [systemThemeType, setSystemThemeType] = useState<"dark" | "light">(() => (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 	const [themeType, setThemeTypeState] = useState<"dark" | "light">("light");
+	const [themeColor, setThemeColor] = useState<string | undefined>(undefined);
+	// Selecting a theme unsets the stored choice, so the theme's own default applies until the user toggles it again.
+	const darkSidebarAndTopbar = me?.settings["theme-dark-chrome"] ?? themeDefinition?.default.darkSidebarAndTopbar ?? false;
 
 	let activeThemeVariant = selectedThemeVariant;
 
@@ -146,6 +150,38 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 		return () => document.documentElement.classList.remove(activeThemeVariant);
 	}, [activeThemeVariant]);
 
+	useEffect(() => {
+		if (!themeDefinition) return;
+
+		const chromeVariant = darkSidebarAndTopbar && auth.authenticated === true ? themeDefinition.default.dark : activeThemeVariant;
+		const definition = themeDefinition[chromeVariant]?.definition ?? themeDefinition[activeThemeVariant]?.definition;
+		if (!definition) return;
+
+		// Resolve CSS color tokens (e.g. hsl/oklch) to rgb so mobile browsers apply them to the status bar.
+		const probe = document.createElement("div");
+		probe.style.cssText = definition;
+		probe.style.backgroundColor = "var(--theme-100, var(--theme-0))";
+		document.body.append(probe);
+		const color = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+
+		if (!color || color === "rgba(0, 0, 0, 0)") return;
+
+		setThemeColor(color);
+
+		let meta = document.querySelector("meta[name='theme-color']");
+		if (!meta) {
+			meta = document.createElement("meta");
+			meta.setAttribute("name", "theme-color");
+			document.head.append(meta);
+		}
+		document.querySelectorAll("meta[name='theme-color']").forEach((tag) => {
+			if (tag !== meta) tag.remove();
+		});
+		meta.removeAttribute("media");
+		meta.setAttribute("content", color);
+	}, [themeDefinition, activeThemeVariant, darkSidebarAndTopbar, auth.authenticated]);
+
 	const selectThemeVariant = (variant: string) => {
 		localStorage.setItem("themeVariant", variant);
 		setSelectedThemeVariant(variant);
@@ -163,9 +199,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 		setThemeType: (themeType: "dark" | "light") => {
 			if (themeDefinition) selectThemeVariant(themeDefinition.default[themeType]);
 		},
-		// Selecting a theme unsets the stored choice, so the theme's own default applies until the user toggles it again.
-		darkSidebarAndTopbar: me?.settings["theme-dark-chrome"] ?? themeDefinition?.default.darkSidebarAndTopbar ?? false,
-		setDarkSidebarAndTopbar: (darkSidebarAndTopbar: boolean) => updateSettings({ "theme-dark-chrome": darkSidebarAndTopbar })
+		darkSidebarAndTopbar,
+		setDarkSidebarAndTopbar: (darkSidebarAndTopbar: boolean) => updateSettings({ "theme-dark-chrome": darkSidebarAndTopbar }),
+		themeColor
 	};
 
 	return (

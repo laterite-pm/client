@@ -12,7 +12,7 @@ interface PageLoaderProps {
 
 const PageLoader: React.FC<PageLoaderProps> = ({ error, fallbackColors, className }) => {
 	return (
-		<div className={cn("h-screen w-screen transition duration-200", className)}>
+		<div className={cn("h-dvh w-screen transition duration-200", className)}>
 			<div className={cn("bg-background flex h-full w-full items-center justify-center transition duration-500", fallbackColors && "bg-black!")}>
 				<Loader className={cn("transition", fallbackColors && "fill-white!")} />
 

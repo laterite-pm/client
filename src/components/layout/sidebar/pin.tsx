@@ -17,11 +17,10 @@ const modifiers = [RestrictToVerticalAxis, RestrictToElement.configure({ element
 interface SidebarPinProps {
 	pin: Pin & Project;
 	index: number;
-	onLinkClick: () => void;
 	onDelete: (pin_id: number) => void;
 }
 
-const SidebarPin = ({ pin, index, onLinkClick, onDelete }: SidebarPinProps) => {
+const SidebarPin = ({ pin, index, onDelete }: SidebarPinProps) => {
 	const { t } = useTranslation("sidebar");
 	const { ref } = useSortable({
 		id: pin.pin_id,
@@ -44,7 +43,6 @@ const SidebarPin = ({ pin, index, onLinkClick, onDelete }: SidebarPinProps) => {
 					activeOptions={{ exact: false }}
 					activeProps={{ className: "border-border bg-sidebar-highlight" }}
 					inactiveProps={{ className: "border-transparent hover:bg-active-background-muted" }}
-					onClick={onLinkClick}
 				>
 					<ProjectIcon size="small" icon={pin.project_icon} color={pin.project_color} className="shrink-0" />
 					<span className="truncate">{pin.project_name}</span>

@@ -37,7 +37,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
 	const [open, setOpen] = useState<boolean>(() => {
 		const savedState = localStorage.getItem("sidebarOpen");
-		return savedState !== null ? JSON.parse(savedState) : true;
+		if (savedState !== null) return JSON.parse(savedState);
+		return window.innerWidth >= 768;
 	});
 
 	useShortcut("toggle-sidebar", () => setOpen((o) => !o));

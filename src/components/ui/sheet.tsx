@@ -7,7 +7,7 @@ import { LucideProps, XIcon } from "lucide-react";
 
 import { cn } from "@/lib/common/utils";
 import { useTheme } from "@/context/theme";
-import { titlebarCompensationValue, titlebarHeight } from "@/lib/common/platform";
+import { isTauri, titlebarCompensationValue, titlebarHeight } from "@/lib/common/platform";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
 	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -62,9 +62,13 @@ function SheetContent({
 			<SheetPrimitive.Popup
 				data-slot="sheet-content"
 				data-side={side}
-				style={side === "center" ? { top: titlebarCompensationValue } : { top: titlebarCompensationValue, height: `calc(100vh - var(--spacing) * ${titlebarHeight})` }}
+				style={
+					side === "center"
+						? { top: titlebarCompensationValue }
+						: { top: titlebarCompensationValue, height: isTauri ? `calc(100vh - var(--spacing) * ${titlebarHeight})` : "100dvh" }
+				}
 				className={cn(
-					"data-open:animate-in data-closed:animate-out fixed z-50 p-2 pe-2 transition sm:p-6",
+					"data-open:animate-in data-closed:animate-out fixed z-50 pt-[calc(0.5rem+env(safe-area-inset-top))] pr-[calc(0.5rem+env(safe-area-inset-right))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[calc(0.5rem+env(safe-area-inset-left))] transition sm:pt-[calc(1.5rem+env(safe-area-inset-top))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pl-[calc(1.5rem+env(safe-area-inset-left))]",
 					"data-open:duration-150 data-open:ease-out",
 					"data-closed:duration-100 data-closed:ease-in",
 					"data-[side=right]:data-closed:slide-out-to-right-full data-[side=right]:data-open:slide-in-from-right-full data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:sm:max-w-2xl",
@@ -76,16 +80,18 @@ function SheetContent({
 				)}
 				{...props}
 			>
-				<div className={cn("bg-background flex h-full w-full flex-col rounded-xl border shadow-lg", className)}>{children}</div>
-				{hasCloseIcon && (
-					<SheetPrimitive.Close
-						data-slot="sheet-close"
-						className="ring-offset-background focus:ring-ring bg-secondary absolute top-10 right-6 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
-					>
-						{typeof CloseIcon !== "undefined" ? <CloseIcon className="size-4" /> : <XIcon className="size-4" />}
-						<span className="sr-only">Close</span>
-					</SheetPrimitive.Close>
-				)}
+				<div className={cn("bg-background relative flex h-full w-full flex-col rounded-xl border shadow-lg", className)}>
+					{children}
+					{hasCloseIcon && (
+						<SheetPrimitive.Close
+							data-slot="sheet-close"
+							className="ring-offset-background focus:ring-ring bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
+						>
+							{typeof CloseIcon !== "undefined" ? <CloseIcon className="size-4" /> : <XIcon className="size-4" />}
+							<span className="sr-only">Close</span>
+						</SheetPrimitive.Close>
+					)}
+				</div>
 			</SheetPrimitive.Popup>
 		</SheetPortal>
 	);

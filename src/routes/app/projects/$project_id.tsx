@@ -154,8 +154,8 @@ function RouteComponent() {
 	);
 
 	return (
-		<Page className="flex flex-col" defaultPadding={false} topbarRight={topbarRight}>
-			<div className="border-b px-5 md:px-10">
+		<Page className="flex flex-col overflow-hidden" defaultPadding={false} topbarRight={topbarRight}>
+			<div className="border-b pr-[calc(1.25rem+env(safe-area-inset-right))] pl-[calc(1.25rem+env(safe-area-inset-left))] md:pr-[calc(2.5rem+env(safe-area-inset-right))] md:pl-[calc(2.5rem+env(safe-area-inset-left))]">
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-4 pt-4">
 						<ProjectIcon icon={project.project_icon} color={project.project_color} />
@@ -204,7 +204,7 @@ function RouteComponent() {
 				</div>
 			</div>
 
-			<div className="relative h-full overflow-auto">
+			<div className="relative min-h-0 flex-1 overflow-auto pb-[env(safe-area-inset-bottom)]">
 				{activePage?.page_type === "task-board" && <DotPatternBackground />}
 
 				<div className={cn("flex h-full w-auto flex-col gap-4", (!activePage || activePage.page_type === "project-overview") && "px-5 py-4 md:px-10")}>

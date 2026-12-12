@@ -46,14 +46,29 @@ const TopBar: React.FC<TopBarProps> = ({ left, right, className }) => {
 	return (
 		<>
 			{darkVariant && activeThemeDefinition && <style>{`.themevariant-${darkVariant} {${activeThemeDefinition[darkVariant].definition}}`}</style>}
-			<div className={cn("bg-background-surface flex justify-between border-b px-5 transition-colors md:px-8", darkVariant && `themevariant-${darkVariant} dark`, className)}>
+			<div
+				className={cn(
+					"bg-background-surface flex shrink-0 justify-between border-b pt-[env(safe-area-inset-top)] pr-[calc(1.25rem+env(safe-area-inset-right))] pl-[calc(1.25rem+env(safe-area-inset-left))] transition-colors md:pr-[calc(2rem+env(safe-area-inset-right))] md:pl-[calc(2rem+env(safe-area-inset-left))]",
+					darkVariant && `themevariant-${darkVariant} dark`,
+					className
+				)}
+			>
 				<div className="flex h-12 items-center">
 					{!isTauri && (
 						<>
-							<Button onClick={() => setSidebarOpen(!sidebarOpen)} size="icon-sm" variant="ghost" className="text-foreground" icon={sidebarOpen ? "panel-left-close" : "panel-left-open"}></Button>
-							<div className="flex h-full items-center px-2 py-4">
-								<Separator orientation="vertical" className="h-full" />
-							</div>
+							<Button
+								onClick={() => setSidebarOpen(!sidebarOpen)}
+								size="icon-sm"
+								variant="ghost"
+								className="text-foreground"
+								icon={sidebarOpen ? PanelLeftClose : PanelLeftOpen}
+								aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+							/>
+							{(left || hasBreadcrumbs) && (
+								<div className={cn("flex h-full items-center px-2 py-4", !left && "hidden sm:flex")}>
+									<Separator orientation="vertical" className="h-full" />
+								</div>
+							)}
 						</>
 					)}
 					{left ? left : <TopBarBreadcrumbs />}

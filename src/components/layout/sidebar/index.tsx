@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { isTauri } from "@/lib/common/platform";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useRouter } from "@tanstack/react-router";
 import { cn } from "@/lib/common/utils";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +19,7 @@ const Sidebar = () => {
 	const { open, setOpen, pins } = useSidebar();
 	const { darkSidebarAndTopbar, activeThemeDefinition } = useTheme();
 	const darkVariant = darkSidebarAndTopbar ? activeThemeDefinition?.default.dark : undefined;
+	const router = useRouter();
 	const { project_id } = useParams({ strict: false });
 	const currentProjectIsPinned = pins?.some((pin) => pin.pin_associated_id === project_id) ?? false;
 
@@ -26,62 +27,65 @@ const Sidebar = () => {
 		localStorage.setItem("sidebarOpen", JSON.stringify(open));
 	}, [open]);
 
-	const linkClicked = () => {
-		// Get the root font size to convert rem to pixels
-		const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		const maxWidth = 48 * rootFontSize; // 48 rem in pixels
-
-		if (window.innerWidth < maxWidth) {
-			setOpen(false);
-		}
-	};
+	useEffect(() => {
+		return router.subscribe("onBeforeNavigate", () => {
+			// Below Tailwind's md breakpoint (48rem), the sidebar is a mobile overlay.
+			if (!window.matchMedia("(min-width: 48rem)").matches) {
+				setOpen(false);
+			}
+		});
+	}, [router, setOpen]);
 
 	return (
-		<div className={cn("absolute z-50 flex h-full w-screen md:relative md:w-auto", !open ? "pointer-events-none md:pointer-events-auto" : null)}>
+		<div className={cn("absolute inset-0 z-50 flex h-full w-full md:relative md:inset-auto md:w-auto", !open ? "pointer-events-none md:pointer-events-auto" : null)}>
 			{darkVariant && activeThemeDefinition && <style>{`.themevariant-${darkVariant} {${activeThemeDefinition[darkVariant].definition}}`}</style>}
 
 			<div
 				className={cn(
-					"bg-sidebar text-sidebar-foreground background border-border group flex h-full flex-col justify-between overflow-hidden border-r transition-all",
+					"bg-sidebar text-sidebar-foreground background border-border group flex h-full flex-col justify-between overflow-hidden border-r pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-all",
 					darkVariant && `themevariant-${darkVariant} dark`,
-					open ? "w-64 max-md:min-w-64" : "w-0 border-r-0 md:w-14 md:border-r"
+					open
+						? "w-[calc(16rem+env(safe-area-inset-left))] pl-[env(safe-area-inset-left)] max-md:min-w-[calc(16rem+env(safe-area-inset-left))]"
+						: "w-0 border-r-0 md:w-[calc(3.5rem+env(safe-area-inset-left))] md:border-r md:pl-[env(safe-area-inset-left)]"
 				)}
 			>
 				{!isTauri && (
-					<div className={cn("p-3 pt-4 pb-0 transition-all", !open && "-mt-8 p-0 opacity-0")}>
+					<div className={cn("shrink-0 p-3 pt-4 pb-0 transition-all", !open && "-mt-8 p-0 opacity-0")}>
 						<CommandPalette />
 					</div>
 				)}
 
-				<Menu className="p-3 pt-4 pb-0">
-					<MenuSection>
-						<MenuItem onClick={linkClicked} collapsed={!open} to="/app" icon="layout-grid">
-							{t("dashboard")}
-						</MenuItem>
+				<div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+					<Menu className="p-3 pt-4 pb-0">
+						<MenuSection>
+							<MenuItem collapsed={!open} to="/app" icon="layout-grid">
+								{t("dashboard")}
+							</MenuItem>
 
-						<MenuItem exactActiveMatch={false} suppressActive={currentProjectIsPinned} onClick={linkClicked} collapsed={!open} to="/app/projects" icon="folder-pen">
-							{t("projects")}
-						</MenuItem>
+							<MenuItem exactActiveMatch={false} suppressActive={currentProjectIsPinned} collapsed={!open} to="/app/projects" icon="folder-pen">
+								{t("projects")}
+							</MenuItem>
 
-						<MenuItem exactActiveMatch={false} onClick={linkClicked} collapsed={!open} to="/app/tasks" icon="list-checks">
-							{t("tasks")}
-						</MenuItem>
+							<MenuItem exactActiveMatch={false} collapsed={!open} to="/app/tasks" icon="list-checks">
+								{t("tasks")}
+							</MenuItem>
 
-						<MenuItem exactActiveMatch={false} onClick={linkClicked} collapsed={!open} to="/app/planner" icon="calendar">
-							{t("planner")}
-						</MenuItem>
-					</MenuSection>
-				</Menu>
+							<MenuItem exactActiveMatch={false} collapsed={!open} to="/app/planner" icon="calendar">
+								{t("planner")}
+							</MenuItem>
+						</MenuSection>
+					</Menu>
 
-				<SidebarPins onLinkClick={linkClicked} />
+					<SidebarPins />
+				</div>
 
-				<Menu className="grow justify-end p-3 pt-4 pb-0">
+				<Menu className="shrink-0 p-3 pt-4 pb-0">
 					<MenuSection>
 						<SidebarNotifications />
 					</MenuSection>
 				</Menu>
 
-				<div className="flex flex-col items-start gap-2 p-3 pt-2">
+				<div className="flex shrink-0 flex-col items-start gap-2 p-3 pt-2">
 					<SidebarAccountMenu />
 				</div>
 			</div>

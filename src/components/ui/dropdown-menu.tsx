@@ -47,7 +47,7 @@ function DropdownMenuContent({
 	return (
 		<MenuPrimitive.Portal>
 			<MenuPrimitive.Positioner
-				className="isolate z-50 outline-none max-sm:fixed! max-sm:inset-x-2! max-sm:top-auto! max-sm:bottom-2! max-sm:w-auto! max-sm:transform-none!"
+				className="isolate z-50 outline-none max-sm:fixed! max-sm:top-auto! max-sm:right-[calc(0.5rem+env(safe-area-inset-right))]! max-sm:bottom-[calc(0.5rem+env(safe-area-inset-bottom))]! max-sm:left-[calc(0.5rem+env(safe-area-inset-left))]! max-sm:w-auto! max-sm:transform-none!"
 				align={align}
 				alignOffset={alignOffset}
 				collisionPadding={collisionPadding}

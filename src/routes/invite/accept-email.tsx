@@ -128,8 +128,8 @@ function AcceptInvitePage() {
 	};
 
 	return (
-		<div className="bg-background flex min-h-screen w-full items-center justify-center overflow-y-auto px-6 py-12">
-			<div className="w-full max-w-md space-y-6">
+		<div className="bg-background flex h-full w-full justify-center overflow-y-auto pt-[calc(3rem+env(safe-area-inset-top))] pr-[calc(1.5rem+env(safe-area-inset-right))] pb-[calc(3rem+env(safe-area-inset-bottom))] pl-[calc(1.5rem+env(safe-area-inset-left))]">
+			<div className="my-auto w-full max-w-md space-y-6">
 				<div className="space-y-2">
 					<h1 className="text-2xl font-semibold tracking-tight">{t(complete ? "registration.success-title" : "registration.title")}</h1>
 					<p className="text-foreground-muted text-sm">{t(complete ? "registration.success-description" : "registration.description")}</p>

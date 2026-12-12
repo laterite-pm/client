@@ -54,9 +54,9 @@ function RouteComponent() {
 	});
 
 	return (
-		<div className="bg-background grid min-h-screen w-full lg:grid-cols-2">
-			<div className="flex items-center justify-center px-6 py-12">
-				<div className="w-full max-w-sm">
+		<div className="bg-background grid h-full w-full overflow-y-auto lg:grid-cols-2">
+			<div className="flex justify-center pt-[calc(3rem+env(safe-area-inset-top))] pr-[calc(1.5rem+env(safe-area-inset-right))] pb-[calc(3rem+env(safe-area-inset-bottom))] pl-[calc(1.5rem+env(safe-area-inset-left))]">
+				<div className="my-auto w-full max-w-sm">
 					<div className="mb-10 flex h-10 items-center">
 						<Logo />
 					</div>
