@@ -14,7 +14,8 @@ export interface ServerRequestProps<B = QueryBody> {
 
 export function formatServerUrl(url: string, host?: string) {
 	url = url.startsWith("/") ? url.slice(1) : url;
-	url = "/api/internal/" + url;
+	// Paths under /public/ are on the public API, which needs no token.
+	url = url.startsWith("public/") ? "/api/" + url : "/api/internal/" + url;
 
 	if (typeof host !== "undefined") {
 		host = host.endsWith("/") ? host.slice(0, -1) : host;

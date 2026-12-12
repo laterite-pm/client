@@ -221,6 +221,8 @@ export type Organisation = {
 	auth_photos: Pick<File, "file_id" | "file_name" | "urls" | "media_blurhash">[];
 };
 
+export type OrganisationBranding = Pick<Organisation, "name" | "logo" | "logo_dark" | "favicon" | "auth_photos">;
+
 export type Note = {
 	file_id: string;
 	file_name: string;

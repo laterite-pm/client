@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { useAuth } from "@auth";
 import { fetchSingle } from "@fetch";
 import { Image } from "@/components/ui/Image";
-import { Organisation } from "@/lib/common/server/entity-types";
+import { OrganisationBranding } from "@/lib/common/server/entity-types";
 import { Logo } from "@/components/layout/logo";
 
 export const Route = createFileRoute("/webauth")({
@@ -26,7 +26,7 @@ function RouteComponent() {
 	const auth = useAuth();
 	const { data: organisation } = useQuery({
 		queryKey: ["organisation"],
-		queryFn: () => fetchSingle<Organisation>({ method: "GET", url: "/settings/organisation" }, auth)
+		queryFn: () => fetchSingle<OrganisationBranding>({ method: "GET", url: "/public/organisation" }, auth)
 	});
 
 	// A newly uploaded photo has no variants while it is still being processed.

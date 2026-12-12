@@ -18,6 +18,7 @@ in the next listed release.
 ### Changed
 
 - The theme variant is remembered per device instead of per user, so it has to be chosen once more after updating. The theme itself still follows the user.
+- The sign-in page takes the organisation's name, logo and photos from the public API. Requires the server release that adds `GET /api/public/organisation`; with an older server the sign-in page shows none of them.
 
 ## [0.1.2] - 2026-12-08
 

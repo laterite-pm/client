@@ -13,7 +13,7 @@ import { GlobalDialogs } from "@/components/layout/global-dialogs";
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { meQueryOptions } from "@/lib/common/permission";
 import { fetchSingle } from "@fetch";
-import { Organisation } from "@/lib/common/server/entity-types";
+import { OrganisationBranding } from "@/lib/common/server/entity-types";
 import { apiHost } from "@/lib/common/api-host";
 
 interface MyRouterContext {
@@ -42,7 +42,7 @@ function RootComponent() {
 
 	const { data: organisation } = useQuery({
 		queryKey: ["organisation"],
-		queryFn: () => fetchSingle<Organisation>({ method: "GET", url: "/settings/organisation" }, auth),
+		queryFn: () => fetchSingle<OrganisationBranding>({ method: "GET", url: "/public/organisation" }, auth),
 		enabled: !isTauri
 	});
 	useEffect(() => {

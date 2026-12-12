@@ -1,5 +1,5 @@
 import { useTheme } from "@/context/theme";
-import { Organisation } from "@/lib/common/server/entity-types";
+import { OrganisationBranding } from "@/lib/common/server/entity-types";
 import { useAuth } from "@auth";
 import { fetchSingle } from "@fetch";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ export const Logo: React.FC<LogoProps> = ({ forceVariant }) => {
 	const variant = forceVariant ?? themeType;
 	const { data: organisation } = useQuery({
 		queryKey: ["organisation"],
-		queryFn: () => fetchSingle<Organisation>({ method: "GET", url: "/settings/organisation" }, auth)
+		queryFn: () => fetchSingle<OrganisationBranding>({ method: "GET", url: "/public/organisation" }, auth)
 	});
 
 	const logoImage = variant === "dark" && organisation?.logo_dark ? "logo-dark" : "logo";

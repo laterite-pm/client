@@ -21,7 +21,7 @@ export const Route = createFileRoute("/app/settings/organisation")({
 	component: RouteComponent,
 	loader: async ({ context }) => {
 		return context.queryClient.query({
-			queryKey: ["organisation"],
+			queryKey: ["organisation", "settings"],
 			queryFn: () => fetchSingle<Organisation>({ method: "GET", url: "/settings/organisation" }, context.auth),
 			staleTime: "static"
 		});
@@ -36,7 +36,7 @@ function RouteComponent() {
 	const { t } = useTranslation();
 	const queryClient = useQueryClient();
 	const { data: organisation } = useSuspenseQuery({
-		queryKey: ["organisation"],
+		queryKey: ["organisation", "settings"],
 		queryFn: () => fetchSingle<Organisation>({ method: "GET", url: "/settings/organisation" }, auth)
 	});
 
@@ -103,7 +103,10 @@ function RouteComponent() {
 				return;
 			}
 
-			queryClient.setQueryData<Organisation | null>(["organisation"], saved);
+			queryClient.setQueryData<Organisation | null>(["organisation", "settings"], saved);
+
+		// The layout and the sign-in page show the public organisation.
+		queryClient.invalidateQueries({ queryKey: ["organisation"], exact: true });
 
 			// Keep showing the local previews, but drop the blobs so the next save doesn't upload them again.
 			form.setFieldValue("logo", value.logo && { url: value.logo.url });
