@@ -33,6 +33,8 @@ interface TaskContextMenuProps {
 	sections?: TaskSection[];
 	sectionId?: string;
 	onMoveToSection?: (section: TaskSection) => void;
+	canUpdate?: boolean;
+	canDelete?: boolean;
 }
 
 export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
@@ -44,12 +46,17 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 	inheritedProjectId,
 	sections,
 	sectionId,
-	onMoveToSection
+	onMoveToSection,
+	canUpdate = true,
+	canDelete = true
 }) => {
 	const { t } = useTranslation(["common", "tasks"]);
 	const { setTaskScheduleDialog } = useGlobalDialogActions();
 	const { trash } = useTask();
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+	const showMoveToSection = !!sections?.length && !!onMoveToSection;
+	const showEditActions = !!onRename || canUpdate || showMoveToSection;
 
 	return (
 		<>
@@ -63,14 +70,16 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 						</ContextMenuItem>
 					)}
 
-					<ContextMenuItem onClick={() => setTaskScheduleDialog({ open: true, taskId })}>
-						<Calendar />
-						{t("tasks:schedule.label")}
-					</ContextMenuItem>
+					{canUpdate && (
+						<ContextMenuItem onClick={() => setTaskScheduleDialog({ open: true, taskId })}>
+							<Calendar />
+							{t("tasks:schedule.label")}
+						</ContextMenuItem>
+					)}
 
-					{!!sections?.length && onMoveToSection && (
+					{showMoveToSection && (
 						<>
-							<ContextMenuSeparator />
+							{(onRename || canUpdate) && <ContextMenuSeparator />}
 
 							<ContextMenuSub>
 								<ContextMenuSubTrigger>
@@ -90,7 +99,7 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 						</>
 					)}
 
-					<ContextMenuSeparator />
+					{showEditActions && <ContextMenuSeparator />}
 
 					<ContextMenuItem onClick={() => copySharableTaskLink(getSharableTaskLink(associatedId, associationType, taskId, inheritedProjectId))}>
 						<Link />
@@ -102,12 +111,16 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 						{t("tasks:notification-settings")}
 					</ContextMenuItem>
 
-					<ContextMenuSeparator />
+					{canDelete && (
+						<>
+							<ContextMenuSeparator />
 
-					<ContextMenuItem onClick={() => trash(taskId)} variant="destructive">
-						<Trash />
-						{t("tasks:delete")}
-					</ContextMenuItem>
+							<ContextMenuItem onClick={() => trash(taskId)} variant="destructive">
+								<Trash />
+								{t("tasks:delete")}
+							</ContextMenuItem>
+						</>
+					)}
 				</ContextMenuContent>
 			</ContextMenu>
 

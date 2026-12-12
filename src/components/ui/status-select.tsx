@@ -19,9 +19,10 @@ interface StatusSelectProps {
 	defaultSelected?: string;
 	associationType?: "project";
 	associatedId?: string;
+	disabled?: boolean;
 }
 
-export function StatusSelect({ onChange, className, type, defaultSelected, associationType, associatedId, triggerClassName }: StatusSelectProps) {
+export function StatusSelect({ onChange, className, type, defaultSelected, associationType, associatedId, triggerClassName, disabled = false }: StatusSelectProps) {
 	const { t } = useTranslation("status");
 	const { t: tCommon } = useTranslation("common");
 	const { statuses } = useStatus(type, associationType, associatedId);
@@ -48,6 +49,20 @@ export function StatusSelect({ onChange, className, type, defaultSelected, assoc
 		setOpen(false);
 		setSearch("");
 	};
+
+	if (disabled) {
+		return (
+			<div className={cn("flex items-center", triggerClassName)}>
+				{selected !== null ? (
+					<Badge color={selected.status_color} icon={selected.status_icon} className={className}>
+						{selected.status_name}
+					</Badge>
+				) : (
+					<span className="text-foreground-muted text-sm">—</span>
+				)}
+			</div>
+		);
+	}
 
 	return (
 		<Combobox

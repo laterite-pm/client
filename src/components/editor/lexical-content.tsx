@@ -4,7 +4,7 @@
 import { cn } from "@/lib/common/utils";
 import { HTMLAttributes, ReactNode } from "react";
 import theme from "./theme";
-import { UserHoverCard } from "../users/UserHoverCard";
+import { UserHoverCard } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { Checkbox } from "../ui/checkbox";
 import { AtSign } from "lucide-react";

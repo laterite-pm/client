@@ -16,17 +16,17 @@ import { cn, focusAndSelectElement } from "@/lib/common/utils";
 import { taskSectionsQueryKey } from "../query";
 import { Button } from "@/components/ui/button";
 import { TaskContextMenu } from "../task-context-menu";
+import { useTaskSheet } from "./context";
 
-interface TaskSheetSubtasksProps {
-	taskId: string | undefined;
-	open: boolean;
-}
-
-export const TaskSheetSubtasks: React.FC<TaskSheetSubtasksProps> = ({ taskId, open }) => {
+export const TaskSheetSubtasks: React.FC = () => {
 	const auth = useAuth();
 	const queryClient = useQueryClient();
 	const { setClosed, update } = useTask();
 	const { setTaskSheet } = useGlobalDialog();
+	const { taskId, open, permissions } = useTaskSheet();
+	const canCreate = permissions.create;
+	const canUpdate = permissions.update;
+	const canDelete = permissions.delete;
 	const { t } = useTranslation(["tasks"]);
 	const [toggledExpanded, setToggledExpanded] = useState<boolean>();
 	const newSubtaskRef = useRef<HTMLInputElement>(null);
@@ -112,10 +112,12 @@ export const TaskSheetSubtasks: React.FC<TaskSheetSubtasksProps> = ({ taskId, op
 		);
 	};
 
+	if (!canCreate && !subtasks?.length) return null;
+
 	return (
 		<div className="flex flex-col">
 			<div className="flex items-center gap-2">
-				<label htmlFor="new-subtask">{t("tasks:subtasks")}</label>
+				<label htmlFor={canCreate ? "new-subtask" : undefined}>{t("tasks:subtasks")}</label>
 				<Button
 					icon={expanded ? "chevron-down" : subtasks?.length ? "chevron-right" : "plus"}
 					size="icon-sm"
@@ -135,17 +137,26 @@ export const TaskSheetSubtasks: React.FC<TaskSheetSubtasksProps> = ({ taskId, op
 								key={subtask.task_id}
 								taskId={subtask.task_id}
 								inheritedProjectId={subtask.inherited_associated_id}
-								onRename={() => focusAndSelectElement(titleRefs.current[subtask.task_id])}
+								onRename={canUpdate ? () => focusAndSelectElement(titleRefs.current[subtask.task_id]) : undefined}
+								canUpdate={canUpdate}
+								canDelete={canDelete}
 							>
 								<div
 									onClick={() => setTaskSheet((ts) => ({ ...ts, taskId: subtask.task_id, associatedId: undefined, associationType: undefined }))}
-									className={cn("hover:bg-background-elevated flex cursor-pointer border-b", subtask.task_closed && "bg-background-surface")}
+									className={cn(
+										"hover:bg-background-elevated flex cursor-pointer border-b",
+										!canCreate && "last:border-b-0",
+										subtask.task_closed && "bg-background-surface"
+									)}
 								>
 									<div className="bg-background-surface flex w-12 shrink-0 items-center justify-center border-r">
 										<Checkbox
 											checked={!!subtask.task_closed}
+											disabled={!canUpdate}
 											onClick={(e) => e.stopPropagation()}
-											onCheckedChange={(checked) => setSubtaskClosed(subtask.task_id, checked === true)}
+											onCheckedChange={(checked) => {
+												if (canUpdate) setSubtaskClosed(subtask.task_id, checked === true);
+											}}
 										/>
 									</div>
 
@@ -155,28 +166,39 @@ export const TaskSheetSubtasks: React.FC<TaskSheetSubtasksProps> = ({ taskId, op
 											ref={(element) => {
 												titleRefs.current[subtask.task_id] = element;
 											}}
-											onClick={(e) => e.stopPropagation()}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													e.currentTarget.blur();
-												} else if (e.key === "Escape") {
-													// Keeps the sheet open, it closes on an Escape that reaches the document.
-													e.stopPropagation();
-													e.preventDefault();
-													e.currentTarget.textContent = subtask.task_name ?? null;
-													e.currentTarget.blur();
-												}
-											}}
-											onFocus={(e) => (e.currentTarget.spellcheck = true)}
-											onBlur={(e) => {
-												e.currentTarget.spellcheck = false;
-												renameSubtask(subtask, e.currentTarget);
-											}}
-											contentEditable
+											onClick={canUpdate ? (e) => e.stopPropagation() : undefined}
+											onKeyDown={
+												canUpdate
+													? (e) => {
+															if (e.key === "Enter") {
+																e.preventDefault();
+																e.currentTarget.blur();
+															} else if (e.key === "Escape") {
+																// Keeps the sheet open, it closes on an Escape that reaches the document.
+																e.stopPropagation();
+																e.preventDefault();
+																e.currentTarget.textContent = subtask.task_name ?? null;
+																e.currentTarget.blur();
+															}
+														}
+													: undefined
+											}
+											onFocus={canUpdate ? (e) => (e.currentTarget.spellcheck = true) : undefined}
+											onBlur={
+												canUpdate
+													? (e) => {
+															e.currentTarget.spellcheck = false;
+															renameSubtask(subtask, e.currentTarget);
+														}
+													: undefined
+											}
+											contentEditable={canUpdate}
 											spellCheck={false}
 											suppressContentEditableWarning
-											className="focus:bg-background focus:ring-primary/40 w-max max-w-full cursor-text rounded box-decoration-clone px-1 outline-none focus:block focus:ring-2"
+											className={cn(
+												"w-max max-w-full rounded box-decoration-clone px-1 outline-none",
+												canUpdate && "focus:bg-background focus:ring-primary/40 cursor-text focus:block focus:ring-2"
+											)}
 										>
 											{subtask.task_name}
 										</span>
@@ -191,33 +213,35 @@ export const TaskSheetSubtasks: React.FC<TaskSheetSubtasksProps> = ({ taskId, op
 							</TaskContextMenu>
 						))}
 
-						<label className="text-foreground-muted focus-within:text-foreground flex cursor-text">
-							<div className="flex w-12 shrink-0 items-center justify-center">
-								<Plus className="size-4" />
-							</div>
+						{canCreate && (
+							<label className="text-foreground-muted focus-within:text-foreground flex cursor-text">
+								<div className="flex w-12 shrink-0 items-center justify-center">
+									<Plus className="size-4" />
+								</div>
 
-							<input
-								id="new-subtask"
-								ref={newSubtaskRef}
-								placeholder={t("tasks:new-subtask-placeholder")}
-								className="placeholder:text-foreground-muted min-w-0 grow bg-transparent px-3 py-1.5 text-sm leading-6 outline-none"
-								onKeyDown={(e) => {
-									if (e.key === "Enter") {
-										e.preventDefault();
-										createSubtask(e.currentTarget);
-									} else if (e.key === "Escape" && !subtasks?.length) {
-										// Keeps the sheet open, it closes on an Escape that reaches the document.
-										e.stopPropagation();
-										e.preventDefault();
-										e.currentTarget.value = "";
-										setToggledExpanded(false);
-									}
-								}}
-								onBlur={(e) => {
-									if (!subtasks?.length && !e.currentTarget.value.trim()) setToggledExpanded(false);
-								}}
-							/>
-						</label>
+								<input
+									id="new-subtask"
+									ref={newSubtaskRef}
+									placeholder={t("tasks:new-subtask-placeholder")}
+									className="placeholder:text-foreground-muted min-w-0 grow bg-transparent px-3 py-1.5 text-sm leading-6 outline-none"
+									onKeyDown={(e) => {
+										if (e.key === "Enter") {
+											e.preventDefault();
+											createSubtask(e.currentTarget);
+										} else if (e.key === "Escape" && !subtasks?.length) {
+											// Keeps the sheet open, it closes on an Escape that reaches the document.
+											e.stopPropagation();
+											e.preventDefault();
+											e.currentTarget.value = "";
+											setToggledExpanded(false);
+										}
+									}}
+									onBlur={(e) => {
+										if (!subtasks?.length && !e.currentTarget.value.trim()) setToggledExpanded(false);
+									}}
+								/>
+							</label>
+						)}
 					</div>
 				</div>
 			</div>

@@ -21,34 +21,25 @@ import { sendServerRequest } from "@fetch";
 import { toast } from "sonner";
 import { useIntersectionObserver } from "@/lib/common/intersection";
 import { containsMention } from "@/lib/common/editor/node";
-import { MentionableUser } from "@/components/editor/plugins/mentions";
 import { Loader } from "@/components/ui/loader";
-
-interface TaskSheetCommentsProps {
-	associatedId?: string;
-	mentionableUsers?: MentionableUser[];
-	onMentionsAdded?: () => void;
-}
+import { useTaskSheet } from "./context";
 
 interface TaskSheetCommentEditorProps {
-	associatedId?: string;
-	mentionableUsers?: MentionableUser[];
 	onCommentCreated?: (content: SerializedEditorState) => void;
 }
 
 interface CommentItemProps {
-	associatedId?: string;
-	mentionableUsers?: MentionableUser[];
 	comment: CommentTreeItem;
 	isReply?: boolean;
 	onReply: (parentId: string, content: SerializedEditorState) => void;
 	isSubmitting: boolean;
 }
 
-const CommentItem: React.FC<CommentItemProps> = ({ associatedId, mentionableUsers, comment, isReply = false, onReply, isSubmitting }) => {
+const CommentItem: React.FC<CommentItemProps> = ({ comment, isReply = false, onReply, isSubmitting }) => {
 	const { t, i18n } = useTranslation(["comments", "common"]);
 	const { activeSession } = useAuth();
-	const { trashComment, restoreComment } = useComments({ associatedId });
+	const { taskId, permissions } = useTaskSheet();
+	const { trashComment, restoreComment } = useComments({ associatedId: taskId });
 	const [replyOpen, setReplyOpen] = useState(false);
 	const locale = i18n.language.startsWith("nl") ? nl : enUS;
 
@@ -68,17 +59,15 @@ const CommentItem: React.FC<CommentItemProps> = ({ associatedId, mentionableUser
 						{comment.comment_trashed ? t("comments:deleted-on", { date: formatDate(comment.comment_trashed) }) : <LexicalContent content={comment.comment_body} />}
 					</div>
 
-					{!isReply && !comment.comment_trashed && (
+					{!isReply && !comment.comment_trashed && permissions.comment && (
 						<Button onClick={() => setReplyOpen(!replyOpen)} variant="ghost" size="xs" className="text-foreground-muted -ms-2">
 							<Reply size={12} /> {t("comments:reply")}
 						</Button>
 					)}
 
-					{replyOpen && (
+					{replyOpen && permissions.comment && (
 						<div className="mt-2">
 							<CommentReplyEditor
-								associatedId={associatedId}
-								mentionableUsers={mentionableUsers}
 								isSubmitting={isSubmitting}
 								onClose={() => setReplyOpen(false)}
 								onSubmit={(content) => {
@@ -91,7 +80,7 @@ const CommentItem: React.FC<CommentItemProps> = ({ associatedId, mentionableUser
 
 					{comment.replies?.map((reply) => (
 						<div key={reply.comment_id} className="mt-3">
-							<CommentItem associatedId={associatedId} mentionableUsers={mentionableUsers} comment={reply} isReply onReply={onReply} isSubmitting={isSubmitting} />
+							<CommentItem comment={reply} isReply onReply={onReply} isSubmitting={isSubmitting} />
 						</div>
 					))}
 				</div>
@@ -126,20 +115,17 @@ const CommentItem: React.FC<CommentItemProps> = ({ associatedId, mentionableUser
 };
 
 const CommentReplyEditor = ({
-	associatedId,
-	mentionableUsers,
 	onClose,
 	onSubmit,
 	isSubmitting
 }: {
-	associatedId?: string;
-	mentionableUsers?: MentionableUser[];
 	onClose: () => void;
 	onSubmit: (content: SerializedEditorState) => void;
 	isSubmitting: boolean;
 }) => {
 	const { t } = useTranslation(["comments", "common"]);
 	const auth = useAuth();
+	const { taskId, permissions, mentionableUsers } = useTaskSheet();
 	const [value, setValue] = useState<SerializedEditorState | null>(null);
 	const [editorKey, setEditorKey] = useState(0);
 
@@ -154,7 +140,7 @@ const CommentReplyEditor = ({
 		<Editor
 			key={editorKey}
 			placeholder="comments:reply-placeholder"
-			tools={["history", "styles", "lists", "images"]}
+			tools={permissions.createFiles ? ["history", "styles", "lists", "images"] : ["history", "styles", "lists"]}
 			focusMode="expand-on-focus"
 			autoFocus
 			mentionableUsers={mentionableUsers}
@@ -164,24 +150,28 @@ const CommentReplyEditor = ({
 				if (isEmpty) onClose();
 			}}
 			onSubmit={submit}
-			uploadImage={async (file) => {
-				if (!associatedId) return null;
+			uploadImage={
+				permissions.createFiles
+					? async (file) => {
+							if (!taskId) return null;
 
-				const formData = new FormData();
-				formData.set("meta", JSON.stringify({ associated_id: associatedId, association_type: "task" }));
-				formData.append("files", file);
+							const formData = new FormData();
+							formData.set("meta", JSON.stringify({ associated_id: taskId, association_type: "task" }));
+							formData.append("files", file);
 
-				const result = await sendServerRequest<{ file_ids: string[] }, [], FormData>({ method: "POST", url: "/files/upload", body: formData }, auth);
+							const result = await sendServerRequest<{ file_ids: string[] }, [], FormData>({ method: "POST", url: "/files/upload", body: formData }, auth);
 
-				return result.match(
-					(response) => response.data?.[0]?.file_ids?.[0] ?? null,
-					(err) => {
-						console.error(err);
-						toast.error(err.message);
-						return null;
-					}
-				);
-			}}
+							return result.match(
+								(response) => response.data?.[0]?.file_ids?.[0] ?? null,
+								(err) => {
+									console.error(err);
+									toast.error(err.message);
+									return null;
+								}
+							);
+						}
+					: undefined
+			}
 			actions={(isEmpty, isUploading) => (
 				<>
 					<Button size="xs" variant="ghost" onClick={onClose}>
@@ -196,9 +186,10 @@ const CommentReplyEditor = ({
 	);
 };
 
-export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associatedId, mentionableUsers, onMentionsAdded }) => {
+export const TaskSheetComments: React.FC = () => {
 	const { t } = useTranslation("comments");
-	const { comments, commentsQuery, createComment } = useComments({ associatedId });
+	const { taskId, permissions, refetchCollaborators, refetchActivity } = useTaskSheet();
+	const { comments, commentsQuery, createComment } = useComments({ associatedId: taskId });
 	const commentsTopRef = useRef<HTMLDivElement>(null);
 	const loadMoreRef = useIntersectionObserver({
 		onIntersect: commentsQuery.hasNextPage && !commentsQuery.isFetchingNextPage ? () => void commentsQuery.fetchNextPage() : undefined
@@ -206,19 +197,25 @@ export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associated
 
 	const onCommentCreated = (content: SerializedEditorState) => {
 		commentsTopRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-		if (containsMention(content.root)) onMentionsAdded?.();
+		if (containsMention(content.root)) {
+			refetchCollaborators();
+			refetchActivity();
+		}
 	};
 
 	const addReply = (parentId: string, content: SerializedEditorState) => {
 		createComment.mutate(
 			{
-				comment_associated_id: associatedId,
+				comment_associated_id: taskId,
 				comment_parent_id: parentId,
 				comment_body: content as Record<string, any>
 			},
 			{
 				onSuccess: () => {
-					if (containsMention(content.root)) onMentionsAdded?.();
+					if (containsMention(content.root)) {
+						refetchCollaborators();
+						refetchActivity();
+					}
 				}
 			}
 		);
@@ -237,7 +234,7 @@ export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associated
 				{comments.length > 0 &&
 					comments.map((comment, i) => (
 						<div key={comment.comment_id}>
-							<CommentItem associatedId={associatedId} mentionableUsers={mentionableUsers} comment={comment} onReply={addReply} isSubmitting={createComment.isPending} />
+							<CommentItem comment={comment} onReply={addReply} isSubmitting={createComment.isPending} />
 							{i < comments.length - 1 && <Separator className="mt-4" />}
 						</div>
 					))}
@@ -249,23 +246,24 @@ export const TaskSheetComments: React.FC<TaskSheetCommentsProps> = ({ associated
 				)}
 			</div>
 
-			<TaskSheetCommentEditor associatedId={associatedId} mentionableUsers={mentionableUsers} onCommentCreated={onCommentCreated} />
+			{permissions.comment && <TaskSheetCommentEditor onCommentCreated={onCommentCreated} />}
 		</div>
 	);
 };
 
-const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ associatedId, mentionableUsers, onCommentCreated }) => {
+const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ onCommentCreated }) => {
 	const { t } = useTranslation("comments");
 	const [newComment, setNewComment] = useState<SerializedEditorState | null>(null);
 	const [newCommentEditorKey, setNewCommentEditorKey] = useState(0);
-	const { createComment } = useComments({ associatedId });
+	const { taskId, permissions, mentionableUsers } = useTaskSheet();
+	const { createComment } = useComments({ associatedId: taskId });
 	const auth = useAuth();
 
 	const submitNewComment = () => {
-		if (!newComment || !associatedId || createComment.isPending) return;
+		if (!newComment || !taskId || createComment.isPending) return;
 		createComment.mutate(
 			{
-				comment_associated_id: associatedId,
+				comment_associated_id: taskId,
 				comment_body: newComment as Record<string, any>
 			},
 			{
@@ -283,30 +281,34 @@ const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ associa
 			<Editor
 				key={newCommentEditorKey}
 				placeholder="comments:comment-placeholder"
-				tools={["history", "styles", "lists", "images"]}
+				tools={permissions.createFiles ? ["history", "styles", "lists", "images"] : ["history", "styles", "lists"]}
 				focusMode="expand-on-focus"
 				mentionableUsers={mentionableUsers}
 				contentClassName="px-4 py-2 text-sm"
 				onChange={(v) => setNewComment(v)}
 				onSubmit={submitNewComment}
-				uploadImage={async (file) => {
-					if (!associatedId) return null;
+				uploadImage={
+					permissions.createFiles
+						? async (file) => {
+								if (!taskId) return null;
 
-					const formData = new FormData();
-					formData.set("meta", JSON.stringify({ associated_id: associatedId, association_type: "task" }));
-					formData.append("files", file);
+								const formData = new FormData();
+								formData.set("meta", JSON.stringify({ associated_id: taskId, association_type: "task" }));
+								formData.append("files", file);
 
-					const result = await sendServerRequest<{ file_ids: string[] }, [], FormData>({ method: "POST", url: "/files/upload", body: formData }, auth);
+								const result = await sendServerRequest<{ file_ids: string[] }, [], FormData>({ method: "POST", url: "/files/upload", body: formData }, auth);
 
-					return result.match(
-						(response) => response.data?.[0]?.file_ids?.[0] ?? null,
-						(err) => {
-							console.error(err);
-							toast.error(err.message);
-							return null;
-						}
-					);
-				}}
+								return result.match(
+									(response) => response.data?.[0]?.file_ids?.[0] ?? null,
+									(err) => {
+										console.error(err);
+										toast.error(err.message);
+										return null;
+									}
+								);
+							}
+						: undefined
+				}
 				actions={(isEmpty, isUploading) => (
 					<>
 						<span className="text-muted-foreground/40 flex items-center gap-1 text-[11px]">
@@ -317,7 +319,7 @@ const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ associa
 
 						<Button
 							size="xs"
-							disabled={isEmpty || isUploading || !associatedId || createComment.isPending}
+							disabled={isEmpty || isUploading || !taskId || createComment.isPending}
 							loading={isUploading || createComment.isPending}
 							onClick={submitNewComment}
 							icon="send"

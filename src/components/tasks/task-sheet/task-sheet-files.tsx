@@ -25,18 +25,17 @@ import { getSmallestImageUrl } from "@/lib/common/image";
 import { useIntersectionObserver } from "@/lib/common/intersection";
 import { File } from "@/lib/common/server/entity-types";
 import { Loader } from "@/components/ui/loader";
-
-interface TaskSheetFiles {
-	taskId: string | undefined;
-}
+import { useTaskSheet } from "./context";
 
 const FILE_PAGE_SIZE = 20;
 
-export const TaskSheetFiles: React.FC<TaskSheetFiles> = ({ taskId }) => {
+export const TaskSheetFiles: React.FC = () => {
 	const { i18n } = useTranslation();
 	const auth = useAuth();
 	const queryClient = useQueryClient();
 	const { openFileDialog } = useGlobalDialog();
+	const { taskId, permissions } = useTaskSheet();
+	const canCreate = permissions.createFiles;
 	const locale = i18n.language.startsWith("nl") ? nl : enUS;
 
 	const [search, setSearch] = useState("");
@@ -131,7 +130,7 @@ export const TaskSheetFiles: React.FC<TaskSheetFiles> = ({ taskId }) => {
 
 	return (
 		<div className="flex flex-col gap-2">
-			<input ref={uploadInputRef} type="file" multiple className="hidden" onChange={onUploadSelected} />
+			{canCreate && <input ref={uploadInputRef} type="file" multiple className="hidden" onChange={onUploadSelected} />}
 
 			{showHeader && (
 				<div className="flex items-center justify-between gap-2">
@@ -143,23 +142,25 @@ export const TaskSheetFiles: React.FC<TaskSheetFiles> = ({ taskId }) => {
 						loading={isFetching && !isFetchingNextPage && !!search}
 					/>
 
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button variant="ghost-muted" size="icon-sm" disabled={uploading} loading={uploading} aria-label="Add to task">
-								<Plus />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="min-w-40">
-							<DropdownMenuItem onClick={() => uploadInputRef.current?.click()}>
-								<Upload />
-								Upload file
-							</DropdownMenuItem>
-							<DropdownMenuItem onClick={() => setNoteDialogOpen(true)}>
-								<StickyNote />
-								Note
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
+					{canCreate && (
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="ghost-muted" size="icon-sm" disabled={uploading} loading={uploading} aria-label="Add to task">
+									<Plus />
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className="min-w-40">
+								<DropdownMenuItem onClick={() => uploadInputRef.current?.click()}>
+									<Upload />
+									Upload file
+								</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => setNoteDialogOpen(true)}>
+									<StickyNote />
+									Note
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					)}
 				</div>
 			)}
 
@@ -230,26 +231,28 @@ export const TaskSheetFiles: React.FC<TaskSheetFiles> = ({ taskId }) => {
 						<EmptyTitle>No files yet</EmptyTitle>
 						<EmptyDescription>Files uploaded to this task will show up here.</EmptyDescription>
 					</EmptyHeader>
-					<EmptyContent>
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button variant="outline" disabled={uploading} loading={uploading}>
-									<Plus />
-									Add file
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="center" className="min-w-40">
-								<DropdownMenuItem onClick={() => uploadInputRef.current?.click()}>
-									<Upload />
-									Upload file
-								</DropdownMenuItem>
-								<DropdownMenuItem onClick={() => setNoteDialogOpen(true)}>
-									<StickyNote />
-									Note
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-					</EmptyContent>
+					{canCreate && (
+						<EmptyContent>
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button variant="outline" disabled={uploading} loading={uploading}>
+										<Plus />
+										Add file
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="center" className="min-w-40">
+									<DropdownMenuItem onClick={() => uploadInputRef.current?.click()}>
+										<Upload />
+										Upload file
+									</DropdownMenuItem>
+									<DropdownMenuItem onClick={() => setNoteDialogOpen(true)}>
+										<StickyNote />
+										Note
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</EmptyContent>
+					)}
 				</Empty>
 			) : (
 				<>

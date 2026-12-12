@@ -5,13 +5,12 @@ import { ArrowRightToLine, EllipsisVerticalIcon, Expand, SidebarClose, X } from 
 import { useGlobalDialog } from "@/context/dialog";
 import { TaskSheetMenu } from "./task-sheet-menu";
 import { Button } from "@/components/ui/button";
+import { useTaskSheet } from "./context";
 
-interface TaskSheetHeaderProps {
-	onlyShowClose?: boolean;
-}
-
-export const TaskSheetHeader: React.FC<TaskSheetHeaderProps> = ({ onlyShowClose = false }) => {
+export const TaskSheetHeader: React.FC = () => {
 	const { closeTaskSheet, setTaskSheet, taskSheet } = useGlobalDialog();
+	const { taskId, error } = useTaskSheet();
+	const onlyShowClose = error?.error === "insufficient-permissions";
 
 	return (
 		<div className="flex justify-between">
@@ -25,8 +24,8 @@ export const TaskSheetHeader: React.FC<TaskSheetHeaderProps> = ({ onlyShowClose 
 						{taskSheet.expanded ? <SidebarClose className="size-4 rotate-180" /> : <Expand className="size-4" />}
 					</Button>
 
-					{taskSheet.taskId && (
-						<TaskSheetMenu taskId={taskSheet.taskId}>
+					{taskId && (
+						<TaskSheetMenu>
 							<Button size="icon-xs" variant="ghost">
 								<EllipsisVerticalIcon className="size-4" />
 							</Button>

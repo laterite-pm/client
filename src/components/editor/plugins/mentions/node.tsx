@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Badge } from "@/components/ui/badge";
-import { UserHoverCard } from "@/components/users/UserHoverCard";
+import { UserHoverCard } from "@/components/ui/avatar";
 import {
 	$applyNodeReplacement,
 	type DOMConversionMap,

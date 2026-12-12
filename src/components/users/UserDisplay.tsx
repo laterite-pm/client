@@ -5,7 +5,7 @@ import { cn } from "@/lib/common/utils";
 import { useUsers } from "@/context/users";
 import { useEffect, useState } from "react";
 import { User } from "@/lib/common/server/entity-types";
-import { UserHoverCard } from "./UserHoverCard";
+import { UserHoverCard } from "@/components/ui/avatar";
 
 interface UserDisplayProps {
 	userId: string;

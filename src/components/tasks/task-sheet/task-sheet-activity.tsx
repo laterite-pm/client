@@ -8,27 +8,19 @@ import { UserDisplay } from "@/components/users/UserDisplay";
 import { formatDistanceToNow } from "date-fns";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Activity as ActivityT, CustomField } from "@/lib/common/server/entity-types";
+import { CustomField } from "@/lib/common/server/entity-types";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@auth";
 import { fetch } from "@fetch";
 import { useIntersectionObserver } from "@/lib/common/intersection";
 import { formatDate } from "@/lib/common/dates";
 import { Loader } from "@/components/ui/loader";
+import { useTaskSheet } from "./context";
 
 const formatDueDate = (start?: string, end?: string): string | undefined => {
 	if (!start && !end) return undefined;
 	return formatDate(start ?? end!, end, { weekday: true });
 };
-
-interface TaskSheetActivityProps {
-	activity: ActivityT[];
-	associatedId?: string;
-	/** The project whose custom fields the task holds. */
-	projectId?: string;
-	hasMore?: boolean;
-	onLoadMore?: () => void;
-}
 
 const getFieldName = (fieldName: string): string => {
 	const nameMap: Record<string, string> = {
@@ -331,14 +323,18 @@ const getActivityComponents = (action: string, logMeta: any, logUserId: string, 
 	return components;
 };
 
-export const TaskSheetActivity: React.FC<TaskSheetActivityProps> = ({ activity, associatedId, projectId, hasMore, onLoadMore }) => {
+export const TaskSheetActivity: React.FC = () => {
 	const auth = useAuth();
-	const loadMoreRef = useIntersectionObserver({ onIntersect: onLoadMore });
+	const { task, associatedId, permissions, activity, hasMoreActivity, isFetchingMoreActivity, fetchMoreActivity } = useTaskSheet();
+	const projectId = (task?.task_association_type === "task" ? task.inherited_associated_id : task?.task_association_associated_id) ?? undefined;
+	const loadMoreRef = useIntersectionObserver({
+		onIntersect: hasMoreActivity && !isFetchingMoreActivity ? fetchMoreActivity : undefined
+	});
 
 	const { data: fields = [] } = useQuery({
 		queryKey: ["project-custom-fields", projectId],
-		queryFn: async () => (await fetch<CustomField>({ method: "GET", url: `/projects/${projectId}/fields` }, auth)) ?? [],
-		enabled: !!projectId
+		queryFn: async () => (await fetch<CustomField>({ method: "GET", url: `/projects/${projectId}/fields` }, auth, { showToastOnError: false })) ?? [],
+		enabled: !!projectId && permissions.readFields
 	});
 
 	const formattedActivity = useMemo(() => {
@@ -352,6 +348,8 @@ export const TaskSheetActivity: React.FC<TaskSheetActivityProps> = ({ activity, 
 			};
 		});
 	}, [activity]);
+
+	if (!activity) return null;
 
 	return (
 		<>
@@ -373,7 +371,7 @@ export const TaskSheetActivity: React.FC<TaskSheetActivityProps> = ({ activity, 
 				})}
 			</Activity>
 
-			{hasMore && (
+			{hasMoreActivity && (
 				<div ref={loadMoreRef} className="mt-10 flex h-14 items-center justify-center">
 					<Loader />
 				</div>

@@ -45,6 +45,8 @@
 	"remove-collaborator": "Remove from task",
 	"manage-collaborators": "Manage collaborators",
 	"collaborator-you": "you",
+	"collaborator-inherited": "Inherited",
+	"collaborator-inherited-hint": "Collaborating through a parent task",
 	"leave-task": "Leave task",
 	"remove-collaborator-assignee": "The assignee of a task can't be removed as a collaborator",
 	"collaborator-notification": "Added you to task <task>{{task}}</task>",

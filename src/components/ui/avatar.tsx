@@ -86,7 +86,16 @@ const UserAvatarRaw = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvat
 );
 UserAvatarRaw.displayName = "UserAvatarRaw";
 
-const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarProps>(({ user_id, first_name, last_name, className, ...props }, ref) => {
+interface UserHoverCardProps {
+	children: React.ReactNode;
+	userId?: string;
+}
+
+/**
+ * Shows a user's profile card when the children are hovered.
+ * The children act as the trigger, so they must forward their ref and spread their props.
+ */
+const UserHoverCard: React.FC<UserHoverCardProps> = ({ children, userId }) => {
 	const { t, i18n } = useTranslation("users");
 	const { getUser } = useUsers();
 	const [user, setUser] = useState<User | null>(null);
@@ -96,10 +105,10 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 
 	// Only requested once the card is opened, avatars are rendered in long lists.
 	const { data: shared } = useQuery({
-		queryKey: ["user-shared", user_id],
+		queryKey: ["user-shared", userId],
 		queryFn: () =>
-			fetchSingle<{ open_tasks: number; projects: number }>({ method: "GET", url: `/users/${user_id}/shared` }, auth, { showToastOnError: false, throwOnError: false }),
-		enabled: cardOpened && !!user_id && user_id !== auth.activeSession?.user_id && !SYSTEM_USERS[user_id],
+			fetchSingle<{ open_tasks: number; projects: number }>({ method: "GET", url: `/users/${userId}/shared` }, auth, { showToastOnError: false, throwOnError: false }),
+		enabled: cardOpened && !!userId && userId !== auth.activeSession?.user_id && !SYSTEM_USERS[userId],
 		staleTime: 5 * 60 * 1000
 	});
 
@@ -109,15 +118,15 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 
 			setCardOpened(true);
 
-			if (!user_id) {
+			if (!userId) {
 				setCardLoading(false);
 				return;
 			}
 
-			setUser(await getUser(user_id));
+			setUser(await getUser(userId));
 			setCardLoading(false);
 		},
-		[user_id]
+		[userId]
 	);
 
 	const formattedJoinDate = useMemo(() => {
@@ -127,9 +136,7 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 
 	return (
 		<HoverCard onOpenChange={fetchUser} openDelay={500}>
-			<HoverCardTrigger asChild>
-				<UserAvatarRaw ref={ref} {...props} className={className} user_id={user_id} first_name={first_name} last_name={last_name} />
-			</HoverCardTrigger>
+			<HoverCardTrigger asChild>{children}</HoverCardTrigger>
 			<HoverCardContent className="w-auto overflow-hidden p-0">
 				{cardLoading && (
 					<div className="flex h-full w-full items-center justify-center p-6">
@@ -138,20 +145,20 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 				)}
 
 				{!cardLoading &&
-					(user && user_id && SYSTEM_USERS[user_id] ? (
+					(user && userId && SYSTEM_USERS[userId] ? (
 						<div className="max-w-64 space-y-1 p-4">
 							<h4 className="text-sm font-semibold">{user.first_name}</h4>
-							<div className="text-muted-foreground text-xs">{t(`users:system.${SYSTEM_USERS[user_id]}.description`)}</div>
+							<div className="text-muted-foreground text-xs">{t(`users:system.${SYSTEM_USERS[userId]}.description`)}</div>
 						</div>
 					) : user ? (
 						<div className="w-64">
-							<div className={cn("h-12", avatarColorVariants[user_id ? getUserColor(user_id) : "primary"])} />
+							<div className={cn("h-12", avatarColorVariants[userId ? getUserColor(userId) : "primary"])} />
 
 							<div className="flex flex-col gap-3 px-4 pb-4">
 								{/* The fallback color is translucent, the background keeps the banner from showing through. */}
 								<UserAvatarRaw
 									className="border-popover bg-popover -mt-7 size-14 border-4 text-base"
-									user_id={user_id}
+									user_id={userId}
 									first_name={user.first_name}
 									last_name={user.last_name}
 								/>
@@ -201,7 +208,15 @@ const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarP
 			</HoverCardContent>
 		</HoverCard>
 	);
+};
+
+const UserAvatar = React.forwardRef<React.ElementRef<typeof Avatar>, UserAvatarProps>(({ user_id, first_name, last_name, className, ...props }, ref) => {
+	return (
+		<UserHoverCard userId={user_id}>
+			<UserAvatarRaw ref={ref} {...props} className={className} user_id={user_id} first_name={first_name} last_name={last_name} />
+		</UserHoverCard>
+	);
 });
 UserAvatar.displayName = "UserAvatar";
 
-export { Avatar, AvatarImage, AvatarFallback, UserAvatar, UserAvatarRaw };
+export { Avatar, AvatarImage, AvatarFallback, UserAvatar, UserAvatarRaw, UserHoverCard };

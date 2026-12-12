@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { AuthContext, useAuth } from "@auth";
-import { Task, User } from "@/lib/common/server/entity-types";
-import { fetchSingle } from "@fetch";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { Calendar, Loader, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +9,6 @@ import { StatusSelect } from "@/components/ui/status-select";
 import { DatePicker } from "@/components/ui/datepicker";
 import { toast } from "sonner";
 import { DateRange } from "react-day-picker";
-import { query } from "@/lib/common/server/queryv2";
 import { useTask } from "@/lib/common/tasks/usetask";
 import { UserAvatar } from "@/components/ui/avatar";
 import { UserSelect } from "@/components/ui/user-select";
@@ -20,47 +16,18 @@ import { Button } from "@/components/ui/button";
 import { useGlobalDialog } from "@/context/dialog";
 import { taskSectionsQueryKey } from "../query";
 import { cn } from "@/lib/common/utils";
+import { formatDate } from "@/lib/common/dates";
+import { useTaskSheet } from "./context";
 
-export const fetchAssignee = async (taskId: string | undefined, authContext: AuthContext) => {
-	if (typeof taskId === "undefined") return null;
-
-	return await fetchSingle<User>(
-		{
-			method: "POST",
-			url: `/tasks/${taskId}/assignee/query`,
-			body: query().setColumns(["user_id", "first_name", "last_name"])
-		},
-		authContext,
-		{
-			showToastOnError: false,
-			throwOnError: false
-		}
-	);
-};
-
-interface TaskSheetDetailsProps {
-	taskId: string | undefined;
-	task: Task | null | undefined;
-	open: boolean;
-	refetchActivity: () => void;
-	refetchCollaborators: () => void;
-}
-
-export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task, open, refetchActivity, refetchCollaborators }) => {
-	const auth = useAuth();
+export const TaskSheetDetails: React.FC = () => {
 	const queryClient = useQueryClient();
 	const { setAssignee, setStatus, setDue } = useTask();
 	const { taskSheet } = useGlobalDialog();
-	const { t } = useTranslation(["task", "common"]);
+	const { taskId, task, assignee, permissions, refetchAssignee, refetchCollaborators, refetchActivity } = useTaskSheet();
+	const { t, i18n } = useTranslation(["task", "common"]);
 
 	const associatedId = task?.task_association_associated_id;
 	const optionsAssociatedId = task?.task_association_type === "task" ? task.inherited_associated_id : associatedId;
-
-	const { data: assignee, refetch: refetchAssignee } = useQuery({
-		queryKey: ["task-assignee", taskId],
-		queryFn: () => fetchAssignee(taskId, auth),
-		enabled: open
-	});
 
 	const defaultDue = useMemo<DateRange | undefined>(() => {
 		return {
@@ -85,7 +52,7 @@ export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task
 				}
 			);
 		},
-		[taskId]
+		[taskId, setAssignee, refetchAssignee, refetchCollaborators, refetchActivity]
 	);
 
 	const setTaskStatus = useCallback(
@@ -116,7 +83,7 @@ export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task
 				}
 			);
 		},
-		[taskId, associatedId]
+		[taskId, associatedId, setStatus, refetchActivity, queryClient]
 	);
 
 	const onDueChange = useCallback(
@@ -132,7 +99,7 @@ export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task
 
 			return newDue;
 		},
-		[taskId]
+		[taskId, setDue, refetchActivity]
 	);
 
 	return (
@@ -142,16 +109,22 @@ export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task
 				{t("common:assignee")}
 			</p>
 
-			<div className={cn("col-span-2 flex", taskSheet.expanded && "col-span-1")}>
-				<UserSelect tooltipActive={assignee === null} onChange={(user_id) => setTaskAssignee(user_id)}>
-					{assignee ? (
-						<UserAvatar hover_icon="edit-2" user_id={assignee.user_id} first_name={assignee.first_name} last_name={assignee.last_name} />
-					) : (
-						<Button size="xs" variant="outline" icon="user-check" className="text-foreground-muted border-dashed shadow-none">
-							{t("tasks:set-assignee")}
-						</Button>
-					)}
-				</UserSelect>
+			<div className={cn("col-span-2 flex items-center", taskSheet.expanded && "col-span-1")}>
+				{permissions.update ? (
+					<UserSelect tooltipActive={assignee === null} onChange={(user_id) => setTaskAssignee(user_id)}>
+						{assignee ? (
+							<UserAvatar hover_icon="edit-2" user_id={assignee.user_id} first_name={assignee.first_name} last_name={assignee.last_name} />
+						) : (
+							<Button size="xs" variant="outline" icon="user-check" className="text-foreground-muted border-dashed shadow-none">
+								{t("tasks:set-assignee")}
+							</Button>
+						)}
+					</UserSelect>
+				) : assignee ? (
+					<UserAvatar user_id={assignee.user_id} first_name={assignee.first_name} last_name={assignee.last_name} />
+				) : (
+					<span className="text-foreground-muted text-sm">—</span>
+				)}
 			</div>
 
 			<p className="text-muted-foreground flex items-center gap-2">
@@ -159,17 +132,23 @@ export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task
 				{t("common:due-date")}
 			</p>
 
-			<DatePicker
-				mode="range"
-				onSelect={onDueChange}
-				defaultValue={defaultDue}
-				className={cn("col-span-2", taskSheet.expanded && "col-span-1")}
-				showClearButton
-				buttonClassName="h-6 w-max text-xs px-2 py-0.5"
-				iconClassName="size-4"
-			/>
+			{permissions.update ? (
+				<DatePicker
+					mode="range"
+					onSelect={onDueChange}
+					defaultValue={defaultDue}
+					className={cn("col-span-2", taskSheet.expanded && "col-span-1")}
+					showClearButton
+					buttonClassName="h-6 w-max text-xs px-2 py-0.5"
+					iconClassName="size-4"
+				/>
+			) : (
+				<span className={cn("col-span-2 flex items-center text-sm", !task?.task_due_start && "text-foreground-muted", taskSheet.expanded && "col-span-1")}>
+					{task?.task_due_start ? formatDate(task.task_due_start, task.task_due_end ?? undefined, { language: i18n.language }) : "—"}
+				</span>
+			)}
 
-			{associatedId && optionsAssociatedId && (
+			{associatedId && optionsAssociatedId && permissions.readFields && (
 				<>
 					<p className="text-muted-foreground flex items-center gap-2">
 						<Loader className="size-4" />
@@ -183,6 +162,7 @@ export const TaskSheetDetails: React.FC<TaskSheetDetailsProps> = ({ taskId, task
 						type="task"
 						associationType="project"
 						associatedId={optionsAssociatedId}
+						disabled={!permissions.setStatus}
 					/>
 				</>
 			)}

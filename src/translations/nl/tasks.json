@@ -45,6 +45,8 @@
 	"remove-collaborator": "Verwijderen van taak",
 	"manage-collaborators": "Medewerkers beheren",
 	"collaborator-you": "jij",
+	"collaborator-inherited": "Overgenomen",
+	"collaborator-inherited-hint": "Werkt mee via een bovenliggende taak",
 	"leave-task": "Taak verlaten",
 	"remove-collaborator-assignee": "De verantwoordelijke van een taak kan niet als medewerker worden verwijderd",
 	"collaborator-notification": "Heeft je toegevoegd aan taak <task>{{task}}</task>",
