@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useGlobalDialog } from "@/context/dialog";
 import { useCallback, useState } from "react";
 import { useShortcut, useShortcuts } from "@/context/shortcuts";
+import { useAuth } from "@auth";
 import { useNavigate } from "@tanstack/react-router";
 import { useTheme } from "@/context/theme";
 import { Kbd } from "@/components/ui/kbd";
@@ -24,6 +25,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 	const { t } = useTranslation();
 	const { openNewProjectModal, openAccountSwitcher } = useGlobalDialog();
 	const { displayShortcut } = useShortcuts();
+	const { hasPermission } = useAuth();
 	const { themeType, setThemeType } = useTheme();
 	const nextThemeType = themeType === "dark" ? "light" : "dark";
 
@@ -31,10 +33,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 		setOpen(true);
 	});
 
-	useShortcut("new-project", () => {
-		openNewProjectModal();
-		setOpen(false);
-	});
+	useShortcut(
+		"new-project",
+		() => {
+			openNewProjectModal();
+			setOpen(false);
+		},
+		{ enabled: hasPermission("projects:create") }
+	);
 
 	useShortcut("switch-account", () => {
 		openAccountSwitcher();
@@ -118,11 +124,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 								<span>Switch to {nextThemeType} mode</span>
 							</CommandItem>
 
-							<CommandItem onSelect={() => selectAndClose(openNewProjectModal)}>
-								<PlusIcon />
-								<span>New Project</span>
-								<CommandShortcut>{displayShortcut("new-project")}</CommandShortcut>
-							</CommandItem>
+							{hasPermission("projects:create") && (
+								<CommandItem onSelect={() => selectAndClose(openNewProjectModal)}>
+									<PlusIcon />
+									<span>New Project</span>
+									<CommandShortcut>{displayShortcut("new-project")}</CommandShortcut>
+								</CommandItem>
+							)}
 
 							<CommandItem onSelect={() => selectAndClose(openAccountSwitcher)}>
 								<Users />
