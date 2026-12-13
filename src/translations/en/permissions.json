@@ -180,6 +180,13 @@
 			"description": "Allows changing the organisation name, logo and favicon."
 		}
 	},
+	"planner": {
+		"label": "Planner",
+		"manage": {
+			"title": "Manage planners",
+			"description": "Allows creating and editing events on other users' planners."
+		}
+	},
 	"search": {
 		"no_results": "No permissions found for this search."
 	},

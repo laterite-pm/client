@@ -188,14 +188,14 @@ export default function PlannerWeekEvent({
 					</PopoverDescription>
 				)}
 
-				{event.task_name && (
+				{event.task_id && event.task_name && (
 					<div className="flex flex-col gap-1">
 						<span className="text-foreground-muted text-xs">{t("linked-task")}</span>
 						<div
 							onClick={() =>
 								setTaskSheet({
 									open: true,
-									taskId: event.task_id
+									taskId: event.task_id ?? undefined
 								})
 							}
 							className="hover:bg-background-elevated bg-background-overlay flex cursor-pointer items-center gap-2 rounded border p-2 transition-colors"

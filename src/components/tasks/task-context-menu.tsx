@@ -33,7 +33,6 @@ interface TaskContextMenuProps {
 	sections?: TaskSection[];
 	sectionId?: string;
 	onMoveToSection?: (section: TaskSection) => void;
-	canUpdate?: boolean;
 	canDelete?: boolean;
 }
 
@@ -47,7 +46,6 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 	sections,
 	sectionId,
 	onMoveToSection,
-	canUpdate = true,
 	canDelete = true
 }) => {
 	const { t } = useTranslation(["common", "tasks"]);
@@ -56,7 +54,6 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 	const [notificationsOpen, setNotificationsOpen] = useState(false);
 
 	const showMoveToSection = !!sections?.length && !!onMoveToSection;
-	const showEditActions = !!onRename || canUpdate || showMoveToSection;
 
 	return (
 		<>
@@ -70,16 +67,14 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 						</ContextMenuItem>
 					)}
 
-					{canUpdate && (
-						<ContextMenuItem onClick={() => setTaskScheduleDialog({ open: true, taskId })}>
-							<Calendar />
-							{t("tasks:schedule.label")}
-						</ContextMenuItem>
-					)}
+					<ContextMenuItem onClick={() => setTaskScheduleDialog({ open: true, taskId })}>
+						<Calendar />
+						{t("tasks:schedule.label")}
+					</ContextMenuItem>
 
 					{showMoveToSection && (
 						<>
-							{(onRename || canUpdate) && <ContextMenuSeparator />}
+							<ContextMenuSeparator />
 
 							<ContextMenuSub>
 								<ContextMenuSubTrigger>
@@ -99,7 +94,7 @@ export const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
 						</>
 					)}
 
-					{showEditActions && <ContextMenuSeparator />}
+					<ContextMenuSeparator />
 
 					<ContextMenuItem onClick={() => copySharableTaskLink(getSharableTaskLink(associatedId, associationType, taskId, inheritedProjectId))}>
 						<Link />

@@ -37,7 +37,7 @@ export const TaskSheetMenu: React.FC<TaskSheetMenuProps> = ({ children }) => {
 		trash(taskId);
 	});
 	useShortcut("schedule-open-task", () => {
-		if (!permissions.update || !taskId) return;
+		if (!taskId) return;
 		setTaskScheduleDialog({
 			open: true,
 			taskId
@@ -61,20 +61,18 @@ export const TaskSheetMenu: React.FC<TaskSheetMenuProps> = ({ children }) => {
 							{t("tasks:copy-link")}
 						</DropdownMenuItem>
 
-						{permissions.update && (
-							<DropdownMenuItem
-								onClick={() =>
-									setTaskScheduleDialog({
-										open: true,
-										taskId
-									})
-								}
-							>
-								<Calendar />
-								{t("tasks:schedule.label")}
-								<DropdownMenuShortcut>{displayShortcut("schedule-open-task")}</DropdownMenuShortcut>
-							</DropdownMenuItem>
-						)}
+						<DropdownMenuItem
+							onClick={() =>
+								setTaskScheduleDialog({
+									open: true,
+									taskId
+								})
+							}
+						>
+							<Calendar />
+							{t("tasks:schedule.label")}
+							<DropdownMenuShortcut>{displayShortcut("schedule-open-task")}</DropdownMenuShortcut>
+						</DropdownMenuItem>
 
 						<DropdownMenuItem onClick={() => setNotificationsOpen(true)}>
 							<BellDot />

@@ -180,6 +180,13 @@
 			"description": "Staat toe om de naam, het logo en de favicon van de organisatie te wijzigen."
 		}
 	},
+	"planner": {
+		"label": "Planner",
+		"manage": {
+			"title": "Planners beheren",
+			"description": "Maakt het mogelijk om afspraken in de planner van andere gebruikers aan te maken en te bewerken."
+		}
+	},
 	"search": {
 		"no_results": "Geen rechten gevonden voor deze zoekopdracht."
 	},

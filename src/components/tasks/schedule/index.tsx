@@ -4,18 +4,20 @@
 import { toast } from "sonner";
 import { z } from "zod";
 import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTrigger, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldLabel, FieldError, FieldGroup } from "@/components/ui/field";
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldError, FieldGroup } from "@/components/ui/field";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import PlannerWeek from "@/components/planner/week";
 import Editor from "@/components/editor";
 import { dateTimeToTime, formatDisplayTime } from "@/lib/common/dates";
 import { format, parseISO } from "date-fns";
 import { XIcon } from "lucide-react";
-import { UserSelect } from "@/components/ui/user-select";
-import { sendServerRequest } from "@fetch";
+import { SelectableUser, UserSelect } from "@/components/ui/user-select";
+import { fetch, sendServerRequest } from "@fetch";
 import { useAuth } from "@auth";
 import { useGlobalDialog } from "@/context/dialog";
 
@@ -23,35 +25,54 @@ interface ScheduleTaskModalProps {
 	children?: React.ReactElement;
 }
 
-const scheduleSchema = z.object({
-	user: z
-		.array(z.string().uuid("tasks:schedule.validation.invalid-user"), {
-			error: "tasks:schedule.validation.user-required"
-		})
-		.min(1, "tasks:schedule.validation.user-required"),
-	event_name: z
-		.string({
-			error: "tasks:schedule.validation.event-name-required"
-		})
-		.trim()
-		.min(1, "tasks:schedule.validation.event-name-required"),
-	event_description: z.string().optional(),
-	events: z
-		.array(
-			z.object({
-				event_id: z.string(),
-				event_start: z.string().datetime(),
-				event_end: z.string().datetime()
+const scheduleSchema = z
+	.object({
+		include_self: z.boolean(),
+		other_users: z.array(z.string().uuid("tasks:schedule.validation.invalid-user")),
+		event_name: z
+			.string({
+				error: "tasks:schedule.validation.event-name-required"
 			})
-		)
-		.min(1, "tasks:schedule.validation.events-required")
-});
+			.trim()
+			.min(1, "tasks:schedule.validation.event-name-required"),
+		event_description: z.string().optional(),
+		events: z
+			.array(
+				z.object({
+					event_id: z.string(),
+					event_start: z.string().datetime(),
+					event_end: z.string().datetime()
+				})
+			)
+			.min(1, "tasks:schedule.validation.events-required")
+	})
+	.refine((data) => data.include_self || data.other_users.length > 0, {
+		message: "tasks:schedule.validation.user-required",
+		path: ["other_users"]
+	});
 
 export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) {
 	const auth = useAuth();
 	const { setTaskScheduleDialog, taskScheduleDialog, closeTaskScheduleDialog } = useGlobalDialog();
 	const { t } = useTranslation("tasks");
-	const defaultValues: Partial<z.infer<typeof scheduleSchema>> = {
+
+	const currentUserId = auth.activeSession?.user_id;
+	const canSearchAllPlanners = auth.hasPermission("planner:manage") && auth.hasPermission("users:read");
+
+	const { data: sharedPlanners } = useQuery({
+		queryKey: ["planner", "shared", currentUserId],
+		queryFn: () => fetch<SelectableUser>({ method: "GET", url: "/planner/shared" }, auth),
+		enabled: taskScheduleDialog.open && !canSearchAllPlanners
+	});
+
+	const otherPlanners = (sharedPlanners ?? []).filter((user) => user.user_id !== currentUserId);
+	const canScheduleForOthers = canSearchAllPlanners || otherPlanners.length > 0;
+
+	const defaultValues: z.infer<typeof scheduleSchema> = {
+		include_self: true,
+		other_users: [],
+		event_name: "",
+		event_description: undefined,
 		events: []
 	};
 
@@ -61,13 +82,20 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 			onSubmit: scheduleSchema
 		},
 		onSubmit: async ({ value }) => {
+			const userIds = [
+				...((!canScheduleForOthers || value.include_self) && currentUserId ? [currentUserId] : []),
+				...(canScheduleForOthers ? value.other_users : [])
+			];
+
 			const r = await sendServerRequest(
 				{
 					url: `tasks/${taskScheduleDialog.taskId}/events/schedule`,
 					method: "POST",
 					body: {
-						...value,
-						events: value.events?.map((e) => ({
+						user: userIds,
+						event_name: value.event_name,
+						event_description: value.event_description,
+						events: value.events.map((e) => ({
 							start_time: e.event_start,
 							end_time: e.event_end
 						}))
@@ -80,8 +108,7 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 				(r) => {
 					if (r.status === 204) {
 						toast.success(t("schedule.created-toast"));
-						closeTaskScheduleDialog();
-						form.reset();
+						closeDialog();
 					}
 				},
 				(err) => {
@@ -92,17 +119,24 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 		}
 	});
 
+	const closeDialog = () => {
+		form.reset();
+		closeTaskScheduleDialog();
+	};
+
 	return (
 		<Dialog
 			open={taskScheduleDialog.open}
-			onOpenChange={() =>
-				setTaskScheduleDialog((ts) => {
-					return {
-						...ts,
-						open: !taskScheduleDialog["open"]
-					};
-				})
-			}
+			onOpenChange={(open) => {
+				if (!open) {
+					closeDialog();
+					return;
+				}
+				setTaskScheduleDialog((ts) => ({
+					...ts,
+					open
+				}));
+			}}
 		>
 			{children && <DialogTrigger render={children} />}
 			<DialogContent className="sm:max-w-5xl">
@@ -119,20 +153,43 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 
 					<div className="grid grid-cols-5 gap-8">
 						<FieldGroup className="col-span-2 py-4">
-							<form.Field
-								name="user"
-								children={(field) => {
-									const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+							{canScheduleForOthers && (
+								<>
+									<form.Field
+										name="include_self"
+										children={(field) => (
+											<Field orientation="horizontal">
+												<FieldContent>
+													<FieldLabel htmlFor={field.name}>{t("tasks:schedule.schedule-for-self")}</FieldLabel>
+													<FieldDescription>{t("tasks:schedule.schedule-for-self-description")}</FieldDescription>
+												</FieldContent>
+												<Switch id={field.name} checked={field.state.value} onCheckedChange={(checked) => field.handleChange(checked)} />
+											</Field>
+										)}
+									/>
 
-									return (
-										<Field data-invalid={isInvalid} className="w-full">
-											<FieldLabel htmlFor={field.name}>{t("tasks:schedule.event-name")}</FieldLabel>
-											<UserSelect onChange={(v) => field.handleChange(v)} multiple />
-											{isInvalid && <FieldError errors={field.state.meta.errors} />}
-										</Field>
-									);
-								}}
-							/>
+									<form.Field
+										name="other_users"
+										children={(field) => {
+											const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+											return (
+												<Field data-invalid={isInvalid} className="w-full">
+													<FieldLabel htmlFor={field.name}>{t("tasks:schedule.other-users")}</FieldLabel>
+													<UserSelect
+														multiple
+														tooltipActive={false}
+														users={canSearchAllPlanners ? undefined : otherPlanners}
+														excludeIds={currentUserId ? [currentUserId] : undefined}
+														onChange={(v) => field.handleChange(v)}
+													/>
+													{isInvalid && <FieldError errors={field.state.meta.errors} />}
+												</Field>
+											);
+										}}
+									/>
+								</>
+							)}
 
 							<form.Field
 								name="event_name"
@@ -258,7 +315,7 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 						selector={(state) => [state.canSubmit, state.isSubmitting]}
 						children={([canSubmit, isSubmitting]) => (
 							<DialogFooter>
-								<Button variant="outline" type="button" onClick={() => closeTaskScheduleDialog()}>
+								<Button variant="outline" type="button" onClick={closeDialog}>
 									{t("common:cancel")}
 								</Button>
 								<Button type="submit" disabled={!canSubmit} loading={isSubmitting}>

@@ -175,8 +175,8 @@ export type PlannerEvent = {
 	event_resource_type: "task";
 
 	// Task join
-	task_id?: string;
-	task_name?: string;
+	task_id?: string | null;
+	task_name?: string | null;
 };
 
 export type MediaVariant = "thumb" | "sm" | "md" | "lg" | "original";

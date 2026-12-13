@@ -135,7 +135,6 @@ export const TaskSheetSubtasks: React.FC = () => {
 								taskId={subtask.task_id}
 								inheritedProjectId={subtask.inherited_associated_id}
 								onRename={permissions.update ? () => focusAndSelectElement(titleRefs.current[subtask.task_id]) : undefined}
-								canUpdate={permissions.update}
 								canDelete={permissions.delete}
 							>
 								<div
