@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { Calendar, Loader, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { StatusSelect } from "@/components/ui/status-select";
@@ -36,71 +36,62 @@ export const TaskSheetDetails: React.FC = () => {
 		} as DateRange;
 	}, [task]);
 
-	const setTaskAssignee = useCallback(
-		async (userId: string) => {
-			const r = await setAssignee(userId, taskId);
+	const setTaskAssignee = async (userId: string) => {
+		const r = await setAssignee(userId, taskId);
 
-			r.match(
-				(_) => {
-					refetchAssignee();
-					refetchCollaborators();
-					refetchActivity();
-				},
-				(err) => {
-					console.error(err);
-					toast.error((err as Record<string, any>).message ?? err);
-				}
-			);
-		},
-		[taskId, setAssignee, refetchAssignee, refetchCollaborators, refetchActivity]
-	);
-
-	const setTaskStatus = useCallback(
-		async (statusId: string) => {
-			if (typeof taskId === "undefined") {
-				console.error("Task ID is undefined");
-				toast.error("Error while updating task");
-				return;
+		r.match(
+			(_) => {
+				refetchAssignee();
+				refetchCollaborators();
+				refetchActivity();
+			},
+			(err) => {
+				console.error(err);
+				toast.error((err as Record<string, any>).message ?? err);
 			}
+		);
+	};
 
-			if (typeof associatedId === "undefined") {
-				console.error("Associated ID is undefined");
-				toast.error("Error while updating task");
-				return;
+	const setTaskStatus = async (statusId: string) => {
+		if (typeof taskId === "undefined") {
+			console.error("Task ID is undefined");
+			toast.error("Error while updating task");
+			return;
+		}
+
+		if (typeof associatedId === "undefined") {
+			console.error("Associated ID is undefined");
+			toast.error("Error while updating task");
+			return;
+		}
+
+		const r = await setStatus(statusId, associatedId, taskId);
+
+		r.match(
+			(_) => {
+				refetchActivity();
+				queryClient.invalidateQueries({ queryKey: taskSectionsQueryKey });
+				queryClient.invalidateQueries({ queryKey: ["task-subtasks"] });
+			},
+			(err) => {
+				console.error(err);
+				toast.error((err as Record<string, any>).message ?? err);
 			}
+		);
+	};
 
-			const r = await setStatus(statusId, associatedId, taskId);
+	const onDueChange = async (range: DateRange) => {
+		if (typeof taskId === "undefined") {
+			console.error("Task ID is undefined");
+			toast.error("Error while updating task");
+			return;
+		}
 
-			r.match(
-				(_) => {
-					refetchActivity();
-					queryClient.invalidateQueries({ queryKey: taskSectionsQueryKey });
-					queryClient.invalidateQueries({ queryKey: ["task-subtasks"] });
-				},
-				(err) => {
-					console.error(err);
-					toast.error((err as Record<string, any>).message ?? err);
-				}
-			);
-		},
-		[taskId, associatedId, setStatus, refetchActivity, queryClient]
-	);
+		const newDue = await setDue({ start: range.from, end: range.to }, taskId);
+		refetchActivity();
 
-	const onDueChange = useCallback(
-		async (range: DateRange) => {
-			if (typeof taskId === "undefined") {
-				console.error("Task ID is undefined");
-				toast.error("Error while updating task");
-				return;
-			}
-
-			const newDue = await setDue({ start: range.from, end: range.to }, taskId);
-			refetchActivity();
-
-			return newDue;
-		},
-		[taskId, setDue, refetchActivity]
-	);
+		return newDue;
+	};
 
 	return (
 		<div className={cn("grid grid-cols-3 gap-2", taskSheet.expanded && "grid-cols-2")}>

@@ -18,7 +18,7 @@ import { taskSectionsQueryKey } from "../query";
 
 export type TaskCollaborator = User & { inherited?: boolean };
 
-export interface TaskSheetPermissions {
+interface TaskSheetPermissions {
 	update: boolean;
 	setStatus: boolean;
 	create: boolean;
@@ -117,9 +117,9 @@ export const TaskSheetProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 	const { update, addCollaborators, removeCollaborators } = useTask();
 	const { closeTaskSheet, taskSheet } = useGlobalDialog();
 
-	const taskId = taskSheet["taskId"];
-	const associatedId = taskSheet["associatedId"];
-	const open = taskSheet["open"];
+	const taskId = taskSheet.taskId;
+	const associatedId = taskSheet.associatedId;
+	const open = taskSheet.open;
 
 	const {
 		data: task,
@@ -128,7 +128,7 @@ export const TaskSheetProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 	} = useQuery<Awaited<ReturnType<typeof fetchTask>>, LateriteServerResponse>({
 		queryKey: ["task", taskId, associatedId],
 		// Assignee associations have no status, without an associated ID the server returns the first project association.
-		queryFn: () => fetchTask(taskId, taskSheet["associationType"] === "assignee" ? undefined : associatedId, auth),
+		queryFn: () => fetchTask(taskId, taskSheet.associationType === "assignee" ? undefined : associatedId, auth),
 		enabled: open,
 		retry: (count, err) => err.error !== "insufficient-permissions" && count < 3
 	});

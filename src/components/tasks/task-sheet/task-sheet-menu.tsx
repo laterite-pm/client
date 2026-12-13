@@ -54,14 +54,7 @@ export const TaskSheetMenu: React.FC<TaskSheetMenuProps> = ({ children }) => {
 					<DropdownMenuGroup>
 						<DropdownMenuItem
 							onClick={() =>
-								copySharableTaskLink(
-									getSharableTaskLink(
-										taskSheet["associatedId"],
-										taskSheet["associationType"],
-										taskId,
-										task?.inherited_associated_id
-									)
-								)
+								copySharableTaskLink(getSharableTaskLink(taskSheet.associatedId, taskSheet.associationType, taskId, task?.inherited_associated_id))
 							}
 						>
 							<Link />

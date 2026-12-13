@@ -24,9 +24,6 @@ export const TaskSheetSubtasks: React.FC = () => {
 	const { setClosed, update } = useTask();
 	const { setTaskSheet } = useGlobalDialog();
 	const { taskId, open, permissions } = useTaskSheet();
-	const canCreate = permissions.create;
-	const canUpdate = permissions.update;
-	const canDelete = permissions.delete;
 	const { t } = useTranslation(["tasks"]);
 	const [toggledExpanded, setToggledExpanded] = useState<boolean>();
 	const newSubtaskRef = useRef<HTMLInputElement>(null);
@@ -112,12 +109,12 @@ export const TaskSheetSubtasks: React.FC = () => {
 		);
 	};
 
-	if (!canCreate && !subtasks?.length) return null;
+	if (!permissions.create && !subtasks?.length) return null;
 
 	return (
 		<div className="flex flex-col">
 			<div className="flex items-center gap-2">
-				<label htmlFor={canCreate ? "new-subtask" : undefined}>{t("tasks:subtasks")}</label>
+				<label htmlFor={permissions.create ? "new-subtask" : undefined}>{t("tasks:subtasks")}</label>
 				<Button
 					icon={expanded ? "chevron-down" : subtasks?.length ? "chevron-right" : "plus"}
 					size="icon-sm"
@@ -137,25 +134,25 @@ export const TaskSheetSubtasks: React.FC = () => {
 								key={subtask.task_id}
 								taskId={subtask.task_id}
 								inheritedProjectId={subtask.inherited_associated_id}
-								onRename={canUpdate ? () => focusAndSelectElement(titleRefs.current[subtask.task_id]) : undefined}
-								canUpdate={canUpdate}
-								canDelete={canDelete}
+								onRename={permissions.update ? () => focusAndSelectElement(titleRefs.current[subtask.task_id]) : undefined}
+								canUpdate={permissions.update}
+								canDelete={permissions.delete}
 							>
 								<div
 									onClick={() => setTaskSheet((ts) => ({ ...ts, taskId: subtask.task_id, associatedId: undefined, associationType: undefined }))}
 									className={cn(
 										"hover:bg-background-elevated flex cursor-pointer border-b",
-										!canCreate && "last:border-b-0",
+										!permissions.create && "last:border-b-0",
 										subtask.task_closed && "bg-background-surface"
 									)}
 								>
 									<div className="bg-background-surface flex w-12 shrink-0 items-center justify-center border-r">
 										<Checkbox
 											checked={!!subtask.task_closed}
-											disabled={!canUpdate}
+											disabled={!permissions.update}
 											onClick={(e) => e.stopPropagation()}
 											onCheckedChange={(checked) => {
-												if (canUpdate) setSubtaskClosed(subtask.task_id, checked === true);
+												if (permissions.update) setSubtaskClosed(subtask.task_id, checked === true);
 											}}
 										/>
 									</div>
@@ -166,9 +163,9 @@ export const TaskSheetSubtasks: React.FC = () => {
 											ref={(element) => {
 												titleRefs.current[subtask.task_id] = element;
 											}}
-											onClick={canUpdate ? (e) => e.stopPropagation() : undefined}
+											onClick={permissions.update ? (e) => e.stopPropagation() : undefined}
 											onKeyDown={
-												canUpdate
+												permissions.update
 													? (e) => {
 															if (e.key === "Enter") {
 																e.preventDefault();
@@ -183,21 +180,21 @@ export const TaskSheetSubtasks: React.FC = () => {
 														}
 													: undefined
 											}
-											onFocus={canUpdate ? (e) => (e.currentTarget.spellcheck = true) : undefined}
+											onFocus={permissions.update ? (e) => (e.currentTarget.spellcheck = true) : undefined}
 											onBlur={
-												canUpdate
+												permissions.update
 													? (e) => {
 															e.currentTarget.spellcheck = false;
 															renameSubtask(subtask, e.currentTarget);
 														}
 													: undefined
 											}
-											contentEditable={canUpdate}
+											contentEditable={permissions.update}
 											spellCheck={false}
 											suppressContentEditableWarning
 											className={cn(
 												"w-max max-w-full rounded box-decoration-clone px-1 outline-none",
-												canUpdate && "focus:bg-background focus:ring-primary/40 cursor-text focus:block focus:ring-2"
+												permissions.update && "focus:bg-background focus:ring-primary/40 cursor-text focus:block focus:ring-2"
 											)}
 										>
 											{subtask.task_name}
@@ -213,7 +210,7 @@ export const TaskSheetSubtasks: React.FC = () => {
 							</TaskContextMenu>
 						))}
 
-						{canCreate && (
+						{permissions.create && (
 							<label className="text-foreground-muted focus-within:text-foreground flex cursor-text">
 								<div className="flex w-12 shrink-0 items-center justify-center">
 									<Plus className="size-4" />

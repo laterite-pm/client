@@ -45,7 +45,7 @@ const CommentItem: React.FC<CommentItemProps> = ({ comment, isReply = false, onR
 
 	return (
 		<div className="flex items-start justify-between">
-			<div className={cn("group flex gap-3")}>
+			<div className="group flex gap-3">
 				<UserAvatar className="mt-0.5 h-7 w-7 shrink-0 text-[9px]" user_id={comment.comment_user_id} first_name={comment.first_name} last_name={comment.last_name} />
 
 				<div className="min-w-0 flex-1">
@@ -145,7 +145,7 @@ const CommentReplyEditor = ({
 			autoFocus
 			mentionableUsers={mentionableUsers}
 			contentClassName="px-4 py-2 text-sm"
-			onChange={(v) => setValue(v)}
+			onChange={setValue}
 			onBlur={(isEmpty) => {
 				if (isEmpty) onClose();
 			}}
@@ -231,13 +231,12 @@ export const TaskSheetComments: React.FC = () => {
 					</div>
 				)}
 
-				{comments.length > 0 &&
-					comments.map((comment, i) => (
-						<div key={comment.comment_id}>
-							<CommentItem comment={comment} onReply={addReply} isSubmitting={createComment.isPending} />
-							{i < comments.length - 1 && <Separator className="mt-4" />}
-						</div>
-					))}
+				{comments.map((comment, i) => (
+					<div key={comment.comment_id}>
+						<CommentItem comment={comment} onReply={addReply} isSubmitting={createComment.isPending} />
+						{i < comments.length - 1 && <Separator className="mt-4" />}
+					</div>
+				))}
 
 				{commentsQuery.hasNextPage && (
 					<div ref={loadMoreRef} className="flex h-14 items-center justify-center">
@@ -285,7 +284,7 @@ const TaskSheetCommentEditor: React.FC<TaskSheetCommentEditorProps> = ({ onComme
 				focusMode="expand-on-focus"
 				mentionableUsers={mentionableUsers}
 				contentClassName="px-4 py-2 text-sm"
-				onChange={(v) => setNewComment(v)}
+				onChange={setNewComment}
 				onSubmit={submitNewComment}
 				uploadImage={
 					permissions.createFiles

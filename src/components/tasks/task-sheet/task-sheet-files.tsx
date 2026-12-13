@@ -35,7 +35,6 @@ export const TaskSheetFiles: React.FC = () => {
 	const queryClient = useQueryClient();
 	const { openFileDialog } = useGlobalDialog();
 	const { taskId, permissions } = useTaskSheet();
-	const canCreate = permissions.createFiles;
 	const locale = i18n.language.startsWith("nl") ? nl : enUS;
 
 	const [search, setSearch] = useState("");
@@ -125,14 +124,11 @@ export const TaskSheetFiles: React.FC = () => {
 		onIntersect: hasNextPage && !isFetchingNextPage ? () => void fetchNextPage() : undefined
 	});
 
-	// Without files the empty state offers the add menu, so the search bar and its add button are not needed.
-	const showHeader = files.length > 0 || !!search;
-
 	return (
 		<div className="flex flex-col gap-2">
-			{canCreate && <input ref={uploadInputRef} type="file" multiple className="hidden" onChange={onUploadSelected} />}
+			{permissions.createFiles && <input ref={uploadInputRef} type="file" multiple className="hidden" onChange={onUploadSelected} />}
 
-			{showHeader && (
+			{(files.length > 0 || !!search) && (
 				<div className="flex items-center justify-between gap-2">
 					<SearchBar
 						ref={searchBarRef}
@@ -142,7 +138,7 @@ export const TaskSheetFiles: React.FC = () => {
 						loading={isFetching && !isFetchingNextPage && !!search}
 					/>
 
-					{canCreate && (
+					{permissions.createFiles && (
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
 								<Button variant="ghost-muted" size="icon-sm" disabled={uploading} loading={uploading} aria-label="Add to task">
@@ -231,7 +227,7 @@ export const TaskSheetFiles: React.FC = () => {
 						<EmptyTitle>No files yet</EmptyTitle>
 						<EmptyDescription>Files uploaded to this task will show up here.</EmptyDescription>
 					</EmptyHeader>
-					{canCreate && (
+					{permissions.createFiles && (
 						<EmptyContent>
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>

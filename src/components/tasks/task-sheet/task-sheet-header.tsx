@@ -10,7 +10,6 @@ import { useTaskSheet } from "./context";
 export const TaskSheetHeader: React.FC = () => {
 	const { closeTaskSheet, setTaskSheet, taskSheet } = useGlobalDialog();
 	const { taskId, error } = useTaskSheet();
-	const onlyShowClose = error?.error === "insufficient-permissions";
 
 	return (
 		<div className="flex justify-between">
@@ -18,7 +17,7 @@ export const TaskSheetHeader: React.FC = () => {
 				{taskSheet.expanded ? <X className="size-4" /> : <ArrowRightToLine className="size-4" />}
 			</Button>
 
-			{!onlyShowClose && (
+			{error?.error !== "insufficient-permissions" && (
 				<div className="flex">
 					<Button size="icon-xs" variant="ghost" onClick={() => setTaskSheet((ts) => ({ ...ts, expanded: !ts.expanded }))}>
 						{taskSheet.expanded ? <SidebarClose className="size-4 rotate-180" /> : <Expand className="size-4" />}

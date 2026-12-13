@@ -6,7 +6,6 @@ import { Activity, ActivityItem } from "@/components/ui/activity";
 import { Trans } from "react-i18next";
 import { UserDisplay } from "@/components/users/UserDisplay";
 import { formatDistanceToNow } from "date-fns";
-import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { CustomField } from "@/lib/common/server/entity-types";
 import { useQuery } from "@tanstack/react-query";
@@ -218,13 +217,6 @@ const getActivityComponents = (action: string, logMeta: any, logUserId: string, 
 	}
 
 	if (action === "set-assignee") {
-		if (logMeta?.to) {
-			components.assignee = (
-				<strong>
-					<UserDisplay userId={logMeta.to} />
-				</strong>
-			);
-		}
 		if (logMeta?.from) {
 			components.from = (
 				<strong>
@@ -233,6 +225,11 @@ const getActivityComponents = (action: string, logMeta: any, logUserId: string, 
 			);
 		}
 		if (logMeta?.to) {
+			components.assignee = (
+				<strong>
+					<UserDisplay userId={logMeta.to} />
+				</strong>
+			);
 			components.to = (
 				<strong>
 					<UserDisplay userId={logMeta.to} />
@@ -337,35 +334,25 @@ export const TaskSheetActivity: React.FC = () => {
 		enabled: !!projectId && permissions.readFields
 	});
 
-	const formattedActivity = useMemo(() => {
-		return activity?.map((item) => {
-			const date = item.log_date ? new Date(item.log_date) : null;
-			const timestamp = date ? formatDistanceToNow(date, { addSuffix: true }) : undefined;
-
-			return {
-				...item,
-				timestamp
-			};
-		});
-	}, [activity]);
-
 	if (!activity) return null;
 
 	return (
 		<>
 			<Activity className="py-4">
-				{formattedActivity?.map((item) => {
-					const translationKey = getActivityTranslationKey(item.log_action, item.log_meta, item.log_user_id, fields);
-					const components = getActivityComponents(item.log_action, item.log_meta, item.log_user_id, fields);
-
-					if (typeof item?.log_meta?.associated_id === "string" && item.log_meta.associated_id !== associatedId) return null;
+				{activity.map((item) => {
+					if (typeof item.log_meta?.associated_id === "string" && item.log_meta.associated_id !== associatedId) return null;
 
 					return (
 						<ActivityItem
 							key={item.log_id}
-							title={<Trans i18nKey={translationKey} components={components} />}
+							title={
+								<Trans
+									i18nKey={getActivityTranslationKey(item.log_action, item.log_meta, item.log_user_id, fields)}
+									components={getActivityComponents(item.log_action, item.log_meta, item.log_user_id, fields)}
+								/>
+							}
 							icon={item.log_action === "set-status" && item.log_meta?.to?.status_is_final ? <CircleCheck /> : getActivityIcon(item.log_action)}
-							timestamp={item.timestamp}
+							timestamp={item.log_date ? formatDistanceToNow(new Date(item.log_date), { addSuffix: true }) : undefined}
 						/>
 					);
 				})}

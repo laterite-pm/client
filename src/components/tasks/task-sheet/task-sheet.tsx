@@ -43,15 +43,8 @@ const TaskSheetView = () => {
 
 	return (
 		<Sheet
-			onOpenChange={() =>
-				setTaskSheet((ts) => {
-					return {
-						...ts,
-						open: !taskSheet["open"]
-					};
-				})
-			}
-			open={taskSheet["open"]}
+			onOpenChange={() => setTaskSheet((ts) => ({ ...ts, open: !taskSheet.open }))}
+			open={taskSheet.open}
 		>
 			<SheetContent
 				hasCloseIcon={false}
