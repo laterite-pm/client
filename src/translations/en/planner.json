@@ -1,5 +1,16 @@
 {
 	"linked-task": "Linked task",
 	"error-toast": "Failed to update event",
-	"create-error-toast": "Failed to create event"
+	"create-error-toast": "Failed to create event",
+	"today": "Today",
+	"week": "Week {{week}}",
+	"previous-week": "Previous week",
+	"next-week": "Next week",
+	"pick-date": "Go to date",
+	"untitled": "Untitled",
+	"event-name": "Event name",
+	"event-name-placeholder": "Event name",
+	"start-time": "Start time",
+	"end-time": "End time",
+	"rename": "Rename event"
 }

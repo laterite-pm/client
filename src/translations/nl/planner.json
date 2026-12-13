@@ -1,5 +1,16 @@
 {
 	"linked-task": "Gekoppelde taak",
 	"error-toast": "Afspraak bijwerken mislukt",
-	"create-error-toast": "Afspraak aanmaken mislukt"
+	"create-error-toast": "Afspraak aanmaken mislukt",
+	"today": "Vandaag",
+	"week": "Week {{week}}",
+	"previous-week": "Vorige week",
+	"next-week": "Volgende week",
+	"pick-date": "Ga naar datum",
+	"untitled": "Naamloos",
+	"event-name": "Naam van de afspraak",
+	"event-name-placeholder": "Naam van de afspraak",
+	"start-time": "Begintijd",
+	"end-time": "Eindtijd",
+	"rename": "Afspraak hernoemen"
 }

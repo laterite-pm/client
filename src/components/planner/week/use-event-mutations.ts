@@ -1,47 +1,45 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { withDateTimeMinutes } from "@/lib/common/dates";
 import { DraftPlannerEvent } from ".";
 
 interface UseEventMutationsProps {
 	value: DraftPlannerEvent[];
-	onValueChange?: (newValue: DraftPlannerEvent[], oldValue: DraftPlannerEvent[], revert: () => void) => void;
+	onValueChange?: (newValue: DraftPlannerEvent[], oldValue: DraftPlannerEvent[]) => void;
 	usePlaceholder: boolean;
 }
 
 export function useEventMutations({ value, onValueChange, usePlaceholder }: UseEventMutationsProps) {
-	const [internalValue, setInternalValue] = useState<DraftPlannerEvent[]>(value);
 	const [eventPlaceholder, setEventPlaceholder] = useState<DraftPlannerEvent | null>(null);
 
-	// While a resize gesture is in progress this holds the value from before it
-	// started, so the change reported on completion compares against that state.
-	const preResizeValueRef = useRef<DraftPlannerEvent[] | null>(null);
+	// While a resize handle is being dragged the event only moves visually;
+	// onValueChange fires once when the gesture completes.
+	const [resizePreview, setResizePreview] = useState<{ id: string; event_start: string; event_end: string } | null>(null);
 
-	useEffect(() => {
-		setInternalValue(value);
-	}, [value]);
-
-	const updateValue = (newValue: DraftPlannerEvent[], oldValue: DraftPlannerEvent[]) => {
-		onValueChange?.(newValue, oldValue, () => setInternalValue(oldValue));
-		setInternalValue(newValue);
-	};
+	const events = resizePreview
+		? value.map((event) => (event.event_id === resizePreview.id ? { ...event, event_start: resizePreview.event_start, event_end: resizePreview.event_end } : event))
+		: value;
 
 	const updateEvent = (id: string, newStart: string, newEnd: string, isComplete = true) => {
-		const newValue = internalValue.map((event) => (event.event_id === id ? { ...event, event_start: newStart, event_end: newEnd } : event));
-
-		// Intermediate updates (while dragging a resize handle) only move the
-		// event visually; onValueChange fires once when the gesture completes.
 		if (!isComplete) {
-			preResizeValueRef.current ??= internalValue;
-			setInternalValue(newValue);
+			setResizePreview({ id, event_start: newStart, event_end: newEnd });
 			return;
 		}
 
-		const oldValue = preResizeValueRef.current ?? internalValue;
-		preResizeValueRef.current = null;
-		updateValue(newValue, oldValue);
+		setResizePreview(null);
+		onValueChange?.(
+			value.map((event) => (event.event_id === id ? { ...event, event_start: newStart, event_end: newEnd } : event)),
+			value
+		);
+	};
+
+	const renameEvent = (id: string, name: string) => {
+		onValueChange?.(
+			value.map((event) => (event.event_id === id ? { ...event, event_name: name } : event)),
+			value
+		);
 	};
 
 	const handleCreate = (dateKey: string, startMinutes: number, endMinutes: number) => {
@@ -63,11 +61,11 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 			event_created: new Date().toISOString()
 		};
 
-		updateValue([...internalValue, newEvent], internalValue);
+		onValueChange?.([...value, newEvent], value);
 	};
 
 	const handlePlaceholderConfirm = (title: string, description: Record<string, any> | null) => {
-		if (!eventPlaceholder?.event_start || !eventPlaceholder?.event_end) return;
+		if (!eventPlaceholder) return;
 		if (!title.trim()) {
 			setEventPlaceholder(null);
 			return;
@@ -82,7 +80,7 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 			event_created: new Date().toISOString()
 		};
 
-		updateValue([...internalValue, newEvent], internalValue);
+		onValueChange?.([...value, newEvent], value);
 		setEventPlaceholder(null);
 	};
 
@@ -95,9 +93,10 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 	};
 
 	return {
-		internalValue,
+		events,
 		eventPlaceholder,
 		updateEvent,
+		renameEvent,
 		handleCreate,
 		handlePlaceholderConfirm,
 		handlePlaceholderUpdate,

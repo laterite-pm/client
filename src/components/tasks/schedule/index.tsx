@@ -260,7 +260,6 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 												value={field.state.value?.map((e) => ({ ...e, event_name: form.state.values.event_name ?? "" }))}
 												className="h-100 max-h-120 min-h-50 flex-1 rounded-lg border"
 												showAllDays={false}
-												days={[2]}
 											/>
 
 											<div className="bg-background-surface border-border/70 flex flex-col gap-2 rounded-lg border px-3 py-2">

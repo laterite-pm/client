@@ -96,6 +96,15 @@ export const dateTimeToMinutes = (value: string) => {
 };
 
 /**
+ * Converts the end of a time span into minutes since midnight of the day it starts on.
+ *
+ * @param start - Local ISO date-time string the span starts at.
+ * @param end - Local ISO date-time string the span ends at.
+ * @returns Minutes since midnight, or 24:00 when the span runs into a later day.
+ */
+export const dateTimeToEndMinutes = (start: string, end: string) => (formatDateKey(start) === formatDateKey(end) ? dateTimeToMinutes(end) : 24 * 60);
+
+/**
  * Replaces the time portion of a date with minutes since midnight.
  *
  * @param value - Date or local ISO date-time string used as the day source.

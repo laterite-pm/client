@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import * as React from "react";
-import { useMemo } from "react";
-import { Clock, ListChecks, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ListChecks, ChevronRight, Pencil } from "lucide-react";
 import { useDraggable } from "@dnd-kit/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/common/utils";
-import { dateTimeToMinutes, dateTimeToTime, formatDate, formatDisplayTime, withDateTimeMinutes } from "@/lib/common/dates";
+import { dateTimeToEndMinutes, dateTimeToMinutes, dateTimeToTime, formatDate, formatDisplayTime, withDateTimeMinutes } from "@/lib/common/dates";
 import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import LexicalContent from "@/components/editor/lexical-content";
 import { useGlobalDialog } from "@/context/dialog";
-import { DraftPlannerEvent, TimeSpan } from ".";
+import { DraftPlannerEvent } from ".";
 
 interface PlannerWeekEventProps {
 	event: DraftPlannerEvent;
@@ -20,12 +22,13 @@ interface PlannerWeekEventProps {
 	minStart: number;
 	maxEnd: number;
 	onResize: (id: string, start: string, end: string, isComplete?: boolean) => void;
+	/** Left out, the event cannot be renamed. */
+	onRename?: (id: string, name: string) => void;
 	useAmPm: boolean;
 	timeIncrements: number;
 	containerRef: React.RefObject<HTMLDivElement | null>;
 	isDragging?: boolean;
 	isLocked?: boolean;
-	slotClassName?: string;
 	column?: number;
 	totalColumns?: number;
 }
@@ -37,53 +40,39 @@ export default function PlannerWeekEvent({
 	minStart,
 	maxEnd,
 	onResize,
+	onRename,
 	useAmPm,
 	timeIncrements,
 	containerRef,
 	isDragging,
 	isLocked = false,
-	slotClassName = "bg-background-elevated",
 	column = 0,
 	totalColumns = 1
 }: PlannerWeekEventProps) {
 	const { i18n, t } = useTranslation("planner");
 	const { setTaskSheet } = useGlobalDialog();
+	const [open, setOpen] = useState(false);
+	// The name being typed while renaming, null when the event is not being renamed.
+	const [newName, setNewName] = useState<string | null>(null);
+	// A resize ends with a click on the event, which should not open the popover.
+	const didResizeRef = React.useRef(false);
 
-	const span = useMemo<TimeSpan>(
-		() => ({
-			id: event.event_id ?? "",
-			event_start: event.event_start,
-			event_end: event.event_end
-		}),
-		[event]
-	);
+	const id = event.event_id ?? "";
 
 	const { ref: draggableRef, handleRef } = useDraggable({
-		id: span.id,
-		data: span,
+		id,
 		disabled: isLocked
 	});
 
-	const startMinutes = dateTimeToMinutes(span.event_start);
-	const endMinutes = dateTimeToMinutes(span.event_end);
+	const startMinutes = dateTimeToMinutes(event.event_start);
+	const endMinutes = dateTimeToEndMinutes(event.event_start, event.event_end);
 	const totalMinutes = (displayEndTime - displayStartTime) * 60;
-	const startOffset = displayStartTime * 60;
 	const durationMinutes = endMinutes - startMinutes;
 
 	// Overlapping events share the day column; each gets an equal-width lane.
 	const columnWidth = 100 / totalColumns;
-	const leftPosition = column * columnWidth;
-
-	const style: React.CSSProperties = {
-		top: `${((startMinutes - startOffset) / totalMinutes) * 100}%`,
-		height: `${(durationMinutes / totalMinutes) * 100}%`,
-		left: `calc(${leftPosition}% + 0.25rem)`,
-		width: `calc(${columnWidth}% - 0.5rem)`,
-		right: "auto"
-	};
 
 	const handleResizeStart = (e: React.PointerEvent, edge: "top" | "bottom") => {
-		if (isLocked) return;
 		e.stopPropagation();
 		e.preventDefault();
 
@@ -91,43 +80,30 @@ export default function PlannerWeekEvent({
 		target.setPointerCapture(e.pointerId);
 
 		const initialY = e.clientY;
-		const initialStart = startMinutes;
-		const initialEnd = endMinutes;
-		let didResize = false;
+		didResizeRef.current = false;
 
 		// Returns null when the pointer hasn't moved at least one time increment.
 		const calculateNewTimes = (clientY: number) => {
 			if (!containerRef.current) return null;
 
-			const containerHeight = containerRef.current.clientHeight;
-			const pixelsPerMinute = containerHeight / totalMinutes;
-			const deltaY = clientY - initialY;
-			const deltaMinutes = Math.round(deltaY / pixelsPerMinute / timeIncrements) * timeIncrements;
+			const pixelsPerMinute = containerRef.current.clientHeight / totalMinutes;
+			const deltaMinutes = Math.round((clientY - initialY) / pixelsPerMinute / timeIncrements) * timeIncrements;
 
 			if (deltaMinutes === 0) return null;
 
-			let newStart = initialStart;
-			let newEnd = initialEnd;
-
 			if (edge === "top") {
-				newStart += deltaMinutes;
-				if (newStart < minStart) newStart = minStart;
-				if (newStart >= newEnd - timeIncrements) newStart = newEnd - timeIncrements;
-			} else {
-				newEnd += deltaMinutes;
-				if (newEnd > maxEnd) newEnd = maxEnd;
-				if (newEnd <= newStart + timeIncrements) newEnd = newStart + timeIncrements;
+				return { newStart: Math.max(minStart, Math.min(startMinutes + deltaMinutes, endMinutes - timeIncrements)), newEnd: endMinutes };
 			}
 
-			return { newStart, newEnd };
+			return { newStart: startMinutes, newEnd: Math.min(maxEnd, Math.max(endMinutes + deltaMinutes, startMinutes + timeIncrements)) };
 		};
 
 		const handlePointerMove = (ev: PointerEvent) => {
 			const result = calculateNewTimes(ev.clientY);
 			if (!result) return;
 
-			didResize = true;
-			onResize(span.id, withDateTimeMinutes(span.event_start, result.newStart), withDateTimeMinutes(span.event_end, result.newEnd), false);
+			didResizeRef.current = true;
+			onResize(id, withDateTimeMinutes(event.event_start, result.newStart), withDateTimeMinutes(event.event_start, result.newEnd), false);
 		};
 
 		const handlePointerUp = (ev: PointerEvent) => {
@@ -136,54 +112,111 @@ export default function PlannerWeekEvent({
 			// Always finish with a completing call once something moved, even when
 			// the pointer ends back at the original position.
 			const result = calculateNewTimes(ev.clientY);
-			if (result || didResize) {
-				const { newStart, newEnd } = result ?? { newStart: initialStart, newEnd: initialEnd };
-				onResize(span.id, withDateTimeMinutes(span.event_start, newStart), withDateTimeMinutes(span.event_end, newEnd), true);
+			if (result || didResizeRef.current) {
+				const { newStart, newEnd } = result ?? { newStart: startMinutes, newEnd: endMinutes };
+				onResize(id, withDateTimeMinutes(event.event_start, newStart), withDateTimeMinutes(event.event_start, newEnd), true);
 			}
 
 			window.removeEventListener("pointermove", handlePointerMove);
 			window.removeEventListener("pointerup", handlePointerUp);
+			window.removeEventListener("pointercancel", handlePointerUp);
+
+			// The click that follows this pointer-up has been dispatched by the time the timer runs.
+			setTimeout(() => {
+				didResizeRef.current = false;
+			}, 0);
 		};
 
 		window.addEventListener("pointermove", handlePointerMove);
 		window.addEventListener("pointerup", handlePointerUp);
+		window.addEventListener("pointercancel", handlePointerUp);
 	};
 
-	const canResize = !isLocked;
+	const saveNewName = () => {
+		if (newName !== null && newName.trim() !== "" && newName.trim() !== event.event_name) {
+			onRename?.(id, newName.trim());
+		}
+		setNewName(null);
+	};
 
 	return (
-		<Popover>
+		<Popover
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (nextOpen && didResizeRef.current) return;
+
+				setOpen(nextOpen);
+				setNewName(null);
+			}}
+		>
 			<PopoverTrigger
 				ref={draggableRef}
-				style={style}
+				style={{
+					top: `${((startMinutes - displayStartTime * 60) / totalMinutes) * 100}%`,
+					// One pixel short, so events that follow each other don't touch.
+					height: `calc(${(durationMinutes / totalMinutes) * 100}% - 1px)`,
+					left: `calc(${column * columnWidth}% + 0.125rem)`,
+					width: `calc(${columnWidth}% - 0.25rem)`
+				}}
 				className={cn(
-					"group absolute touch-none overflow-hidden rounded border-l p-3 text-xs shadow-sm",
-					slotClassName,
+					"absolute isolate min-h-4 rounded-lg shadow-xs transition-shadow hover:shadow-md",
+					"focus-visible:ring-notice focus-visible:ring-2 focus-visible:outline-hidden",
+					open && "shadow-md",
 					isDragging && "opacity-0",
-					isLocked && "bg-background-surface/50 cursor-default border-dashed opacity-60"
+					isLocked && "cursor-default opacity-60"
 				)}
 			>
-				{canResize && <div className="absolute top-0 right-0 left-0 z-20 -mt-2 h-4 cursor-row-resize" onPointerDown={(e) => handleResizeStart(e, "top")} />}
-				<div className="group-hover:bg-primary/50 absolute top-0 right-0 left-0 h-1 rounded-t-sm bg-transparent" />
+				<div ref={handleRef} className={cn("absolute inset-0 z-10", !isLocked && "cursor-grab active:cursor-grabbing")} />
 
-				<div ref={handleRef} className={cn("absolute inset-0 top-2 bottom-2 z-10", canResize ? "cursor-grab active:cursor-grabbing" : "cursor-default")} />
+				<TimeSpanCard event={event} useAmPm={useAmPm} />
 
-				<TimeSpanCard event={event} useAmPm={useAmPm} duration={durationMinutes / 60} />
-
-				{canResize && <div className="absolute right-0 bottom-0 left-0 z-20 -mb-2 h-4 cursor-row-resize" onPointerDown={(e) => handleResizeStart(e, "bottom")} />}
-				<div className="group-hover:bg-primary/20 absolute right-0 bottom-0 left-0 h-1 rounded-b-sm bg-transparent" />
+				{!isLocked && (
+					<>
+						<div className="absolute top-0 right-0 left-0 z-20 h-1.5 cursor-row-resize touch-none" onPointerDown={(e) => handleResizeStart(e, "top")} />
+						<div className="absolute right-0 bottom-0 left-0 z-20 h-1.5 cursor-row-resize touch-none" onPointerDown={(e) => handleResizeStart(e, "bottom")} />
+					</>
+				)}
 			</PopoverTrigger>
 
-			<PopoverContent side="right" align="start" className="gap-3">
+			<PopoverContent side="right" align="start" className="w-80 max-w-[calc(100vw-1rem)] gap-3 p-3">
 				<PopoverHeader>
-					<PopoverTitle className="text-base">{event.event_name}</PopoverTitle>
-					<p className="text-sm opacity-60">
-						{formatDate(event.event_start, event.event_end, { hour: true, minute: true, weekday: true, language: i18n.language, useAmPm })}
+					{newName === null ? (
+						<div className="flex items-start gap-1">
+							<PopoverTitle className="min-w-0 flex-1 text-base wrap-break-word">{event.event_name || t("untitled")}</PopoverTitle>
+							{onRename && !isLocked && (
+								<Button variant="ghost-muted" size="icon-xs" aria-label={t("rename")} onClick={() => setNewName(event.event_name)}>
+									<Pencil />
+								</Button>
+							)}
+						</div>
+					) : (
+						<Input
+							autoFocus
+							aria-label={t("event-name")}
+							placeholder={t("event-name-placeholder")}
+							className="h-8"
+							value={newName}
+							onChange={(e) => setNewName(e.target.value)}
+							onBlur={saveNewName}
+							onKeyDown={(e) => {
+								if (e.key === "Enter") {
+									e.preventDefault();
+									saveNewName();
+								}
+								if (e.key === "Escape") {
+									e.stopPropagation();
+									setNewName(null);
+								}
+							}}
+						/>
+					)}
+					<p className="text-foreground-muted text-sm">
+						{formatDate(event.event_start, event.event_end, { hour: true, minute: true, weekday: true, year: false, language: i18n.language, useAmPm })}
 					</p>
 				</PopoverHeader>
 
 				{event.event_description && (
-					<PopoverDescription className="bg-background-elevated text-foreground rounded p-2">
+					<PopoverDescription className="bg-background-elevated text-foreground rounded-md p-2">
 						<LexicalContent content={event.event_description} />
 					</PopoverDescription>
 				)}
@@ -191,19 +224,21 @@ export default function PlannerWeekEvent({
 				{event.task_id && event.task_name && (
 					<div className="flex flex-col gap-1">
 						<span className="text-foreground-muted text-xs">{t("linked-task")}</span>
-						<div
-							onClick={() =>
+						<button
+							type="button"
+							onClick={() => {
+								setOpen(false);
 								setTaskSheet({
 									open: true,
 									taskId: event.task_id ?? undefined
-								})
-							}
-							className="hover:bg-background-elevated bg-background-overlay flex cursor-pointer items-center gap-2 rounded border p-2 transition-colors"
+								});
+							}}
+							className="hover:bg-background-elevated flex cursor-pointer items-center gap-2 rounded-md border p-2 text-left transition-colors"
 						>
-							<ListChecks className="h-4 w-4 shrink-0 opacity-60" />
-							<span className="flex-1 text-sm">{event.task_name}</span>
-							<ChevronRight className="h-4 w-4 shrink-0 opacity-40" />
-						</div>
+							<ListChecks className="text-foreground-muted h-4 w-4 shrink-0" />
+							<span className="min-w-0 flex-1 truncate text-sm">{event.task_name}</span>
+							<ChevronRight className="text-foreground-muted h-4 w-4 shrink-0" />
+						</button>
 					</div>
 				)}
 			</PopoverContent>
@@ -211,19 +246,25 @@ export default function PlannerWeekEvent({
 	);
 }
 
-export function TimeSpanCard({ event, useAmPm, duration }: { event: DraftPlannerEvent; useAmPm: boolean; duration: number }) {
-	return (
-		<div className="items-between relative flex h-full w-full flex-col">
-			<div className="flex flex-col gap-0.5 text-left">
-				<p className="mb-2 text-sm font-semibold">{event.event_name}</p>
+/** Renders an event as a card that fills its parent: name and times below each other when it is high enough, otherwise on one line. */
+export function TimeSpanCard({ event, useAmPm, isInvalid = false }: { event: DraftPlannerEvent; useAmPm: boolean; isInvalid?: boolean }) {
+	const { t } = useTranslation("planner");
 
-				<div className="flex items-center gap-0.5">
-					<Clock className="h-2 w-2" />
-					<p className="leading-none">
-						{formatDisplayTime(dateTimeToTime(event.event_start), useAmPm)} - {formatDisplayTime(dateTimeToTime(event.event_end), useAmPm)}
-					</p>
-					<span className="text-[10px] opacity-80">({duration.toFixed(1).replace(".0", "")}h)</span>
-				</div>
+	return (
+		<div
+			className={cn(
+				"[container-type:size] relative h-full w-full overflow-hidden rounded-lg border text-xs",
+				isInvalid ? "bg-danger-light border-danger/30 text-danger-dark" : "bg-notice-light border-notice/30 text-notice-dark"
+			)}
+		>
+			<div className="flex h-full items-center gap-x-1.5 px-2 text-left leading-4 [@container(min-height:2.25rem)]:flex-col [@container(min-height:2.25rem)]:items-start [@container(min-height:2.25rem)]:py-1.5">
+				<p className="max-w-full shrink-0 truncate font-semibold [@container(min-height:4.5rem)]:line-clamp-2 [@container(min-height:4.5rem)]:whitespace-normal">
+					{event.task_id && <ListChecks className="mr-1 mb-0.5 inline h-3 w-3" />}
+					{event.event_name || t("untitled")}
+				</p>
+				<p className="max-w-full truncate tabular-nums opacity-70">
+					{formatDisplayTime(dateTimeToTime(event.event_start), useAmPm)} – {formatDisplayTime(dateTimeToTime(event.event_end), useAmPm)}
+				</p>
 			</div>
 		</div>
 	);

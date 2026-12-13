@@ -1,68 +1,42 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { format } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { formatDateKey } from "@/lib/common/dates";
 import { cn } from "@/lib/common/utils";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 interface PlannerWeekHeadingsProps {
-	weekStart: Date;
-	days: number[];
 	renderedDates: Date[];
-	onPreviousWeek: () => void;
-	onNextWeek: () => void;
-	onToday: () => void;
+	days: number[];
+	today: Date;
+	minWidth: string;
 }
 
-export default function PlannerWeekHeadings({ weekStart, renderedDates, days, onPreviousWeek, onNextWeek, onToday }: PlannerWeekHeadingsProps) {
+/** Renders the row of day names above the day columns. */
+export default function PlannerWeekHeadings({ renderedDates, days, today, minWidth }: PlannerWeekHeadingsProps) {
+	const { i18n } = useTranslation();
+
 	return (
-		<div className="bg-background-surface border-b">
-			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
-				<div className="flex items-center gap-2">
-					<p className="font-medium">
-						<span className="font-black">{format(weekStart, "LLLL")}</span> {format(weekStart, "yyy")}
-					</p>
-					<Badge variant="gray">Week {format(weekStart, "I")}</Badge>
-				</div>
+		<div className="bg-background-surface sticky top-0 z-30 flex h-14 border-b" style={{ minWidth }}>
+			<div className="bg-background-surface sticky left-0 z-10 w-14 shrink-0 border-r" />
 
-				<div className="flex items-center gap-2">
-					<Button type="button" variant="elevated" className="h-8" onClick={onToday}>
-						Today
-					</Button>
+			{renderedDates.map((date) => {
+				const isToday = formatDateKey(date) === formatDateKey(today);
 
-					<div>
-						<Button type="button" variant="elevated" size="sm" className="h-8 w-9 rounded-r-none" onClick={onPreviousWeek}>
-							<ChevronLeft className="h-4 w-4" />
-						</Button>
-						<Button type="button" variant="elevated" size="icon" className="h-8 w-9 rounded-l-none border-l-0" onClick={onNextWeek}>
-							<ChevronRight className="h-4 w-4" />
-						</Button>
+				return (
+					<div
+						key={formatDateKey(date)}
+						className={cn("flex min-w-25 flex-1 items-center justify-center gap-2 border-r last:border-r-0", !days.includes(date.getDay()) && "text-foreground-muted")}
+					>
+						<span className={cn("text-xs font-medium tracking-wide uppercase", isToday ? "text-primary" : "text-foreground-muted")}>
+							{new Intl.DateTimeFormat(i18n.language, { weekday: "short" }).format(date)}
+						</span>
+						<span className={cn("flex size-8 items-center justify-center rounded-full text-base font-semibold", isToday && "bg-primary text-primary-foreground")}>
+							{date.getDate()}
+						</span>
 					</div>
-				</div>
-			</div>
-
-			<div className="flex w-full">
-				<div className="text-muted-foreground w-16 shrink-0 border-r p-2 text-xs font-medium" />
-
-				<div className="flex flex-1">
-					{renderedDates.map((date) => {
-						const dayIndex = date.getDay();
-						const isActive = days.includes(dayIndex);
-
-						return (
-							<div
-								key={date.toISOString()}
-								className={cn("flex-1 border-r px-2 py-3 text-center last:border-r-0", !isActive && "bg-background-surface/30 text-foreground-muted")}
-							>
-								<p className="text-sm font-medium">{format(date, "EEEE")}</p>
-								<p className="text-muted-foreground text-xs">{format(date, "MMM d")}</p>
-							</div>
-						);
-					})}
-				</div>
-			</div>
+				);
+			})}
 		</div>
 	);
 }

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Draggable, Droppable } from "@dnd-kit/dom";
 import { parseISO } from "date-fns";
-import { dateTimeToMinutes, formatDateKey, withDateTimeMinutes } from "@/lib/common/dates";
+import { dateTimeToEndMinutes, dateTimeToMinutes, formatDateKey, withDateTimeMinutes } from "@/lib/common/dates";
 import { DraftPlannerEvent, TimeSpan } from ".";
 
 interface DragOperationEvent {
@@ -12,12 +12,13 @@ interface DragOperationEvent {
 }
 
 interface UseDragHandlersProps {
-	internalValue: DraftPlannerEvent[];
+	events: DraftPlannerEvent[];
 	disabled: TimeSpan[];
 	days: number[];
 	timeIncrements: number;
-	visibleMinutes: number;
-	mainContainerRef: React.RefObject<HTMLDivElement | null>;
+	scrollContainerRef: React.RefObject<HTMLDivElement | null>;
+	/** Element spanning the full day (00:00 to 24:00) of the rendered columns. */
+	dayGridRef: React.RefObject<HTMLDivElement | null>;
 	onMove: (id: string, newStart: string, newEnd: string) => void;
 }
 
@@ -29,7 +30,7 @@ function dateKeyFromDroppableId(id: string | number | undefined): string | null 
 	return /^\d{4}-\d{2}-\d{2}$/.test(dateKey) ? dateKey : null;
 }
 
-export function useDragHandlers({ internalValue, disabled, days, timeIncrements, visibleMinutes, mainContainerRef, onMove }: UseDragHandlersProps) {
+export function useDragHandlers({ events, disabled, days, timeIncrements, scrollContainerRef, dayGridRef, onMove }: UseDragHandlersProps) {
 	const [activeId, setActiveId] = useState<string | null>(null);
 	const [overDateKey, setOverDateKey] = useState<string | null>(null);
 	const [transformY, setTransformY] = useState(0);
@@ -38,12 +39,12 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 	const latestDragTransformYRef = useRef(0);
 	const latestTargetIdRef = useRef<string | number | undefined>(undefined);
 
-	const activeSpan = useMemo(() => internalValue.find((e) => e.event_id === activeId) || null, [activeId, internalValue]);
+	const activeSpan = useMemo(() => events.find((e) => e.event_id === activeId) || null, [activeId, events]);
 
 	// The drag transform is relative to the viewport, so scrolling the calendar
 	// during a drag has to be added to get the position within the calendar.
 	const getCalendarTransformY = (dragTransformY: number) => {
-		const container = mainContainerRef.current;
+		const container = scrollContainerRef.current;
 		if (!container) {
 			return dragTransformY;
 		}
@@ -55,13 +56,13 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 		event: DraftPlannerEvent,
 		targetDateKey: string,
 		deltaY: number,
-		containerHeight: number
+		dayGridHeight: number
 	): { isValid: boolean; newStart: number; duration: number } => {
-		const pixelsPerMinute = containerHeight / visibleMinutes;
+		const pixelsPerMinute = dayGridHeight / (24 * 60);
 		const deltaMinutes = Math.round(deltaY / pixelsPerMinute / timeIncrements) * timeIncrements;
 
 		const originalStart = dateTimeToMinutes(event.event_start);
-		const duration = dateTimeToMinutes(event.event_end) - originalStart;
+		const duration = dateTimeToEndMinutes(event.event_start, event.event_end) - originalStart;
 		const newStart = originalStart + deltaMinutes;
 		const newEnd = newStart + duration;
 
@@ -74,10 +75,10 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 			return { isValid: false, newStart, duration };
 		}
 
-		const dayEvents = internalValue.filter((e) => formatDateKey(e.event_start) === targetDateKey && e.event_id !== event.event_id);
+		const dayEvents = events.filter((e) => formatDateKey(e.event_start) === targetDateKey && e.event_id !== event.event_id);
 		const hasEventOverlap = dayEvents.some((e) => {
 			const eventStart = dateTimeToMinutes(e.event_start);
-			const eventEnd = dateTimeToMinutes(e.event_end);
+			const eventEnd = dateTimeToEndMinutes(e.event_start, e.event_end);
 			const overlaps = newStart < eventEnd && newEnd > eventStart;
 			return overlaps && (e.event_disallow_overlap || event.event_disallow_overlap);
 		});
@@ -89,7 +90,7 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 		const daySpans = disabled.filter((span) => formatDateKey(span.event_start) === targetDateKey);
 		const hasDisabledOverlap = daySpans.some((span) => {
 			const spanStart = dateTimeToMinutes(span.event_start);
-			const spanEnd = dateTimeToMinutes(span.event_end);
+			const spanEnd = dateTimeToEndMinutes(span.event_start, span.event_end);
 			return newStart < spanEnd && newEnd > spanStart;
 		});
 
@@ -101,19 +102,19 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 	};
 
 	const checkValidity = (sourceId: string, targetId: string | number | undefined, currentTransformY: number) => {
-		if (!mainContainerRef.current) {
+		if (!dayGridRef.current) {
 			setIsDropValid(false);
 			return;
 		}
 
-		const event = internalValue.find((item) => item.event_id === sourceId);
+		const event = events.find((item) => item.event_id === sourceId);
 		const targetDateKey = dateKeyFromDroppableId(targetId);
 		if (!event || !targetDateKey) {
 			setIsDropValid(false);
 			return;
 		}
 
-		const result = validatePlacement(event, targetDateKey, currentTransformY, mainContainerRef.current.clientHeight);
+		const result = validatePlacement(event, targetDateKey, currentTransformY, dayGridRef.current.clientHeight);
 		setIsDropValid(result.isValid);
 	};
 
@@ -124,7 +125,7 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 			return;
 		}
 
-		const container = mainContainerRef.current;
+		const container = scrollContainerRef.current;
 		if (!container) {
 			return;
 		}
@@ -140,17 +141,17 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 		return () => {
 			container.removeEventListener("scroll", handleScroll);
 		};
-	}, [activeId, mainContainerRef]);
+	}, [activeId, scrollContainerRef]);
 
 	const handleDragStart = (event: { operation: { source: Draggable | null } }) => {
 		const sourceId = event.operation.source?.id as string | undefined;
 		if (!sourceId) return;
 
-		const span = internalValue.find((item) => item.event_id === sourceId);
+		const span = events.find((item) => item.event_id === sourceId);
 		if (!span) return;
 
 		setActiveId(sourceId);
-		dragStartScrollTopRef.current = mainContainerRef.current?.scrollTop ?? 0;
+		dragStartScrollTopRef.current = scrollContainerRef.current?.scrollTop ?? 0;
 		latestDragTransformYRef.current = 0;
 		latestTargetIdRef.current = undefined;
 		setTransformY(0);
@@ -193,13 +194,13 @@ export function useDragHandlers({ internalValue, disabled, days, timeIncrements,
 
 		if (canceled) return;
 
-		const span = internalValue.find((item) => item.event_id === operation.source?.id);
-		if (!span || !span.event_id || !mainContainerRef.current) return;
+		const span = events.find((item) => item.event_id === operation.source?.id);
+		if (!span || !span.event_id || !dayGridRef.current) return;
 
 		const targetDateKey = dateKeyFromDroppableId(operation.target?.id);
 		if (!targetDateKey) return;
 
-		const { isValid, newStart, duration } = validatePlacement(span, targetDateKey, currentTransformY, mainContainerRef.current.clientHeight);
+		const { isValid, newStart, duration } = validatePlacement(span, targetDateKey, currentTransformY, dayGridRef.current.clientHeight);
 		if (!isValid) return;
 
 		onMove(span.event_id, withDateTimeMinutes(targetDateKey, newStart), withDateTimeMinutes(targetDateKey, newStart + duration));
