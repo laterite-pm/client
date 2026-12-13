@@ -27,12 +27,20 @@ import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useQuery } from "@tanstack/react-query";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
+export type SelectableUser = Pick<User, "user_id" | "first_name" | "last_name">;
+
 interface BaseUserSelectProps {
 	children?: React.ReactNode;
 	tooltipActive?: boolean;
 
 	/** The tooltip text should be provided as a translation key */
 	tooltipText?: string;
+
+	/** Picks from this list instead of querying `/users`. */
+	users?: SelectableUser[];
+
+	/** User IDs omitted from the selectable options. */
+	excludeIds?: string[];
 }
 
 type UserSelectProps =
@@ -60,7 +68,7 @@ const fetchUsers = async (search: string, authContext: AuthContext) => {
 };
 
 export function UserSelect(props: UserSelectProps) {
-	const { children, tooltipActive = true, tooltipText = "users:select-tooltip" } = props;
+	const { children, tooltipActive = true, tooltipText = "users:select-tooltip", users: providedUsers, excludeIds } = props;
 	const multiple = props.multiple === true;
 	const auth = useAuth();
 	const { t } = useTranslation(["common", "users"]);
@@ -68,22 +76,29 @@ export function UserSelect(props: UserSelectProps) {
 	const [search, setSearch] = useState("");
 	const [debouncedSearch] = useDebouncedValue(search, { wait: 300 });
 	const [open, setOpen] = useState(false);
-	const [selected, setSelected] = useState<User | User[] | null>(multiple ? [] : null);
+	const [selected, setSelected] = useState<SelectableUser | SelectableUser[] | null>(multiple ? [] : null);
 
-	const { data: users, isFetching } = useQuery({
+	const { data: fetchedUsers, isFetching } = useQuery({
 		queryKey: ["users", "select", debouncedSearch],
 		queryFn: async () => {
 			const result = await fetchUsers(debouncedSearch, auth);
 			return result?.data ?? [];
 		},
-		enabled: open
+		enabled: open && providedUsers === undefined
 	});
+
+	const searchQuery = search.trim().toLowerCase();
+	const sourceUsers: SelectableUser[] =
+		providedUsers !== undefined
+			? providedUsers.filter((user) => !searchQuery || `${user.first_name} ${user.last_name}`.toLowerCase().includes(searchQuery))
+			: (fetchedUsers ?? []);
+	const users = excludeIds?.length ? sourceUsers.filter((user) => !excludeIds.includes(user.user_id)) : sourceUsers;
 
 	const hasCustomTrigger = isValidElement(children);
 	const selectedUsers = Array.isArray(selected) ? selected : selected ? [selected] : [];
-	const items = [...(users ?? []), ...selectedUsers.filter((selectedUser) => (users ?? []).every((user) => user.user_id !== selectedUser.user_id))];
+	const items = [...users, ...selectedUsers.filter((selectedUser) => users.every((user) => user.user_id !== selectedUser.user_id))];
 
-	const handleSelect = (value: User | User[] | null) => {
+	const handleSelect = (value: SelectableUser | SelectableUser[] | null) => {
 		if (!value) {
 			return;
 		}
@@ -114,7 +129,7 @@ export function UserSelect(props: UserSelectProps) {
 			open={open}
 			inputValue={search}
 			filter={null}
-			itemToStringLabel={(user: User) => `${user.first_name} ${user.last_name}`}
+			itemToStringLabel={(user: SelectableUser) => `${user.first_name} ${user.last_name}`}
 			isItemEqualToValue={(user, value) => user.user_id === value.user_id}
 			onOpenChange={(value) => {
 				setOpen(value);
@@ -142,7 +157,7 @@ export function UserSelect(props: UserSelectProps) {
 						<div>
 							<ComboboxChips ref={anchorRef} className="min-w-44">
 								<ComboboxValue>
-									{(value: User[]) => (
+									{(value: SelectableUser[]) => (
 										<>
 											{value.map((user) => (
 												<ComboboxChip key={user.user_id} aria-label={`${user.first_name} ${user.last_name}`}>
