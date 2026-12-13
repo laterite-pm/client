@@ -78,7 +78,7 @@ jobs:
             installers: dmg/*.dmg
           # An older Ubuntu keeps the binaries usable on older distributions.
           - name: Linux
-            os: blacksmith-16vcpu-ubuntu-2604
+            os: blacksmith-16vcpu-ubuntu-2204
             target: x86_64-unknown-linux-gnu
             platform: linux-x86_64
             installers: deb/*.deb rpm/*.rpm appimage/*.AppImage
