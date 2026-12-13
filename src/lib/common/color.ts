@@ -152,6 +152,7 @@ export function changeOpacity(color: string, opacity: number): string {
  * Generate a style object based on the current theme for custom HEX colors
  *
  * @param color - The base color in hex format (e.g., "#7a3de5" or "#73e")
+ * @param options - `solidBackground` fills the background in dark mode instead of tinting what is behind it
  * @returns A CSS style object with border, background and text colors
  *          - For light theme: Lightened background, text darkened until it is readable on it
  *          - For dark theme: Translucent dark background, text lightened until it is readable on it
@@ -161,7 +162,7 @@ export function changeOpacity(color: string, opacity: number): string {
  * const projectColor = useCustomColorStyle("#7a3de5"); // Custom purple
  * return <div style={projectColor}>Brand element</div>;
  */
-export function useCustomColorStyle(color: string | undefined) {
+export function useCustomColorStyle(color: string | undefined, options: { solidBackground?: boolean } = {}) {
 	const { themeType } = useTheme();
 
 	const style: CSSProperties = useMemo(() => {
@@ -198,12 +199,12 @@ export function useCustomColorStyle(color: string | undefined) {
 
 			return {
 				borderColor: darkenColor(text, 0.6),
-				backgroundColor: changeOpacity(darkenColor(text, 0.6), 0.2),
+				backgroundColor: options.solidBackground ? darkenColor(text, 0.6) : changeOpacity(darkenColor(text, 0.6), 0.2),
 				color: text
 			};
 		}
 		return {};
-	}, [color, themeType]);
+	}, [color, themeType, options.solidBackground]);
 
 	return style;
 }

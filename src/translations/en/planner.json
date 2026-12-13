@@ -12,5 +12,10 @@
 	"event-name-placeholder": "Event name",
 	"start-time": "Start time",
 	"end-time": "End time",
-	"rename": "Rename event"
+	"rename": "Rename event",
+	"delete": "Delete event",
+	"delete-error-toast": "Failed to delete event",
+	"color": "Color",
+	"my-planner": "My planner",
+	"whose-planner": "Whose planner to show"
 }

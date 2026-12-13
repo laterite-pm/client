@@ -35,9 +35,16 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 		);
 	};
 
-	const renameEvent = (id: string, name: string) => {
+	const editEvent = (id: string, changes: { event_name?: string; event_color?: string }) => {
 		onValueChange?.(
-			value.map((event) => (event.event_id === id ? { ...event, event_name: name } : event)),
+			value.map((event) => (event.event_id === id ? { ...event, ...changes } : event)),
+			value
+		);
+	};
+
+	const deleteEvent = (id: string) => {
+		onValueChange?.(
+			value.filter((event) => event.event_id !== id),
 			value
 		);
 	};
@@ -64,7 +71,7 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 		onValueChange?.([...value, newEvent], value);
 	};
 
-	const handlePlaceholderConfirm = (title: string, description: Record<string, any> | null) => {
+	const handlePlaceholderConfirm = (title: string, description: Record<string, any> | null, color: string) => {
 		if (!eventPlaceholder) return;
 		if (!title.trim()) {
 			setEventPlaceholder(null);
@@ -75,6 +82,7 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 			event_id: crypto.randomUUID(),
 			event_name: title.trim(),
 			event_description: description,
+			event_color: color || undefined,
 			event_start: eventPlaceholder.event_start,
 			event_end: eventPlaceholder.event_end,
 			event_created: new Date().toISOString()
@@ -96,7 +104,8 @@ export function useEventMutations({ value, onValueChange, usePlaceholder }: UseE
 		events,
 		eventPlaceholder,
 		updateEvent,
-		renameEvent,
+		editEvent,
+		deleteEvent,
 		handleCreate,
 		handlePlaceholderConfirm,
 		handlePlaceholderUpdate,

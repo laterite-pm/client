@@ -84,7 +84,7 @@ function RouteComponent() {
 		case "files":
 			return <FileBrowser associatedId={project_id} associationType="project" />;
 		case "planner":
-			return <Planner />;
+			return <Planner key={project_id} projectId={project_id} />;
 		case "project-overview":
 			return <ProjectOverview key={project_id} />;
 		case "notepad":

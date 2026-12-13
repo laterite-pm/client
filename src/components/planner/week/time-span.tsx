@@ -3,13 +3,15 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { ListChecks, ChevronRight, Pencil } from "lucide-react";
+import { ListChecks, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { useDraggable } from "@dnd-kit/react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/common/utils";
+import { useCustomColorStyle } from "@/lib/common/color";
 import { dateTimeToEndMinutes, dateTimeToMinutes, dateTimeToTime, formatDate, formatDisplayTime, withDateTimeMinutes } from "@/lib/common/dates";
 import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { Input } from "@/components/ui/input";
 import LexicalContent from "@/components/editor/lexical-content";
 import { useGlobalDialog } from "@/context/dialog";
@@ -22,8 +24,10 @@ interface PlannerWeekEventProps {
 	minStart: number;
 	maxEnd: number;
 	onResize: (id: string, start: string, end: string, isComplete?: boolean) => void;
-	/** Left out, the event cannot be renamed. */
-	onRename?: (id: string, name: string) => void;
+	/** Left out, the name and color of the event cannot be changed. An empty color takes the color off. */
+	onEdit?: (id: string, changes: { event_name?: string; event_color?: string }) => void;
+	/** Left out, the event cannot be deleted. */
+	onDelete?: (id: string) => void;
 	useAmPm: boolean;
 	timeIncrements: number;
 	containerRef: React.RefObject<HTMLDivElement | null>;
@@ -40,7 +44,8 @@ export default function PlannerWeekEvent({
 	minStart,
 	maxEnd,
 	onResize,
-	onRename,
+	onEdit,
+	onDelete,
 	useAmPm,
 	timeIncrements,
 	containerRef,
@@ -54,10 +59,14 @@ export default function PlannerWeekEvent({
 	const [open, setOpen] = useState(false);
 	// The name being typed while renaming, null when the event is not being renamed.
 	const [newName, setNewName] = useState<string | null>(null);
+	// The color picked in the popover but not saved yet. It is saved once the
+	// popover closes, so dragging through the custom picker is not a save per move.
+	const [pickedColor, setPickedColor] = useState<string | null>(null);
 	// A resize ends with a click on the event, which should not open the popover.
 	const didResizeRef = React.useRef(false);
 
 	const id = event.event_id ?? "";
+	const canEdit = onEdit !== undefined && !isLocked;
 
 	const { ref: draggableRef, handleRef } = useDraggable({
 		id,
@@ -134,16 +143,29 @@ export default function PlannerWeekEvent({
 
 	const saveNewName = () => {
 		if (newName !== null && newName.trim() !== "" && newName.trim() !== event.event_name) {
-			onRename?.(id, newName.trim());
+			onEdit?.(id, { event_name: newName.trim() });
 		}
 		setNewName(null);
+	};
+
+	const savePickedColor = () => {
+		if (pickedColor !== null && pickedColor !== (event.event_color ?? "")) {
+			onEdit?.(id, { event_color: pickedColor });
+		}
+		setPickedColor(null);
 	};
 
 	return (
 		<Popover
 			open={open}
-			onOpenChange={(nextOpen) => {
+			onOpenChange={(nextOpen, details) => {
 				if (nextOpen && didResizeRef.current) return;
+
+				if (!nextOpen && details.reason === "escape-key") {
+					setPickedColor(null);
+				} else {
+					savePickedColor();
+				}
 
 				setOpen(nextOpen);
 				setNewName(null);
@@ -160,15 +182,15 @@ export default function PlannerWeekEvent({
 				}}
 				className={cn(
 					"absolute isolate min-h-4 rounded-lg shadow-xs transition-shadow hover:shadow-md",
-					"focus-visible:ring-notice focus-visible:ring-2 focus-visible:outline-hidden",
+					"ring-background focus-visible:ring-notice ring-1 focus-visible:ring-2 focus-visible:outline-hidden",
 					open && "shadow-md",
-					isDragging && "opacity-0",
-					isLocked && "cursor-default opacity-60"
+					isDragging && "opacity-0"
 				)}
 			>
-				<div ref={handleRef} className={cn("absolute inset-0 z-10", !isLocked && "cursor-grab active:cursor-grabbing")} />
+				<div ref={handleRef} className={cn("absolute inset-0 z-10", isLocked ? "cursor-pointer" : "cursor-grab active:cursor-grabbing")} />
 
-				<TimeSpanCard event={event} useAmPm={useAmPm} />
+				{/* The picked color is previewed on the card until the popover closes. */}
+				<TimeSpanCard event={pickedColor === null ? event : { ...event, event_color: pickedColor }} useAmPm={useAmPm} />
 
 				{!isLocked && (
 					<>
@@ -183,9 +205,22 @@ export default function PlannerWeekEvent({
 					{newName === null ? (
 						<div className="flex items-start gap-1">
 							<PopoverTitle className="min-w-0 flex-1 text-base wrap-break-word">{event.event_name || t("untitled")}</PopoverTitle>
-							{onRename && !isLocked && (
+							{canEdit && (
 								<Button variant="ghost-muted" size="icon-xs" aria-label={t("rename")} onClick={() => setNewName(event.event_name)}>
 									<Pencil />
+								</Button>
+							)}
+							{onDelete && !isLocked && (
+								<Button
+									variant="ghost-muted"
+									size="icon-xs"
+									aria-label={t("delete")}
+									onClick={() => {
+										setOpen(false);
+										onDelete(id);
+									}}
+								>
+									<Trash2 />
 								</Button>
 							)}
 						</div>
@@ -214,6 +249,13 @@ export default function PlannerWeekEvent({
 						{formatDate(event.event_start, event.event_end, { hour: true, minute: true, weekday: true, year: false, language: i18n.language, useAmPm })}
 					</p>
 				</PopoverHeader>
+
+				{canEdit && (
+					<div className="flex flex-col gap-1.5">
+						<span className="text-foreground-muted text-xs">{t("color")}</span>
+						<ColorPicker none value={pickedColor ?? event.event_color ?? ""} onChange={setPickedColor} />
+					</div>
+				)}
 
 				{event.event_description && (
 					<PopoverDescription className="bg-background-elevated text-foreground rounded-md p-2">
@@ -250,12 +292,18 @@ export default function PlannerWeekEvent({
 export function TimeSpanCard({ event, useAmPm, isInvalid = false }: { event: DraftPlannerEvent; useAmPm: boolean; isInvalid?: boolean }) {
 	const { t } = useTranslation("planner");
 
+	// Sets the border, background and text color of an event that has a color.
+	// The background is solid, because the calendar grid would show through a tint.
+	const colorStyle = useCustomColorStyle(isInvalid ? undefined : (event.event_color ?? undefined), { solidBackground: true });
+	const hasColor = colorStyle.backgroundColor !== undefined;
+
 	return (
 		<div
 			className={cn(
 				"[container-type:size] relative h-full w-full overflow-hidden rounded-lg border text-xs",
-				isInvalid ? "bg-danger-light border-danger/30 text-danger-dark" : "bg-notice-light border-notice/30 text-notice-dark"
+				!hasColor && (isInvalid ? "bg-danger-light border-danger/30 text-danger-dark" : "bg-notice-light border-notice/30 text-notice-dark")
 			)}
+			style={colorStyle}
 		>
 			<div className="flex h-full items-center gap-x-1.5 px-2 text-left leading-4 [@container(min-height:2.25rem)]:flex-col [@container(min-height:2.25rem)]:items-start [@container(min-height:2.25rem)]:py-1.5">
 				<p className="max-w-full shrink-0 truncate font-semibold [@container(min-height:4.5rem)]:line-clamp-2 [@container(min-height:4.5rem)]:whitespace-normal">

@@ -47,8 +47,12 @@ export interface PlannerWeekProps {
 	useAmPm?: boolean;
 	/** Asks for a name and description before an event is created. */
 	usePlaceholder?: boolean;
-	/** Lets events be renamed from their popover. */
-	canRename?: boolean;
+	/** What may be done to the events. */
+	canCreateEvents?: boolean;
+	canUpdateEvents?: boolean;
+	canDeleteEvents?: boolean;
+	/** Shown in the toolbar, before the week controls. */
+	toolbarContent?: React.ReactNode;
 	loading?: boolean;
 	startDate?: Date;
 	onStartDateChange?: (date: Date) => void;
@@ -84,7 +88,10 @@ export function PlannerWeek({
 	endTime = 19,
 	useAmPm = false,
 	usePlaceholder = true,
-	canRename = false,
+	canCreateEvents = true,
+	canUpdateEvents = true,
+	canDeleteEvents = false,
+	toolbarContent,
 	loading = false,
 	startDate,
 	onStartDateChange,
@@ -93,11 +100,12 @@ export function PlannerWeek({
 	const [weekStart, setWeekStart] = React.useState(() => startOfWeek(startDate ?? new Date(), { weekStartsOn: 1 }));
 	const [now, setNow] = React.useState(() => new Date());
 
-	const { events, eventPlaceholder, updateEvent, renameEvent, handleCreate, handlePlaceholderConfirm, handlePlaceholderUpdate, handlePlaceholderDismiss } = useEventMutations({
-		value,
-		onValueChange,
-		usePlaceholder
-	});
+	const { events, eventPlaceholder, updateEvent, editEvent, deleteEvent, handleCreate, handlePlaceholderConfirm, handlePlaceholderUpdate, handlePlaceholderDismiss } =
+		useEventMutations({
+			value,
+			onValueChange,
+			usePlaceholder
+		});
 
 	useEffect(() => {
 		if (startDate) {
@@ -233,7 +241,9 @@ export function PlannerWeek({
 		<DragDropProvider sensors={sensors} onDragStart={handleDragStart} onDragMove={handleDragMove} onDragOver={handleDragOver} onDragEnd={handleDragEnd}>
 			<PlannerDragContext.Provider value={{ activeId, activeSpan, overDateKey, transformY, isDropValid }}>
 				<div className={cn("bg-background flex h-full w-full flex-col overflow-hidden select-none", className)}>
-					<PlannerWeekToolbar weekStart={weekStart} loading={loading} onDateChange={showWeekOf} />
+					<PlannerWeekToolbar weekStart={weekStart} loading={loading} onDateChange={showWeekOf}>
+						{toolbarContent}
+					</PlannerWeekToolbar>
 
 					<div className="relative flex-1 overflow-auto overscroll-contain" ref={scrollContainerRef}>
 						<PlannerWeekHeadings renderedDates={renderedDates} days={days} today={now} minWidth={minWidth} />
@@ -274,7 +284,11 @@ export function PlannerWeek({
 											disabledEvents={disabled.filter((event) => formatDateKey(event.event_start) === dateKey)}
 											onCreate={handleCreate}
 											onResize={updateEvent}
-											onRename={canRename ? renameEvent : undefined}
+											canCreate={canCreateEvents}
+											canUpdate={canUpdateEvents}
+											canDelete={canDeleteEvents}
+											onEdit={canUpdateEvents ? editEvent : undefined}
+											onDelete={canDeleteEvents ? deleteEvent : undefined}
 											useAmPm={useAmPm}
 											isDayDisabled={!days.includes(date.getDay())}
 											isWeekend={date.getDay() === 0 || date.getDay() === 6}

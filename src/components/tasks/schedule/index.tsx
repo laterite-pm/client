@@ -57,11 +57,11 @@ export default function ScheduleTaskModal({ children }: ScheduleTaskModalProps) 
 	const { t } = useTranslation("tasks");
 
 	const currentUserId = auth.activeSession?.user_id;
-	const canSearchAllPlanners = auth.hasPermission("planner:manage") && auth.hasPermission("users:read");
+	const canSearchAllPlanners = auth.hasPermission("planner:create") && auth.hasPermission("users:read");
 
 	const { data: sharedPlanners } = useQuery({
-		queryKey: ["planner", "shared", currentUserId],
-		queryFn: () => fetch<SelectableUser>({ method: "GET", url: "/planner/shared" }, auth),
+		queryKey: ["planner", "shared", "create", currentUserId],
+		queryFn: () => fetch<SelectableUser>({ method: "GET", url: "/planner/shared", params: { permission: "create" } }, auth),
 		enabled: taskScheduleDialog.open && !canSearchAllPlanners
 	});
 

@@ -14,10 +14,11 @@ interface PlannerWeekToolbarProps {
 	loading: boolean;
 	/** Called with any date in the week to show. */
 	onDateChange: (date: Date) => void;
+	children?: React.ReactNode;
 }
 
 /** Renders the month and week being shown, with the controls to move to another week. */
-export default function PlannerWeekToolbar({ weekStart, loading, onDateChange }: PlannerWeekToolbarProps) {
+export default function PlannerWeekToolbar({ weekStart, loading, onDateChange, children }: PlannerWeekToolbarProps) {
 	const { t, i18n } = useTranslation("planner");
 
 	return (
@@ -35,7 +36,8 @@ export default function PlannerWeekToolbar({ weekStart, loading, onDateChange }:
 				{loading && <Spinner className="text-foreground-muted" aria-label={t("common:loading")} />}
 			</div>
 
-			<div className="flex shrink-0 items-center gap-1">
+			<div className="flex min-w-0 shrink-0 items-center gap-1">
+				{children}
 				<Button type="button" variant="surface" onClick={() => onDateChange(new Date())}>
 					{t("today")}
 				</Button>

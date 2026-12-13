@@ -3,7 +3,7 @@
 
 import { forwardRef, useEffect, useState } from "react";
 import { Input } from "./input";
-import { Check, Settings2 } from "lucide-react";
+import { Ban, Check, Settings2 } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 import { cn } from "@/lib/common/utils";
 import type { ButtonProps } from "@/components/ui/button";
@@ -14,6 +14,8 @@ interface ColorPickerProps {
 	value?: string;
 	defaultValue?: string;
 	onChange?: (value: string) => void;
+	/** Adds a first swatch that stands for no color at all, reported as an empty string. */
+	none?: boolean;
 }
 
 const colors = [
@@ -26,10 +28,10 @@ const colors = [
 	"#F59E0B" // Amber
 ];
 
-export function ColorPicker({ value, defaultValue = colors[0], onChange }: ColorPickerProps) {
+export function ColorPicker({ value, defaultValue = colors[0], onChange, none = false }: ColorPickerProps) {
 	const isControlled = typeof value === "string";
 	const currentValue = isControlled ? value : defaultValue;
-	const [customColor, setCustomColor] = useState(currentValue);
+	const [customColor, setCustomColor] = useState(currentValue || "#ffffff");
 
 	const handleColorChange = (color: string) => {
 		setCustomColor(color);
@@ -39,6 +41,19 @@ export function ColorPicker({ value, defaultValue = colors[0], onChange }: Color
 	return (
 		<div className="flex items-center justify-between gap-3">
 			<div className="flex items-center gap-2">
+				{none && (
+					<button
+						type="button"
+						className={cn(
+							"text-foreground-muted relative flex h-6 w-6 cursor-pointer items-center justify-center rounded-full",
+							currentValue === "" && "outline-2 outline-offset-2"
+						)}
+						style={{ outlineColor: "var(--color-foreground-muted)" }}
+						onClick={() => onChange?.("")}
+					>
+						<Ban className="h-5 w-5" />
+					</button>
+				)}
 				{colors.map((color) => (
 					<button
 						key={color}
@@ -83,10 +98,11 @@ export const ColorPickerDropdown = forwardRef<HTMLInputElement, Omit<ButtonProps
 	({ children, disabled, value, defaultValue = "#fff", onChange, onBlur }, ref) => {
 		const [open, setOpen] = useState(false);
 		const isControlled = typeof value === "string";
-		const [localValue, setLocalValue] = useState(isControlled ? value : defaultValue);
+		// Without a color the picker starts from its default instead of an empty one
+		const [localValue, setLocalValue] = useState(isControlled && value ? value : defaultValue);
 
 		useEffect(() => {
-			if (isControlled) {
+			if (isControlled && value) {
 				setLocalValue(value);
 			}
 		}, [value, isControlled]);

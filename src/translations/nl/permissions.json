@@ -182,9 +182,21 @@
 	},
 	"planner": {
 		"label": "Planner",
-		"manage": {
-			"title": "Planners beheren",
-			"description": "Maakt het mogelijk om afspraken in de planner van andere gebruikers aan te maken en te bewerken."
+		"read": {
+			"title": "Planners bekijken",
+			"description": "Maakt het mogelijk om de planner van een project of van een andere gebruiker te bekijken."
+		},
+		"create": {
+			"title": "Afspraken toevoegen",
+			"description": "Maakt het mogelijk om afspraken in de planner van een project of van een andere gebruiker aan te maken."
+		},
+		"update": {
+			"title": "Afspraken wijzigen",
+			"description": "Maakt het mogelijk om afspraken in de planner van een project of van een andere gebruiker te verplaatsen en een andere naam te geven."
+		},
+		"delete": {
+			"title": "Afspraken verwijderen",
+			"description": "Maakt het mogelijk om afspraken uit de planner van een project of van een andere gebruiker te verwijderen."
 		}
 	},
 	"search": {

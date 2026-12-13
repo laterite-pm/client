@@ -170,6 +170,7 @@ export type PlannerEvent = {
 	event_end: string;
 	event_all_day?: boolean;
 	event_disallow_overlap?: boolean;
+	event_color?: string | null;
 	event_created: string;
 	event_resource_id?: string;
 	event_resource_type: "task";

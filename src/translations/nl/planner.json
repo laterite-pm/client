@@ -12,5 +12,10 @@
 	"event-name-placeholder": "Naam van de afspraak",
 	"start-time": "Begintijd",
 	"end-time": "Eindtijd",
-	"rename": "Afspraak hernoemen"
+	"rename": "Afspraak hernoemen",
+	"delete": "Afspraak verwijderen",
+	"delete-error-toast": "Afspraak verwijderen mislukt",
+	"color": "Kleur",
+	"my-planner": "Mijn planner",
+	"whose-planner": "Wiens planner te tonen"
 }

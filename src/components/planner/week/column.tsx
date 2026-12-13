@@ -19,14 +19,19 @@ interface DayColumnProps {
 	disabledEvents?: TimeSpan[];
 	onCreate: (dateKey: string, start: number, end: number) => void;
 	onResize: (id: string, start: string, end: string, isComplete?: boolean) => void;
-	onRename?: (id: string, name: string) => void;
+	onEdit?: (id: string, changes: { event_name?: string; event_color?: string }) => void;
+	onDelete?: (id: string) => void;
+	/** What may be done to the events in this column. */
+	canCreate?: boolean;
+	canUpdate?: boolean;
+	canDelete?: boolean;
 	useAmPm: boolean;
 	isDayDisabled?: boolean;
 	isWeekend?: boolean;
 	/** Minutes since midnight to draw the current time at, left out on every day but today. */
 	nowMinutes?: number;
 	placeholderEvent?: DraftPlannerEvent | null;
-	onPlaceholderConfirm?: (title: string, description: Record<string, any> | null) => void;
+	onPlaceholderConfirm?: (title: string, description: Record<string, any> | null, color: string) => void;
 	onPlaceholderUpdate?: (start: string, end: string) => void;
 	onPlaceholderDismiss?: () => void;
 }
@@ -120,7 +125,11 @@ export default function DayColumn({
 	disabledEvents = [],
 	onCreate,
 	onResize,
-	onRename,
+	onEdit,
+	onDelete,
+	canCreate = true,
+	canUpdate = true,
+	canDelete = false,
 	useAmPm,
 	isDayDisabled = false,
 	isWeekend = false,
@@ -156,7 +165,7 @@ export default function DayColumn({
 		disabledEvents,
 		onCreate,
 		dateKey,
-		isDayDisabled
+		isDayDisabled: isDayDisabled || !canCreate
 	});
 
 	const showGhost = context?.activeId && context.overDateKey === dateKey && containerRef.current && !isDayDisabled;
@@ -183,7 +192,7 @@ export default function DayColumn({
 	return (
 		<div
 			ref={mergedRef}
-			className={cn("relative isolate min-w-25 flex-1 border-r last:border-r-0", isWeekend && "bg-background-surface/50", !isDayDisabled && "cursor-cell")}
+			className={cn("relative isolate min-w-25 flex-1 border-r last:border-r-0", isWeekend && "bg-background-surface/50", !isDayDisabled && canCreate && "cursor-cell")}
 			onPointerDown={handlePointerDown}
 			onClick={handleClick}
 		>
@@ -209,7 +218,7 @@ export default function DayColumn({
 			{ghostStyle && (
 				<div
 					className={cn(
-						"pointer-events-none absolute right-0.5 left-0.5 z-0 rounded-md border border-dashed transition-all duration-100 ease-out",
+						"pointer-events-none absolute right-0.5 left-0.5 z-0 rounded-lg border border-dashed transition-all duration-100 ease-out",
 						context?.isDropValid ? "bg-notice/10 border-notice/50" : "bg-danger/5 border-danger/40"
 					)}
 					style={ghostStyle}
@@ -225,12 +234,13 @@ export default function DayColumn({
 					minStart={startOffset}
 					maxEnd={displayEndTime * 60}
 					onResize={onResize}
-					onRename={onRename}
+					onEdit={canUpdate ? onEdit : undefined}
+					onDelete={canDelete ? onDelete : undefined}
 					useAmPm={useAmPm}
 					timeIncrements={timeIncrements}
 					containerRef={containerRef}
 					isDragging={context?.activeId === event.event_id}
-					isLocked={isDayDisabled}
+					isLocked={isDayDisabled || !canUpdate}
 					column={event.column}
 					totalColumns={event.totalColumns}
 				/>
@@ -257,7 +267,7 @@ export default function DayColumn({
 
 			{isCreating && creationStart !== null && currentMouseY !== null && (
 				<div
-					className="bg-primary/10 border-primary pointer-events-none absolute right-1 left-1 z-20 rounded-md border border-dashed"
+					className="bg-primary/10 border-primary pointer-events-none absolute right-1 left-1 z-20 rounded-lg border border-dashed"
 					style={{
 						top: `${((Math.min(creationStart, currentMouseY) - startOffset) / totalMinutes) * 100}%`,
 						height: `${(Math.abs(currentMouseY - creationStart) / totalMinutes) * 100}%`

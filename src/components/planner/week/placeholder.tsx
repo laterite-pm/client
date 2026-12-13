@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dateTimeToEndMinutes, dateTimeToMinutes, formatDate, formatDisplayTime, minutesToTime, timeToMinutes, withDateTimeMinutes } from "@/lib/common/dates";
 import { Button } from "@/components/ui/button";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
@@ -19,7 +20,7 @@ interface PlaceholderEventProps {
 	displayStartTime: number;
 	displayEndTime: number;
 	useAmPm: boolean;
-	onConfirm?: (title: string, description: null | Record<string, any>) => void;
+	onConfirm?: (title: string, description: null | Record<string, any>, color: string) => void;
 	onUpdate?: (start: string, end: string) => void;
 	onDismiss?: () => void;
 }
@@ -29,6 +30,8 @@ export default function PlaceholderEvent({ event, displayStartTime, displayEndTi
 	const { t, i18n } = useTranslation("planner");
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState<Record<string, any> | null>(null);
+	// "", so a new event has no color until one is picked.
+	const [color, setColor] = useState("");
 	const inputRef = useRef<HTMLInputElement>(null);
 	const ignoreDismissRef = useRef(true);
 
@@ -77,7 +80,7 @@ export default function PlaceholderEvent({ event, displayStartTime, displayEndTi
 				}}
 			>
 				<PopoverTrigger nativeButton={false} className="pointer-events-auto h-full w-full" render={<div />}>
-					<div className="border-primary bg-primary/10 text-primary h-full overflow-hidden rounded-md border border-dashed px-2 py-1 text-xs font-medium tabular-nums">
+					<div className="border-primary bg-primary/10 text-primary h-full overflow-hidden rounded-lg border border-dashed px-2 py-1 text-xs font-medium tabular-nums">
 						{displayTime(startMinutes)} – {displayTime(endMinutes)}
 					</div>
 				</PopoverTrigger>
@@ -94,7 +97,7 @@ export default function PlaceholderEvent({ event, displayStartTime, displayEndTi
 							onKeyDown={(e) => {
 								if (e.key === "Enter") {
 									e.preventDefault();
-									onConfirm?.(title, description);
+									onConfirm?.(title, description, color);
 								}
 							}}
 						/>
@@ -144,6 +147,11 @@ export default function PlaceholderEvent({ event, displayStartTime, displayEndTi
 						</Select>
 					</div>
 
+					<div className="flex flex-col gap-1.5">
+						<span className="text-foreground-muted text-xs">{t("color")}</span>
+						<ColorPicker none value={color} onChange={setColor} />
+					</div>
+
 					<Editor
 						placeholder="tasks:description-placeholder"
 						tools={["history", "blockTypes", "styles"]}
@@ -156,7 +164,7 @@ export default function PlaceholderEvent({ event, displayStartTime, displayEndTi
 						<Button type="button" variant="outline" size="sm" onClick={() => onDismiss?.()}>
 							{t("common:cancel")}
 						</Button>
-						<Button type="button" size="sm" disabled={title.trim() === ""} onClick={() => onConfirm?.(title, description)}>
+						<Button type="button" size="sm" disabled={title.trim() === ""} onClick={() => onConfirm?.(title, description, color)}>
 							{t("common:save")}
 						</Button>
 					</div>

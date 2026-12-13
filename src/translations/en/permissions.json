@@ -182,9 +182,21 @@
 	},
 	"planner": {
 		"label": "Planner",
-		"manage": {
-			"title": "Manage planners",
-			"description": "Allows creating and editing events on other users' planners."
+		"read": {
+			"title": "View planners",
+			"description": "Allows viewing the planner of a project or of another user."
+		},
+		"create": {
+			"title": "Add planner events",
+			"description": "Allows putting events on the planner of a project or of another user."
+		},
+		"update": {
+			"title": "Change planner events",
+			"description": "Allows moving, resizing and renaming the events on the planner of a project or of another user."
+		},
+		"delete": {
+			"title": "Delete planner events",
+			"description": "Allows deleting the events on the planner of a project or of another user."
 		}
 	},
 	"search": {
