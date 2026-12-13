@@ -12,9 +12,9 @@ function Popover({ ...props }: PopoverPrimitive.Root.Props) {
 	return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-const PopoverTrigger = React.forwardRef<React.ComponentRef<typeof PopoverPrimitive.Trigger>, PopoverPrimitive.Trigger.Props>(function PopoverTrigger(props, ref) {
-	return <PopoverPrimitive.Trigger data-slot="popover-trigger" ref={ref} {...props} />;
-});
+function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+	return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+}
 
 function PopoverContent({
 	className,

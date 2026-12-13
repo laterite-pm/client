@@ -134,7 +134,6 @@ export function NewProjectModal() {
 			onSubmit: projectSchema
 		},
 		onSubmit: async ({ value }) => {
-			console.log(value);
 			const r = await sendServerRequest(
 				{
 					url: "/projects/create",

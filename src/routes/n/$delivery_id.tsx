@@ -19,8 +19,6 @@ export const Route = createFileRoute("/n/$delivery_id")({
 			context.auth
 		);
 
-		console.log(result);
-
 		return result.match(
 			async (response) => {
 				const delivery = response.data?.[0];

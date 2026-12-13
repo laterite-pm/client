@@ -145,8 +145,6 @@ export const FileBrowser: React.FC<FileBrowserProps> = ({ associatedId, associat
 			auth
 		);
 
-		console.log(result);
-
 		result.match(
 			() => {
 				queryClient.invalidateQueries({ queryKey: ["browser-directories", associatedId, directoryId] });

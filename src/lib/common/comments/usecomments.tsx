@@ -31,7 +31,7 @@ interface CreateCommentProps {
 	comment_associated_id?: string;
 	comment_parent_id?: string;
 	comment_body: CommentBody;
-	comment_association_type: "task";
+	comment_association_type?: "task";
 }
 
 interface UpdateCommentProps {
@@ -107,7 +107,7 @@ export function useComments({ associatedId }: { associatedId?: string }) {
 	});
 
 	const createComment = useMutation({
-		mutationFn: async ({ comment_associated_id, comment_parent_id, comment_body }: CreateCommentProps) => {
+		mutationFn: async ({ comment_associated_id, comment_parent_id, comment_body }: Omit<CreateCommentProps, "comment_association_type">) => {
 			if (!comment_associated_id) throw new Error("Missing comment association");
 
 			const response = await sendServerRequest<{ comment_id: string }, [], CreateCommentProps>(

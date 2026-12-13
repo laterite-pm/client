@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, isValidElement, useEffect, useState } from "react";
 import { Input } from "./input";
 import { Ban, Check, Settings2 } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
@@ -114,9 +114,13 @@ export const ColorPickerDropdown = forwardRef<HTMLInputElement, Omit<ButtonProps
 
 		return (
 			<Popover onOpenChange={setOpen} open={open}>
-				<PopoverTrigger asChild disabled={disabled} onBlur={onBlur}>
-					{children}
-				</PopoverTrigger>
+				{isValidElement(children) ? (
+					<PopoverTrigger render={children} disabled={disabled} onBlur={onBlur} />
+				) : (
+					<PopoverTrigger disabled={disabled} onBlur={onBlur}>
+						{children}
+					</PopoverTrigger>
+				)}
 				<PopoverContent className="w-full">
 					<HexColorPicker color={localValue} onChange={handleColorChange} />
 					<Input maxLength={7} onChange={(e) => handleColorChange(e?.currentTarget?.value)} className="mt-4" ref={ref} value={localValue} />

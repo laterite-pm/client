@@ -3,6 +3,7 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useGlobalDialog } from "@/context/dialog";
+import { TaskAssociationType } from "@/lib/common/server/association-types";
 import { useEffect } from "react";
 
 export const Route = createFileRoute("/share/task/$association_type/$associated_id/$task_id")({
@@ -15,7 +16,10 @@ function RouteComponent() {
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		setTaskSheet({ open: true, taskId: task_id, associatedId: associated_id, associationType: association_type });
+		const associationType: TaskAssociationType | undefined =
+			association_type === "project" || association_type === "assignee" ? association_type : undefined;
+
+		setTaskSheet({ open: true, taskId: task_id, associatedId: associated_id, associationType });
 
 		if (association_type === "project") {
 			navigate({ to: "/app/projects/$project_id", params: { project_id: associated_id }, replace: true });
