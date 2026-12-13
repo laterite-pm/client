@@ -4,8 +4,15 @@
 import { queryOptions } from "@tanstack/react-query";
 import { fetchSingle } from "@fetch";
 import { AuthContext } from "@/lib/common/auth";
-import { Me, UserPermission } from "@/lib/common/server/entity-types";
+import { Me, ProjectPage, UserPermission } from "@/lib/common/server/entity-types";
 import { RowWithMeta } from "@/lib/common/server/fetch";
+
+/**
+ * The project pages the user may open. A planner page takes `planner:read`.
+ */
+export function visiblePages(pages: ProjectPage[] | undefined, permissions: UserPermission[] | undefined) {
+	return pages?.filter((page) => page.page_type !== "planner" || permissionMatch(permissions, "planner:read")) ?? [];
+}
 
 /**
  * Checks whether any of the needed permissions is granted globally or scoped to

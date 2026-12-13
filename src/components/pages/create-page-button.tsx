@@ -13,7 +13,8 @@ import { useAuth } from "@auth";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { PageType } from "@/lib/common/server/entity-types";
+import { permissionMatch } from "@/lib/common/permission";
+import { PageType, UserPermission } from "@/lib/common/server/entity-types";
 
 export const pageTypes: Record<PageType, { icon: IconName; label: string }> = {
 	"project-overview": { icon: "text-search", label: "overview" },
@@ -23,6 +24,10 @@ export const pageTypes: Record<PageType, { icon: IconName; label: string }> = {
 	files: { icon: "files", label: "files" },
 	notepad: { icon: "notebook-pen", label: "notepad" }
 };
+
+/** The page types the user may add. A planner page takes `planner:read`. */
+export const addablePageTypes = (permissions: UserPermission[] | undefined) =>
+	(Object.keys(pageTypes) as PageType[]).filter((type) => type !== "planner" || permissionMatch(permissions, "planner:read"));
 
 interface CreatePageButtonProps {
 	associationType: "project" | "user";

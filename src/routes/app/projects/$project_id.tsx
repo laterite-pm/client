@@ -6,7 +6,7 @@ import Page from "@/components/layout/page";
 import { Client, Project } from "@/lib/common/server/entity-types";
 import { fetchSingle, sendServerRequest } from "@fetch";
 import { AuthContext } from "@/lib/common/auth";
-import { mePermissionsQueryOptions, permissionMatch } from "@/lib/common/permission";
+import { mePermissionsQueryOptions, permissionMatch, visiblePages } from "@/lib/common/permission";
 import { useAuth } from "@auth";
 import DotPatternBackground from "@/components/layout/dot-pattern";
 import ProjectIcon from "@/components/projects/project-icon";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/common/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NotificationPreferencesDialog } from "@/components/settings/notification-preferences";
-import { CreatePageButton } from "@/components/pages/create-page-button";
+import { CreatePageButton, addablePageTypes } from "@/components/pages/create-page-button";
 import { PageTabs } from "@/components/pages/page-tabs";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useConfig } from "@/lib/common/config";
@@ -190,14 +190,14 @@ function RouteComponent() {
 								associationType="project"
 								associatedId={project_id}
 								pagesQueryKey={["project", project_id]}
-								pages={project.pages}
+								pages={visiblePages(project.pages, permissions?.data)}
 								activePageId={activePage?.page_id ?? null}
 								canUpdate={permissionMatch(permissions?.data, "projects:update-pages")}
 								canDelete={permissionMatch(permissions?.data, "projects:delete-pages")}
 							/>
 
 							{permissionMatch(permissions?.data, "projects:create-pages") && (
-								<CreatePageButton associationType="project" associatedId={project_id} pagesQueryKey={["project", project_id]} />
+								<CreatePageButton associationType="project" associatedId={project_id} pagesQueryKey={["project", project_id]} types={addablePageTypes(permissions?.data)} />
 							)}
 						</>
 					) : null}

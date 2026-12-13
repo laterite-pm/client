@@ -4,7 +4,7 @@
 import { createFileRoute, notFound, retainSearchParams } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useAuth } from "@auth";
-import { mePermissionsQueryOptions, permissionMatch } from "@/lib/common/permission";
+import { mePermissionsQueryOptions, permissionMatch, visiblePages } from "@/lib/common/permission";
 import { z } from "zod";
 import { taskPageView, tasksQueryOptions, taskViewFilters } from "@/components/tasks/query";
 import { TaskViewPage } from "@/components/pages/task-view-page";
@@ -24,8 +24,12 @@ export const Route = createFileRoute("/app/projects/$project_id/$page_id")({
 	validateSearch: pageSearch.parse,
 	loaderDeps: ({ search }) => search,
 	loader: async ({ params, context, deps }) => {
-		const project = await context.queryClient.query({ ...projectQueryOptions(params.project_id, context.auth), staleTime: "static" });
-		const page = project?.pages?.find((p) => p.page_id === params.page_id);
+		const [project, permissions] = await Promise.all([
+			context.queryClient.query({ ...projectQueryOptions(params.project_id, context.auth), staleTime: "static" }),
+			context.queryClient.query({ ...mePermissionsQueryOptions(params.project_id, context.auth), staleTime: "static" })
+		]);
+		// A page the user may not open is not there, like its tab is not shown
+		const page = visiblePages(project?.pages, permissions?.data).find((p) => p.page_id === params.page_id);
 
 		if (!page) throw notFound();
 
