@@ -75,27 +75,6 @@ export function useDebounce<T>(value: T, delay = 500): T {
 }
 
 /**
- * Converts an HTML string to plain text by stripping all HTML tags.
- *
- * This function creates a temporary DOM element, sets its innerHTML to the
- * provided HTML string, and then extracts the text content. This approach
- * ensures that HTML entities are properly decoded and that all tags are
- * removed, leaving only the plain text.
- *
- * @param html - The HTML string to convert to plain text.
- * @returns The plain text content with all HTML tags removed.
- *
- * @example
- * const html = "<p>Hello <strong>world</strong>!</p>";
- * const text = htmlToPlainText(html); // "Hello world!"
- */
-export function stripHTMLTags(html: string | undefined): string {
-	const tempDiv = document.createElement("div");
-	tempDiv.innerHTML = html ?? "";
-	return tempDiv.textContent || tempDiv.innerText || "";
-}
-
-/**
  * Simulates a right-click (context menu) event at the center of the element
  * that triggered the given MouseEvent.
  *

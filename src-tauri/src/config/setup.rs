@@ -8,10 +8,13 @@ use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde::Serialize;
 use std::any::{Any, TypeId};
+use std::io::Write;
+#[cfg(unix)]
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::{env, fs, path::PathBuf};
 use toml;
 
-pub const LATERITE_DIR: &str = "laterite";
+pub const LATERITE_DIR: &str = "laterite-desktop";
 pub const CONFIG_DIR: &str = ".config";
 pub const CONFIG_FILE: &str = "config.toml";
 pub const SESSIONS_FILE: &str = "sessions.toml";
@@ -75,7 +78,10 @@ fn get_config_dir() -> Result<std::path::PathBuf, LateriteError> {
 pub fn init_config() -> Result<(), LateriteError> {
     let config_dir = get_config_dir()?;
     let config_file = config_dir.join(CONFIG_FILE);
-    let _ = fs::create_dir_all(config_dir);
+    fs::create_dir_all(&config_dir)?;
+
+    #[cfg(unix)]
+    fs::set_permissions(&config_dir, fs::Permissions::from_mode(0o700))?;
 
     // If no config file exists, it must be created
     if !config_file.exists() {
@@ -155,16 +161,35 @@ where
     let toml_string = toml::to_string(&config)?;
     let config_file = get_config_path_from_struct::<T>()?;
 
-    match fs::write(&config_file, toml_string) {
-        Ok(_) => return Ok(()),
-        Err(e) => {
-            return Err(LateriteError {
-                message: format!(
-                    "Unable to write to config file '{}': {}",
-                    config_file.display(),
-                    e
-                ),
-            })
-        }
+    if let Some(parent) = config_file.parent() {
+        fs::create_dir_all(parent)?;
+        #[cfg(unix)]
+        fs::set_permissions(parent, fs::Permissions::from_mode(0o700))?;
     }
+
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+
+    #[cfg(unix)]
+    options.mode(0o600);
+
+    let write_result = options
+        .open(&config_file)
+        .and_then(|mut file| file.write_all(toml_string.as_bytes()));
+
+    if let Err(e) = write_result {
+        return Err(LateriteError {
+            message: format!(
+                "Unable to write to config file '{}': {}",
+                config_file.display(),
+                e
+            ),
+        });
+    }
+
+    // Tighten permissions on pre-existing files as well.
+    #[cfg(unix)]
+    fs::set_permissions(&config_file, fs::Permissions::from_mode(0o600))?;
+
+    Ok(())
 }

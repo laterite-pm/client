@@ -39,6 +39,14 @@ pub async fn sso_sign_in(
         .map_err(|_| "sso-failed".to_string())?
         .port();
 
+    if provider.is_empty()
+        || !provider
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return Err("invalid-url".to_string());
+    }
+
     let mut start_url = Url::parse(&format!("{host}/api/sso/{provider}/start"))
         .map_err(|_| "invalid-url".to_string())?;
 
