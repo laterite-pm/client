@@ -111,8 +111,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 		retry: false
 	});
 
-	// fetchTheme resolves to null when the server does not respond.
-	const themeDefinition = fetchedTheme ?? (themePending ? undefined : fallbackTheme);
+	// fetchTheme resolves to null when the server does not respond. A proxy in front of the server can also
+	// answer 200 with a page of its own (maintenance, SPA fallback), which arrives here as a string.
+	const themeDefinition = fetchedTheme?.default ? fetchedTheme : themePending ? undefined : fallbackTheme;
 
 	// The variant is a choice per device, so unlike the theme it is not a setting of the user.
 	const [selectedThemeVariant, setSelectedThemeVariant] = useState(() => localStorage.getItem("themeVariant") || "system");

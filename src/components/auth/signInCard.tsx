@@ -102,7 +102,7 @@ export const SignInCard = () => {
 					{t("sign-in")}
 				</Button>
 
-				<SsoButtons redirect={router.state.location.href} />
+				<SsoButtons redirect={router.state.location.href} host={activeSession?.host} redirectAfterLogin={false} onError={setError} />
 			</DialogContent>
 		</Dialog>
 	);

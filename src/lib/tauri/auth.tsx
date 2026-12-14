@@ -169,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 		[session]
 	);
 
-	const signInWithProvider = useCallback<AuthContext["signInWithProvider"]>(async ({ host, provider }) => {
+	const signInWithProvider = useCallback<AuthContext["signInWithProvider"]>(async ({ host, provider, redirectAfterLogin = true }) => {
 		// The server only trades the code for tokens together with this verifier, so a code
 		// picked up by another program on this computer is worthless.
 		const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -203,7 +203,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 					return t("error.empty-response");
 				}
 
-				return startSession(host, response_data, true);
+				return startSession(host, response_data, redirectAfterLogin);
 			},
 			(err) => {
 				console.error(err);

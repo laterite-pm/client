@@ -37,9 +37,20 @@ const providers: Record<SsoProvider, { label: string; icon: () => React.JSX.Elem
  *
  * @param redirect - The app path to open after signing in. Web only.
  * @param host - The server to sign in to. Desktop only, where nothing renders without it.
+ * @param redirectAfterLogin - Whether the desktop app opens the start page after signing in. Defaults to true.
  * @param onError - Receives the message of a failed desktop sign-in.
  */
-export const SsoButtons = ({ redirect, host, onError }: { redirect?: string; host?: string; onError?: (error: string) => void }) => {
+export const SsoButtons = ({
+	redirect,
+	host,
+	redirectAfterLogin,
+	onError
+}: {
+	redirect?: string;
+	host?: string;
+	redirectAfterLogin?: boolean;
+	onError?: (error: string) => void;
+}) => {
 	const { t } = useTranslation("auth");
 	const { signInWithProvider } = useAuth();
 	const [enabled, setEnabled] = useState<SsoProvider[]>([]);
@@ -79,7 +90,7 @@ export const SsoButtons = ({ redirect, host, onError }: { redirect?: string; hos
 			attempt.current += 1;
 			const current = attempt.current;
 
-			const result = await signInWithProvider({ host, provider });
+			const result = await signInWithProvider({ host, provider, redirectAfterLogin });
 			if (current !== attempt.current) return;
 
 			setLoading(null);

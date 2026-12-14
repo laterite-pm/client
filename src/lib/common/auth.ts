@@ -15,7 +15,7 @@ export interface AuthContext {
 	sessions: Array<DisplaySession>;
 	setActiveSession: (host: string, userId: string) => Promise<void>;
 	activeSession: Session;
-	signInWithProvider: (values: { host: string; provider: SsoProvider }) => Promise<true | string>;
+	signInWithProvider: (values: { host: string; provider: SsoProvider; redirectAfterLogin?: boolean }) => Promise<true | string>;
 
 	// Web version specific
 	setSession: React.Dispatch<React.SetStateAction<Session | null>>;
