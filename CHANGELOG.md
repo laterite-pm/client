@@ -11,6 +11,12 @@ in the next listed release.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+### Fixed
+
+- Desktop: the "Your session has expired" dialog shows the SSO buttons of the server, so accounts without a password can sign in again. Signing in this way keeps the current page open.
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
@@ -42,6 +48,7 @@ in the next listed release.
 
 Initial release.
 
-[Unreleased]: https://github.com/laterite-pm/client/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/laterite-pm/client/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/laterite-pm/client/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/laterite-pm/client/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/laterite-pm/client/releases/tag/v0.1.0
