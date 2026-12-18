@@ -10,6 +10,7 @@
 		"build": "tsc && vite build",
 		"build:web": "VITE_PLATFORM=web vite build",
 		"build:desktop": "vite build",
+		"lint": "eslint src",
 		"preview": "vite preview",
 		"tauri": "tauri",
 		"dev:desktop": "tauri dev --config src-tauri/tauri.dev.conf.json"
@@ -77,6 +78,8 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@babel/core": "^8.1.8",
+		"@babel/eslint-parser": "^8.1.8",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@tanstack/router-plugin": "^1.170.0",
 		"@tauri-apps/cli": "^2.13.0",
@@ -88,6 +91,8 @@
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.0",
 		"concurrently": "^10.0.7",
+		"eslint": "^10.17.0",
+		"eslint-plugin-react-hooks": "^7.1.1",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2",
 		"vite": "^8.4.0"

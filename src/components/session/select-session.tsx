@@ -16,11 +16,11 @@ import { getUserColor } from "@/lib/common/user-color";
 import { useGlobalDialog } from "@/context/dialog";
 
 export function AccountSwitcher() {
-	if (import.meta.env.VITE_PLATFORM === "web") return null;
-
 	const { t } = useTranslation("auth");
 	const { sessions, activeSession, setActiveSession } = useAuth();
 	const { accountSwitcher, openAccountSwitcher, closeAccountSwitcher } = useGlobalDialog();
+
+	if (import.meta.env.VITE_PLATFORM === "web") return null;
 
 	const onSelect = (s: DisplaySession) => {
 		closeAccountSwitcher();

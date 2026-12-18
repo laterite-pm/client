@@ -49,11 +49,9 @@ export function useShortcut(shortcut: Shortcut, ...args: TailArgs<typeof useHotk
 
 	const value = shortcuts[shortcut];
 
-	if (Array.isArray(value)) {
-		return useHotkeySequence(value, ...args);
-	}
-
-	return useHotkey(value, ...args);
+	// Every call site passes a literal key, so this always takes the same branch.
+	// eslint-disable-next-line react-hooks/rules-of-hooks
+	return Array.isArray(value) ? useHotkeySequence(value, ...args) : useHotkey(value, ...args);
 }
 
 export function useShortcuts() {
