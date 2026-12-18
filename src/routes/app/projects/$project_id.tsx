@@ -86,8 +86,6 @@ function RouteComponent() {
 	const activePage = project?.pages?.find((page) => page.page_id === page_id);
 	const isSettings = pathname.includes("/settings");
 
-	if (!project) return null;
-
 	const updateProject = useCallback(
 		async (column: keyof Project, value: string | number) => {
 			const data: Partial<Project> = {
@@ -119,6 +117,8 @@ function RouteComponent() {
 		}
 	});
 
+	if (!project) return null;
+
 	const topbarRight = (
 		<div className="flex items-center gap-2">
 			<NotificationPreferencesDialog
@@ -128,13 +128,7 @@ function RouteComponent() {
 				trigger={<Button size="icon-sm" variant="outline" icon={BellDot} aria-label={t("settings:notifications.scoped.project.title")} />}
 			/>
 
-			{permissionMatch(permissions?.data, [
-				"projects:update",
-				"projects:delete",
-				"roles:read",
-				"projects:view-collaborators",
-				"fields:read"
-			]) && (
+			{permissionMatch(permissions?.data, ["projects:update", "projects:delete", "roles:read", "projects:view-collaborators", "fields:read"]) && (
 				<Button
 					icon="cog"
 					size="sm"
@@ -197,7 +191,12 @@ function RouteComponent() {
 							/>
 
 							{permissionMatch(permissions?.data, "projects:create-pages") && (
-								<CreatePageButton associationType="project" associatedId={project_id} pagesQueryKey={["project", project_id]} types={addablePageTypes(permissions?.data)} />
+								<CreatePageButton
+									associationType="project"
+									associatedId={project_id}
+									pagesQueryKey={["project", project_id]}
+									types={addablePageTypes(permissions?.data)}
+								/>
 							)}
 						</>
 					) : null}
