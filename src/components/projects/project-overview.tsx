@@ -141,11 +141,33 @@ export const ProjectOverview: React.FC = () => {
 	const progress = totalTasks === 0 ? 0 : Math.round((finishedTasks / totalTasks) * 100);
 
 	return (
-		<div className="mx-auto flex max-w-400 flex-col gap-4">
-			<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-				<Card className="flex min-h-64 flex-col">
-					<CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
-						<CardTitle className="flex-1">
+		<div className="mx-auto flex w-full max-w-400 flex-col gap-4 pb-6">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+				<TaskStatusCard metric="open" stats={overview?.open} due={overview?.due} />
+				<TaskStatusCard metric="overdue" stats={overview?.overdue} />
+				<TaskStatusCard metric="completed" stats={overview?.completed} />
+
+				<Card className="flex flex-col justify-between gap-6 p-6">
+					<div className="flex items-center gap-2">
+						<div className="bg-info/10 text-info flex size-7 items-center justify-center rounded-md">
+							<Target className="size-4" />
+						</div>
+						<CardDescription>{t("overview.stats.progress")}</CardDescription>
+					</div>
+
+					<div>
+						<p className="text-3xl font-semibold tracking-tight">{progress}%</p>
+						<Progress className="mt-2" value={progress} />
+						<p className="text-foreground-muted mt-2 text-xs">{t("overview.stats.progress-subtext", { closed: finishedTasks, total: totalTasks })}</p>
+					</div>
+				</Card>
+			</div>
+
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
+				{/* Fixed height with the text scrolling inside, so a long description or the toolbar opening never moves the rest of the page. */}
+				<Card className="flex h-128 flex-col overflow-hidden xl:col-span-2">
+					<CardHeader className="flex-row items-center justify-between gap-4 space-y-0 pb-3 sm:pb-3">
+						<CardTitle className="flex min-h-7 flex-1 items-center">
 							<input
 								value={descriptionTitle}
 								onChange={(e) => setDescriptionTitle(e.target.value)}
@@ -156,27 +178,11 @@ export const ProjectOverview: React.FC = () => {
 								className="placeholder:text-foreground/50 w-full bg-transparent outline-none"
 							/>
 						</CardTitle>
-					</CardHeader>
-
-					<CardContent className="flex min-h-0 flex-1 flex-col">
-						<Editor
-							initialContent={project?.project_description}
-							readOnly={!canUpdateProject}
-							onChange={(value) => setDescription(JSON.stringify(value))}
-							focusMode="compact"
-							className="flex-1"
-							inputClassName="flex-1"
-							compactClassName="border-transparent"
-							compactInputClassName="bg-transparent"
-							compactContentClassName="p-0"
-						/>
 
 						{canUpdateProject && hasChanges && (
 							<Button
 								size="sm"
 								disabled={update.isPending}
-								// Keeps the editor focused, otherwise its toolbar collapses on blur and moves the button away before the click lands.
-								onMouseDown={(e) => e.preventDefault()}
 								onClick={() =>
 									update.mutate({
 										...(descriptionTitle !== (project?.project_description_title ?? "") && { project_description_title: descriptionTitle }),
@@ -187,39 +193,30 @@ export const ProjectOverview: React.FC = () => {
 								{t("common:save")}
 							</Button>
 						)}
-					</CardContent>
+					</CardHeader>
+
+					<Editor
+						initialContent={project?.project_description}
+						readOnly={!canUpdateProject}
+						onChange={(value) => setDescription(JSON.stringify(value))}
+						focusMode="expand-on-focus"
+						className="min-h-0 flex-1 overflow-y-auto rounded-none border-0"
+						toolbarClassName="rounded-none border-t px-2 sm:px-5"
+						inputClassName="flex-1 bg-transparent"
+						excludeBlockTypes={["h1"]}
+						// The card title is the top heading, so headings start one level below it. A heading 1 can still come in through
+						// the project settings, a shortcut or markdown, and is shown as a heading 2.
+						contentClassName="px-3 py-3 text-sm leading-relaxed sm:px-6 [&_h1]:mt-4 [&_h1]:mb-1.5 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h2]:text-base [&_h3]:mt-3 [&_h3]:mb-1 [&_h3]:text-sm [&>:first-child]:mt-0"
+					/>
 				</Card>
 
-				<div className="grid h-max gap-4 sm:grid-cols-2">
-					<TaskStatusCard metric="open" stats={overview?.open} due={overview?.due} />
-					<TaskStatusCard metric="overdue" stats={overview?.overdue} />
-					<TaskStatusCard metric="completed" stats={overview?.completed} />
-
-					<Card className="flex flex-col justify-between gap-6 p-6">
-						<div className="flex items-center gap-2">
-							<div className="bg-info/10 text-info flex size-7 items-center justify-center rounded-md">
-								<Target className="size-4" />
-							</div>
-							<CardDescription>{t("overview.stats.progress")}</CardDescription>
-						</div>
-
-						<div>
-							<p className="text-3xl font-semibold tracking-tight">{progress}%</p>
-							<Progress className="mt-2" value={progress} />
-							<p className="text-foreground-muted mt-2 text-xs">{t("overview.stats.progress-subtext", { closed: finishedTasks, total: totalTasks })}</p>
-						</div>
-					</Card>
-				</div>
-			</div>
-
-			<div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-				<Card className="overflow-hidden xl:col-span-3">
+				<Card className="flex h-128 flex-col overflow-hidden xl:col-span-3">
 					<CardHeader>
 						<CardTitle>{t("overview.deadlines.title")}</CardTitle>
 						<CardDescription>{t("overview.deadlines.description")}</CardDescription>
 					</CardHeader>
 
-					<div className="max-h-120 overflow-auto">
+					<div className="min-h-0 flex-1 overflow-auto">
 						<div className="min-w-202.5">
 							<div className="bg-background-surface border-border sticky top-0 z-10 flex border-y px-4">
 								{" "}
@@ -298,43 +295,40 @@ export const ProjectOverview: React.FC = () => {
 						</div>
 					</div>
 				</Card>
-
-				<Card className="xl:col-span-2">
-					<CardHeader>
-						<CardTitle>{t("overview.statuses.title")}</CardTitle>
-						<CardDescription>{t("overview.statuses.description")}</CardDescription>
-					</CardHeader>
-
-					<CardContent className="flex flex-col gap-6">
-						<div className="bg-background-elevated flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
-							{statusCounts
-								?.filter((status) => status.count > 0)
-								.map((status) => (
-									<div
-										key={status.status_id ?? "none"}
-										className={cn(!status.status_id && "bg-border")}
-										style={{ flexGrow: status.count, backgroundColor: status.status_color ?? undefined }}
-									/>
-								))}
-						</div>
-
-						<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-							{statusCounts?.map((status) => (
-								<div key={status.status_id ?? "none"} className="flex flex-col gap-1">
-									<div className="flex items-center gap-2">
-										<span
-											className={cn("size-2 rounded-full", !status.status_id && "bg-border")}
-											style={{ backgroundColor: status.status_color ?? undefined }}
-										/>
-										<span className="text-foreground-muted text-xs">{status.status_name ?? t("tasks:group.no-status")}</span>
-									</div>
-									<p className="text-xl font-semibold">{status.count}</p>
-								</div>
-							))}
-						</div>
-					</CardContent>
-				</Card>
 			</div>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>{t("overview.statuses.title")}</CardTitle>
+					<CardDescription>{t("overview.statuses.description")}</CardDescription>
+				</CardHeader>
+
+				<CardContent className="flex flex-col gap-6">
+					<div className="bg-background-elevated flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
+						{statusCounts
+							?.filter((status) => status.count > 0)
+							.map((status) => (
+								<div
+									key={status.status_id ?? "none"}
+									className={cn(!status.status_id && "bg-border")}
+									style={{ flexGrow: status.count, backgroundColor: status.status_color ?? undefined }}
+								/>
+							))}
+					</div>
+
+					<div className="flex flex-wrap gap-x-10 gap-y-4">
+						{statusCounts?.map((status) => (
+							<div key={status.status_id ?? "none"} className="flex flex-col gap-1">
+								<div className="flex items-center gap-2">
+									<span className={cn("size-2 rounded-full", !status.status_id && "bg-border")} style={{ backgroundColor: status.status_color ?? undefined }} />
+									<span className="text-foreground-muted text-xs">{status.status_name ?? t("tasks:group.no-status")}</span>
+								</div>
+								<p className="text-xl font-semibold">{status.count}</p>
+							</div>
+						))}
+					</div>
+				</CardContent>
+			</Card>
 		</div>
 	);
 };
