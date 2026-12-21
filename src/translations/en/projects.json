@@ -90,7 +90,7 @@
 		"delete-error-toast": "Failed to delete the template",
 		"save-title": "Save as template",
 		"save-button": "Save as template",
-		"save-dialog-description": "A template keeps the tasks, sections, statuses, fields and pages of this project. Comments and assignees are left out, and dates are stored relative to the first date in the project.",
+		"save-dialog-description": "Reuse this project's setup for new projects.",
 		"save-as": "Save as",
 		"new-template": "New template",
 		"name": "Template name",

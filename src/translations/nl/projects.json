@@ -90,7 +90,7 @@
 		"delete-error-toast": "Template verwijderen mislukt",
 		"save-title": "Opslaan als template",
 		"save-button": "Opslaan als template",
-		"save-dialog-description": "Een template bewaart de taken, secties, statussen, velden en pagina's van dit project. Reacties en toegewezen gebruikers blijven achterwege, en datums worden opgeslagen ten opzichte van de eerste datum in het project.",
+		"save-dialog-description": "Gebruik de opzet van dit project opnieuw voor nieuwe projecten.",
 		"save-as": "Opslaan als",
 		"new-template": "Nieuwe template",
 		"name": "Naam van de template",
