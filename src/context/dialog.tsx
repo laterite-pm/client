@@ -22,7 +22,7 @@ type TaskScheduleDialog = {
 	taskId: string | undefined;
 };
 
-type NewProjectModal = {
+type NewProjectDialog = {
 	open: boolean;
 };
 
@@ -40,8 +40,8 @@ export interface DialogActions {
 	setTaskScheduleDialog: React.Dispatch<React.SetStateAction<TaskScheduleDialog>>;
 	closeTaskScheduleDialog: () => void;
 
-	openNewProjectModal: () => void;
-	closeNewProjectModal: () => void;
+	openNewProjectDialog: () => void;
+	closeNewProjectDialog: () => void;
 
 	openAccountSwitcher: () => void;
 	closeAccountSwitcher: () => void;
@@ -52,7 +52,7 @@ export interface DialogContext extends DialogActions {
 	taskSheet: TaskSheet;
 	fileDialog: FileDialog;
 	taskScheduleDialog: TaskScheduleDialog;
-	newProjectModal: NewProjectModal;
+	newProjectDialog: NewProjectDialog;
 	accountSwitcher: AccountSwitcher;
 }
 
@@ -73,14 +73,14 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 	}));
 	const [fileDialog, setFileDialog] = useState<FileDialog>({ open: false, fileId: undefined });
 	const [taskScheduleDialog, setTaskScheduleDialog] = useState<TaskScheduleDialog>({ open: false, taskId: undefined });
-	const [newProjectModal, setNewProjectModal] = useState<NewProjectModal>({ open: false });
+	const [newProjectDialog, setNewProjectDialog] = useState<NewProjectDialog>({ open: false });
 	const [accountSwitcher, setAccountSwitcher] = useState<AccountSwitcher>({ open: false });
 
 	useEffect(() => {
 		localStorage.setItem(taskSheetExpandedStorageKey, JSON.stringify(taskSheet.expanded ?? false));
 	}, [taskSheet.expanded]);
 
-	const anyDialogOpen = taskSheet.open || fileDialog.open || newProjectModal.open;
+	const anyDialogOpen = taskSheet.open || fileDialog.open || newProjectDialog.open;
 
 	const actions = useMemo<DialogActions>(
 		() => ({
@@ -105,8 +105,8 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 			closeFileDialog: () => setFileDialog({ open: false, fileId: undefined }),
 			setTaskScheduleDialog,
 			closeTaskScheduleDialog: () => setTaskScheduleDialog({ open: false, taskId: undefined }),
-			openNewProjectModal: () => setNewProjectModal({ open: true }),
-			closeNewProjectModal: () => setNewProjectModal({ open: false }),
+			openNewProjectDialog: () => setNewProjectDialog({ open: true }),
+			closeNewProjectDialog: () => setNewProjectDialog({ open: false }),
 			openAccountSwitcher: () => setAccountSwitcher({ open: true }),
 			closeAccountSwitcher: () => setAccountSwitcher({ open: false })
 		}),
@@ -115,7 +115,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 
 	return (
 		<DialogActionsContext.Provider value={actions}>
-			<DialogContext.Provider value={{ ...actions, taskSheet, fileDialog, taskScheduleDialog, newProjectModal, accountSwitcher, anyDialogOpen }}>
+			<DialogContext.Provider value={{ ...actions, taskSheet, fileDialog, taskScheduleDialog, newProjectDialog, accountSwitcher, anyDialogOpen }}>
 				{children}
 			</DialogContext.Provider>
 		</DialogActionsContext.Provider>

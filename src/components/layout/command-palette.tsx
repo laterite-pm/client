@@ -23,7 +23,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 	const { t } = useTranslation();
-	const { openNewProjectModal, openAccountSwitcher } = useGlobalDialog();
+	const { openNewProjectDialog, openAccountSwitcher } = useGlobalDialog();
 	const { displayShortcut } = useShortcuts();
 	const { hasPermission } = useAuth();
 	const { themeType, setThemeType } = useTheme();
@@ -36,7 +36,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 	useShortcut(
 		"new-project",
 		() => {
-			openNewProjectModal();
+			openNewProjectDialog();
 			setOpen(false);
 		},
 		{ enabled: hasPermission("projects:create") }
@@ -125,7 +125,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ size = "default"
 							</CommandItem>
 
 							{hasPermission("projects:create") && (
-								<CommandItem onSelect={() => selectAndClose(openNewProjectModal)}>
+								<CommandItem onSelect={() => selectAndClose(openNewProjectDialog)}>
 									<PlusIcon />
 									<span>New Project</span>
 									<CommandShortcut>{displayShortcut("new-project")}</CommandShortcut>

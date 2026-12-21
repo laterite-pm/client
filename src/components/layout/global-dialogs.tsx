@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { TaskSheet } from "@/components/tasks/task-sheet/task-sheet";
-import { NewProjectModal } from "@/components/projects/new-project-modal";
+import { NewProjectDialog } from "@/components/projects/new-project-dialog";
 import ScheduleTaskModal from "@/components/tasks/schedule";
 import { FileDialog } from "@/components/files/file-dialog";
 import { AccountSwitcher } from "@/components/session/select-session";
@@ -12,7 +12,7 @@ export const GlobalDialogs = () => {
 		<>
 			<TaskSheet />
 			<FileDialog />
-			<NewProjectModal />
+			<NewProjectDialog />
 			<ScheduleTaskModal />
 			<AccountSwitcher />
 		</>

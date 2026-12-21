@@ -11,8 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { RadioCardGroup, RadioCardGroupItem } from "@/components/ui/radio";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ColorPicker } from "@/components/ui/color-picker";
+import { IconSelector } from "@/components/ui/icon-select";
 import { Project, Template } from "@/lib/common/server/entity-types";
 
 interface SaveTemplateDialogProps {
@@ -31,10 +34,13 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 	const [templateId, setTemplateId] = useState("new");
 	const [name, setName] = useState(project.project_name);
 	const [description, setDescription] = useState("");
+	const [icon, setIcon] = useState(project.project_icon);
+	const [color, setColor] = useState(project.project_color);
+	const [visibility, setVisibility] = useState<0 | 1>(1);
 
 	const { data: templates } = useQuery({
 		queryKey: ["templates"],
-		queryFn: () => fetch<Template>({ method: "GET", url: "/templates", params: { template_type: "project", columns: "template_id,template_name" } }, auth),
+		queryFn: () => fetch<Template>({ method: "GET", url: "/templates/projects", params: { columns: "template_id,template_name" } }, auth),
 		enabled: open && canReplace
 	});
 	const replaced = templates?.find((template) => template.template_id === templateId);
@@ -56,15 +62,16 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 							timezone,
 							template_name: name,
 							template_description: description.trim() === "" ? null : description,
-							template_icon: project.project_icon,
-							template_color: project.project_color
+							template_icon: icon,
+							template_color: color,
+							template_visibility: visibility
 						}
 					},
 					auth
 				)
 			: await sendServerRequest(
 					{
-						url: `/templates/projects/${replaced?.template_id}/data`,
+						url: `/templates/projects/${replaced?.template_id}/replace`,
 						method: "PUT",
 						body: { project_id: project.project_id, timezone }
 					},
@@ -137,6 +144,36 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 										onChange={(e) => setDescription(e.target.value)}
 										placeholder={t("templates.description-placeholder")}
 									/>
+								</Field>
+
+								<div className="flex gap-4">
+									<Field>
+										<FieldLabel>{t("new.accent-color")}</FieldLabel>
+										<ColorPicker value={color} onChange={setColor} />
+									</Field>
+
+									<Field>
+										<FieldLabel>{t("new.icon")}</FieldLabel>
+										<IconSelector value={icon} onSelect={setIcon} />
+									</Field>
+								</div>
+
+								<Field>
+									<FieldLabel>{t("templates.visibility")}</FieldLabel>
+									<RadioCardGroup value={`${visibility}`} onValueChange={(value) => setVisibility(value === "1" ? 1 : 0)} className="grid grid-cols-2">
+										<RadioCardGroupItem
+											id="template_public"
+											value="1"
+											title={t("templates.visibility-public")}
+											description={t("templates.visibility-public-description")}
+										/>
+										<RadioCardGroupItem
+											id="template_private"
+											value="0"
+											title={t("templates.visibility-private")}
+											description={t("templates.visibility-private-description")}
+										/>
+									</RadioCardGroup>
 								</Field>
 							</>
 						)}

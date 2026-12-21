@@ -89,7 +89,7 @@ interface ProjectsTopBarRightProps {
 const ProjectsTopBarRight: React.FC<ProjectsTopBarRightProps> = ({ defaultSearchValue, onSearch, loading }) => {
 	const { hasPermission } = useAuth();
 	const { t } = useTranslation("projects");
-	const { openNewProjectModal } = useGlobalDialog();
+	const { openNewProjectDialog } = useGlobalDialog();
 	const searchBarRef = useRef<HTMLInputElement>(null);
 
 	useShortcut("local-search", () => {
@@ -101,7 +101,7 @@ const ProjectsTopBarRight: React.FC<ProjectsTopBarRightProps> = ({ defaultSearch
 			<SearchBar containerClassName="hidden lg:flex" ref={searchBarRef} defaultValue={defaultSearchValue} onSearch={onSearch} loading={loading} />
 
 			{hasPermission("projects:create") && (
-				<Button className="max-sm:gap-0" icon={Plus} onClick={openNewProjectModal}>
+				<Button className="max-sm:gap-0" icon={Plus} onClick={openNewProjectDialog}>
 					<span className="max-sm:hidden">{t("new-project")}</span>
 				</Button>
 			)}
@@ -114,7 +114,7 @@ function RouteComponent({ loading = false }: ProjectsProps) {
 	const { t } = useTranslation("projects");
 	const navigate = useNavigate({ from: Route.fullPath });
 	const params = Route.useSearch();
-	const { openNewProjectModal } = useGlobalDialog();
+	const { openNewProjectDialog } = useGlobalDialog();
 	const canCreateProjects = auth.hasPermission("projects:create");
 	const projectsQuery = useInfiniteQuery(projectsQueryOptions(Route.useLoaderDeps(), auth));
 	const projects = useMemo(() => projectsQuery.data?.pages.flatMap((page) => page?.data ?? []) ?? [], [projectsQuery.data]);
@@ -221,7 +221,7 @@ function RouteComponent({ loading = false }: ProjectsProps) {
 
 						{canCreateProjects && (
 							<EmptyContent>
-								<Button icon={PlusCircle} onClick={openNewProjectModal}>
+								<Button icon={PlusCircle} onClick={openNewProjectDialog}>
 									{t("empty.create")}
 								</Button>
 							</EmptyContent>

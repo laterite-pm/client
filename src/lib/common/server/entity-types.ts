@@ -39,9 +39,13 @@ export type Template = {
 	template_description: string | null;
 	template_icon: IconName | null;
 	template_color: string | null;
+	template_visibility: 0 | 1;
 	template_user_id: string | null;
 	template_created: string;
 };
+
+/** A template that ships with the server. Its id is a name, not a UUID, and it can't be changed. */
+export type CoreTemplate = Pick<Template, "template_id" | "template_name" | "template_description" | "template_icon" | "template_color">;
 
 export type PageType = "task-board" | "task-list" | "files" | "project-overview" | "planner" | "notepad";
 
