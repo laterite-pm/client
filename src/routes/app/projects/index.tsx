@@ -9,7 +9,7 @@ import { RowWithMeta } from "@/lib/common/server/fetch";
 import { maxLength } from "@/lib/common/utils";
 import Page from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
-import { Building, File, FolderOpen, Globe, ListChecksIcon, Pin, Plus, PlusCircle, SearchX } from "lucide-react";
+import { Building, File, FolderOpen, Globe, LayoutTemplate, ListChecksIcon, Pin, Plus, PlusCircle, SearchX } from "lucide-react";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import SearchBar from "@/components/ui/searchbar";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -19,6 +19,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import ProjectIcon from "@/components/projects/project-icon";
+import { SaveTemplateDialog } from "@/components/projects/save-template-dialog";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { newPin } from "@/lib/common/pinned/new-pin";
 import { lexicalToPlainText } from "@/lib/common/editor/format";
@@ -243,6 +244,8 @@ function ProjectCard({ project }: ProjectCardProps) {
 	const description = maxLength(lexicalToPlainText(project.project_description), 160);
 	const hasOpenTasks = typeof project.open_task_count === "number" && project.open_task_count > 0;
 	const hasFiles = typeof project.file_count === "number" && project.file_count > 0;
+	const canSaveTemplate = auth.hasPermission("templates:create") || (auth.hasPermission("templates:read") && auth.hasPermission("templates:update"));
+	const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
 	const { ref } = useDraggable({
 		id: project.project_id,
 		type: "project"
@@ -262,81 +265,94 @@ function ProjectCard({ project }: ProjectCardProps) {
 	}, [project.project_id]);
 
 	return (
-		<ContextMenu>
-			<ContextMenuTrigger asChild>
-				<Link
-					ref={ref}
-					// dnd-kit gives a draggable without a role the role "button".
-					role="link"
-					to={`/app/projects/` + project.project_id}
-					className="group bg-card hover:bg-background-elevated/40 border-border/70 hover:border-primary/50 focus-visible:border-primary focus-visible:ring-primary/20 relative flex min-h-48 cursor-pointer overflow-hidden rounded-xl border p-4 shadow-xs transition-all duration-200 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
-				>
-					<div className="from-primary/5 pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+		<>
+			<ContextMenu>
+				<ContextMenuTrigger asChild>
+					<Link
+						ref={ref}
+						// dnd-kit gives a draggable without a role the role "button".
+						role="link"
+						to={`/app/projects/` + project.project_id}
+						className="group bg-card hover:bg-background-elevated/40 border-border/70 hover:border-primary/50 focus-visible:border-primary focus-visible:ring-primary/20 relative flex min-h-48 cursor-pointer overflow-hidden rounded-xl border p-4 shadow-xs transition-all duration-200 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none"
+					>
+						<div className="from-primary/5 pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
 
-					<div className="relative flex h-full w-full min-w-0 flex-col">
-						<div className="flex items-center gap-3">
-							<div className="ring-border/60 shrink-0 rounded-xl shadow-xs ring-1">
-								<ProjectIcon icon={project.project_icon} color={project.project_color} />
-							</div>
+						<div className="relative flex h-full w-full min-w-0 flex-col">
+							<div className="flex items-center gap-3">
+								<div className="ring-border/60 shrink-0 rounded-xl shadow-xs ring-1">
+									<ProjectIcon icon={project.project_icon} color={project.project_color} />
+								</div>
 
-							<div className="min-w-0">
-								<p className="text-foreground line-clamp-2 text-base leading-tight font-semibold">{project.project_name}</p>
+								<div className="min-w-0">
+									<p className="text-foreground line-clamp-2 text-base leading-tight font-semibold">{project.project_name}</p>
 
-								{project.client_name && (
-									<div className="text-foreground-muted mt-1 flex min-w-0 items-center gap-1.5">
-										<Building className="size-3.5 shrink-0" />
-										<p className="truncate text-sm">{project.client_name}</p>
-									</div>
-								)}
-							</div>
-
-							{project.project_visibility === 1 && (
-								<Badge size="sm" variant="ghost" className="ml-auto self-start" title={t("new.visibility-public-description")}>
-									<Globe />
-									{t("new.visibility-public")}
-								</Badge>
-							)}
-						</div>
-
-						{project.status_name && (
-							<Badge size="sm" className="mt-3 max-w-full" icon={project.status_icon} color={project.status_color}>
-								<span className="truncate">{project.status_name}</span>
-							</Badge>
-						)}
-
-						{description && <p className="text-foreground-muted mt-3 line-clamp-2 text-sm/relaxed">{description}</p>}
-
-						{(project.collaborators.length > 0 || hasOpenTasks || hasFiles) && (
-							<div className="border-border/50 mt-auto flex items-center justify-between gap-3 border-t pt-3">
-								<div className="flex min-w-0 items-center">{project.collaborators.length > 0 && <UserAvatarGroup size="xs" users={project.collaborators} />}</div>
-
-								<div className="text-foreground-muted flex shrink-0 items-center gap-3 text-xs tabular-nums">
-									{hasOpenTasks && (
-										<div className="flex items-center gap-1" title={t("card.open-tasks")}>
-											<ListChecksIcon className="size-3.5" />
-											{project.open_task_count}
-										</div>
-									)}
-
-									{hasFiles && (
-										<div className="flex items-center gap-1" title={t("card.files")}>
-											<File className="size-3.5" />
-											{project.file_count}
+									{project.client_name && (
+										<div className="text-foreground-muted mt-1 flex min-w-0 items-center gap-1.5">
+											<Building className="size-3.5 shrink-0" />
+											<p className="truncate text-sm">{project.client_name}</p>
 										</div>
 									)}
 								</div>
-							</div>
-						)}
-					</div>
-				</Link>
-			</ContextMenuTrigger>
 
-			<ContextMenuContent className="w-64">
-				<ContextMenuItem onClick={createNewPin}>
-					<Pin />
-					{t("pin-project")}
-				</ContextMenuItem>
-			</ContextMenuContent>
-		</ContextMenu>
+								{project.project_visibility === 1 && (
+									<Badge size="sm" variant="ghost" className="ml-auto self-start" title={t("new.visibility-public-description")}>
+										<Globe />
+										{t("new.visibility-public")}
+									</Badge>
+								)}
+							</div>
+
+							{project.status_name && (
+								<Badge size="sm" className="mt-3 max-w-full" icon={project.status_icon} color={project.status_color}>
+									<span className="truncate">{project.status_name}</span>
+								</Badge>
+							)}
+
+							{description && <p className="text-foreground-muted mt-3 line-clamp-2 text-sm/relaxed">{description}</p>}
+
+							{(project.collaborators.length > 0 || hasOpenTasks || hasFiles) && (
+								<div className="border-border/50 mt-auto flex items-center justify-between gap-3 border-t pt-3">
+									<div className="flex min-w-0 items-center">
+										{project.collaborators.length > 0 && <UserAvatarGroup size="xs" users={project.collaborators} />}
+									</div>
+
+									<div className="text-foreground-muted flex shrink-0 items-center gap-3 text-xs tabular-nums">
+										{hasOpenTasks && (
+											<div className="flex items-center gap-1" title={t("card.open-tasks")}>
+												<ListChecksIcon className="size-3.5" />
+												{project.open_task_count}
+											</div>
+										)}
+
+										{hasFiles && (
+											<div className="flex items-center gap-1" title={t("card.files")}>
+												<File className="size-3.5" />
+												{project.file_count}
+											</div>
+										)}
+									</div>
+								</div>
+							)}
+						</div>
+					</Link>
+				</ContextMenuTrigger>
+
+				<ContextMenuContent className="w-64">
+					<ContextMenuItem onClick={createNewPin}>
+						<Pin />
+						{t("pin-project")}
+					</ContextMenuItem>
+
+					{canSaveTemplate && (
+						<ContextMenuItem onClick={() => setSaveTemplateOpen(true)}>
+							<LayoutTemplate />
+							{t("templates.save-button")}
+						</ContextMenuItem>
+					)}
+				</ContextMenuContent>
+			</ContextMenu>
+
+			{canSaveTemplate && <SaveTemplateDialog project={project} open={saveTemplateOpen} onOpenChange={setSaveTemplateOpen} />}
+		</>
 	);
 }

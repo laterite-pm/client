@@ -199,6 +199,25 @@
 			"description": "Allows deleting the events on the planner of a project or of another user."
 		}
 	},
+	"templates": {
+		"label": "Templates",
+		"read": {
+			"title": "View templates",
+			"description": "Allows viewing project templates and creating projects from them. Creating a project also takes the permission to create projects."
+		},
+		"create": {
+			"title": "Create templates",
+			"description": "Allows saving a project as a template."
+		},
+		"update": {
+			"title": "Edit templates",
+			"description": "Allows renaming a template and replacing its contents with a project."
+		},
+		"delete": {
+			"title": "Delete templates",
+			"description": "Allows deleting project templates."
+		}
+	},
 	"search": {
 		"no_results": "No permissions found for this search."
 	},

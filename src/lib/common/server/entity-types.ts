@@ -32,6 +32,17 @@ export type Project = {
 	pages?: ProjectPage[];
 };
 
+export type Template = {
+	template_id: string;
+	template_name: string;
+	template_type: "project";
+	template_description: string | null;
+	template_icon: IconName | null;
+	template_color: string | null;
+	template_user_id: string | null;
+	template_created: string;
+};
+
 export type PageType = "task-board" | "task-list" | "files" | "project-overview" | "planner" | "notepad";
 
 export type TaskPageMeta = {

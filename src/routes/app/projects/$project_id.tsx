@@ -12,9 +12,11 @@ import DotPatternBackground from "@/components/layout/dot-pattern";
 import ProjectIcon from "@/components/projects/project-icon";
 import { StatusSelect } from "@/components/ui/status-select";
 import { useProject } from "@/lib/common/projects/useproject";
-import { useCallback } from "react";
+import { useState } from "react";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { AlertCircle, BellDot } from "lucide-react";
+import { AlertCircle, BellDot, LayoutTemplate } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SaveTemplateDialog } from "@/components/projects/save-template-dialog";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/common/utils";
 import { Button } from "@/components/ui/button";
@@ -85,17 +87,8 @@ function RouteComponent() {
 	const { page_id } = useParams({ strict: false });
 	const activePage = project?.pages?.find((page) => page.page_id === page_id);
 	const isSettings = pathname.includes("/settings");
-
-	const updateProject = useCallback(
-		async (column: keyof Project, value: string | number) => {
-			const data: Partial<Project> = {
-				[column]: value
-			};
-
-			update.mutate(data);
-		},
-		[project_id]
-	);
+	const canSaveTemplate = auth.hasPermission("templates:create") || (auth.hasPermission("templates:read") && auth.hasPermission("templates:update"));
+	const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
 
 	const restore = useMutation({
 		mutationFn: async () => {
@@ -144,6 +137,21 @@ function RouteComponent() {
 					{t("manage", { ns: "common" })}
 				</Button>
 			)}
+
+			{canSaveTemplate && (
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<Button size="icon-sm" variant="ghost" icon="ellipsis-vertical" aria-label={t("more-actions")} />
+					</DropdownMenuTrigger>
+
+					<DropdownMenuContent align="end" className="w-56">
+						<DropdownMenuItem onClick={() => setSaveTemplateOpen(true)}>
+							<LayoutTemplate />
+							{t("templates.save-button")}
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			)}
 		</div>
 	);
 
@@ -154,7 +162,7 @@ function RouteComponent() {
 					<div className="flex items-center gap-4 pt-4">
 						<ProjectIcon icon={project.project_icon} color={project.project_color} />
 
-						<p className="text-lg font-medium sm:text-2xl">{project?.project_name}</p>
+						<p className="text-lg font-medium sm:text-2xl">{project.project_name}</p>
 
 						{project.project_trashed ? (
 							<Badge variant="danger" icon="trash-2">
@@ -169,9 +177,9 @@ function RouteComponent() {
 						)}
 
 						<StatusSelect
-							defaultSelected={project?.project_status}
+							defaultSelected={project.project_status}
 							className="col-span-2"
-							onChange={(s) => updateProject("project_status", s.status_id)}
+							onChange={(s) => update.mutate({ project_status: s.status_id })}
 							type="project"
 						/>
 					</div>
@@ -230,6 +238,8 @@ function RouteComponent() {
 					<Outlet />
 				</div>
 			</div>
+
+			{canSaveTemplate && <SaveTemplateDialog project={project} open={saveTemplateOpen} onOpenChange={setSaveTemplateOpen} />}
 		</Page>
 	);
 }

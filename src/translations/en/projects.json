@@ -1,6 +1,7 @@
 {
 	"new-project": "New project",
 	"pin-project": "Pin this project",
+	"more-actions": "More actions",
 	"select-tooltip": "Select a project",
 	"not-found": "No projects found",
 	"archived": "Archived",
@@ -70,6 +71,34 @@
 
 	"general": {
 		"saved-toast": "Project updated successfully"
+	},
+
+	"templates": {
+		"tab": "From template",
+		"template": "Template",
+		"template-placeholder": "Pick a template",
+		"empty": "There are no templates yet. Save a project as a template from its settings.",
+		"start-date": "Start date",
+		"start-date-help": "The first date in the template lands on this day. Every other date keeps its distance to it.",
+		"create-project": "Create project",
+		"created-toast": "Project created from template",
+		"create-error-toast": "Failed to create the project from the template",
+		"delete": "Delete template",
+		"delete-confirm-title": "Delete {{name}}?",
+		"delete-confirm-description": "The template is deleted for everyone. Projects created from it stay as they are.",
+		"deleted-toast": "Template deleted",
+		"delete-error-toast": "Failed to delete the template",
+		"save-title": "Save as template",
+		"save-button": "Save as template",
+		"save-dialog-description": "A template keeps the tasks, sections, statuses, fields and pages of this project. Comments and assignees are left out, and dates are stored relative to the first date in the project.",
+		"save-as": "Save as",
+		"new-template": "New template",
+		"name": "Template name",
+		"description": "Description",
+		"description-placeholder": "What is this template for?",
+		"replace-help": "The contents of this template are replaced by this project. Its name, description, icon and color stay the same.",
+		"saved-toast": "Template saved",
+		"save-error-toast": "Failed to save the template"
 	},
 
 	"collaborators": {

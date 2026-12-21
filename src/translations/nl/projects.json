@@ -1,6 +1,7 @@
 {
 	"new-project": "Nieuw project",
 	"pin-project": "Voeg toe aan favorieten",
+	"more-actions": "Meer acties",
 	"select-tooltip": "Selecteer een project",
 	"not-found": "Geen projecten gevonden",
 	"archived": "Gearchiveerd",
@@ -70,6 +71,34 @@
 
 	"general": {
 		"saved-toast": "Project succesvol bijgewerkt"
+	},
+
+	"templates": {
+		"tab": "Vanuit template",
+		"template": "Template",
+		"template-placeholder": "Kies een template",
+		"empty": "Er zijn nog geen templates. Sla een project op als template via de instellingen van het project.",
+		"start-date": "Startdatum",
+		"start-date-help": "De eerste datum in de template valt op deze dag. Alle andere datums houden dezelfde afstand daartoe.",
+		"create-project": "Project aanmaken",
+		"created-toast": "Project aangemaakt vanuit template",
+		"create-error-toast": "Project aanmaken vanuit de template mislukt",
+		"delete": "Template verwijderen",
+		"delete-confirm-title": "{{name}} verwijderen?",
+		"delete-confirm-description": "De template wordt voor iedereen verwijderd. Projecten die ermee zijn aangemaakt blijven zoals ze zijn.",
+		"deleted-toast": "Template verwijderd",
+		"delete-error-toast": "Template verwijderen mislukt",
+		"save-title": "Opslaan als template",
+		"save-button": "Opslaan als template",
+		"save-dialog-description": "Een template bewaart de taken, secties, statussen, velden en pagina's van dit project. Reacties en toegewezen gebruikers blijven achterwege, en datums worden opgeslagen ten opzichte van de eerste datum in het project.",
+		"save-as": "Opslaan als",
+		"new-template": "Nieuwe template",
+		"name": "Naam van de template",
+		"description": "Beschrijving",
+		"description-placeholder": "Waar is deze template voor?",
+		"replace-help": "De inhoud van deze template wordt vervangen door dit project. De naam, beschrijving, het icoon en de kleur blijven hetzelfde.",
+		"saved-toast": "Template opgeslagen",
+		"save-error-toast": "Template opslaan mislukt"
 	},
 
 	"collaborators": {
