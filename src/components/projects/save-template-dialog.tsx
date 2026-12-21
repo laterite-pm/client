@@ -49,7 +49,7 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 		const r = isNew
 			? await sendServerRequest(
 					{
-						url: "/templates/create",
+						url: "/templates/projects/create",
 						method: "POST",
 						body: {
 							project_id: project.project_id,
@@ -64,7 +64,7 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 				)
 			: await sendServerRequest(
 					{
-						url: `/templates/${replaced?.template_id}/data`,
+						url: `/templates/projects/${replaced?.template_id}/data`,
 						method: "PUT",
 						body: { project_id: project.project_id, timezone }
 					},

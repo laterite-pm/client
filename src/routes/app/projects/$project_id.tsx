@@ -14,8 +14,8 @@ import { StatusSelect } from "@/components/ui/status-select";
 import { useProject } from "@/lib/common/projects/useproject";
 import { useState } from "react";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { AlertCircle, BellDot, LayoutTemplate } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AlertCircle, BellDot, LayoutTemplate, Link, Pin, PinOff } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SaveTemplateDialog } from "@/components/projects/save-template-dialog";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/common/utils";
@@ -29,6 +29,10 @@ import { useConfig } from "@/lib/common/config";
 import { formatDate } from "@/lib/common/dates";
 import { toast as sonnerToast } from "sonner";
 import { toast } from "@/lib/common/toaster";
+import { useSidebar } from "@/context/sidebar";
+import { newPin } from "@/lib/common/pinned/new-pin";
+import { deletePin } from "@/lib/common/pinned/delete-pin";
+import { copySharableTaskLink } from "@/lib/common/tasks/share";
 
 export const projectQueryOptions = (projectId: string, auth: AuthContext) => {
 	return queryOptions({
@@ -89,6 +93,8 @@ function RouteComponent() {
 	const isSettings = pathname.includes("/settings");
 	const canSaveTemplate = auth.hasPermission("templates:create") || (auth.hasPermission("templates:read") && auth.hasPermission("templates:update"));
 	const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
+	const { pins } = useSidebar();
+	const pin = pins?.find((pin) => pin.pin_associated_id === project_id);
 
 	const restore = useMutation({
 		mutationFn: async () => {
@@ -138,20 +144,67 @@ function RouteComponent() {
 				</Button>
 			)}
 
-			{canSaveTemplate && (
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<Button size="icon-sm" variant="ghost" icon="ellipsis-vertical" aria-label={t("more-actions")} />
-					</DropdownMenuTrigger>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button size="icon-sm" variant="ghost" icon="ellipsis-vertical" aria-label={t("more-actions")} />
+				</DropdownMenuTrigger>
 
-					<DropdownMenuContent align="end" className="w-56">
-						<DropdownMenuItem onClick={() => setSaveTemplateOpen(true)}>
-							<LayoutTemplate />
-							{t("templates.save-button")}
+				<DropdownMenuContent align="end" className="w-56">
+					{pin ? (
+						<DropdownMenuItem
+							onClick={async () => {
+								const r = await deletePin(pin.pin_id, auth);
+
+								r.match(
+									() => {
+										queryClient.invalidateQueries({ queryKey: ["sidebar-pins", "project"] });
+									},
+									(err) => {
+										console.error(err);
+									}
+								);
+							}}
+						>
+							<PinOff />
+							{t("sidebar:unpin-project")}
 						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
-			)}
+					) : (
+						<DropdownMenuItem
+							onClick={async () => {
+								const r = await newPin("project", project_id, auth);
+
+								r.match(
+									() => {
+										queryClient.invalidateQueries({ queryKey: ["sidebar-pins", "project"] });
+									},
+									(err) => {
+										console.error(err);
+									}
+								);
+							}}
+						>
+							<Pin />
+							{t("pin-project")}
+						</DropdownMenuItem>
+					)}
+
+					<DropdownMenuItem onClick={() => copySharableTaskLink(`${window.location.origin}/app/projects/${project_id}`)}>
+						<Link />
+						{t("tasks:copy-link")}
+					</DropdownMenuItem>
+
+					{canSaveTemplate && (
+						<>
+							<DropdownMenuSeparator />
+
+							<DropdownMenuItem onClick={() => setSaveTemplateOpen(true)}>
+								<LayoutTemplate />
+								{t("templates.save-button")}
+							</DropdownMenuItem>
+						</>
+					)}
+				</DropdownMenuContent>
+			</DropdownMenu>
 		</div>
 	);
 
