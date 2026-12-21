@@ -36,7 +36,7 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 	const [description, setDescription] = useState("");
 	const [icon, setIcon] = useState(project.project_icon);
 	const [color, setColor] = useState(project.project_color);
-	const [visibility, setVisibility] = useState<0 | 1>(1);
+	const [visibility, setVisibility] = useState<0 | 1>(0);
 
 	const { data: templates } = useQuery({
 		queryKey: ["templates"],
@@ -162,16 +162,17 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 									<FieldLabel>{t("templates.visibility")}</FieldLabel>
 									<RadioCardGroup value={`${visibility}`} onValueChange={(value) => setVisibility(value === "1" ? 1 : 0)} className="grid grid-cols-2">
 										<RadioCardGroupItem
-											id="template_public"
-											value="1"
-											title={t("templates.visibility-public")}
-											description={t("templates.visibility-public-description")}
-										/>
-										<RadioCardGroupItem
 											id="template_private"
 											value="0"
 											title={t("templates.visibility-private")}
 											description={t("templates.visibility-private-description")}
+										/>
+
+										<RadioCardGroupItem
+											id="template_public"
+											value="1"
+											title={t("templates.visibility-public")}
+											description={t("templates.visibility-public-description")}
 										/>
 									</RadioCardGroup>
 								</Field>
