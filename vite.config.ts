@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Wibo Kuipers
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
@@ -35,7 +35,7 @@ const getAliases = () => {
 };
 
 // https://vitejs.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig(async ({ mode }) => ({
 	plugins: [react(), tanstackRouter()],
 
 	resolve: {
@@ -50,7 +50,9 @@ export default defineConfig(async () => ({
 	server: isWeb
 		? {
 				port: 2809,
-				host: true
+				host: true,
+				// Vite does not put .env files in process.env for the config itself.
+				allowedHosts: (loadEnv(mode, import.meta.dirname, "").DEV_ALLOWED_HOSTS ?? "").split(",").filter((allowedHost) => allowedHost !== "")
 			}
 		: {
 				port: 1420,

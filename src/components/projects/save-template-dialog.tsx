@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useAuth } from "@auth";
@@ -10,13 +10,17 @@ import { fetch, sendServerRequest } from "@fetch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Loader } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { RadioCardGroup, RadioCardGroupItem } from "@/components/ui/radio";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { IconSelector } from "@/components/ui/icon-select";
+import { useIntersectionObserver } from "@/lib/common/intersection";
 import { Project, Template } from "@/lib/common/server/entity-types";
+
+const PAGE_SIZE = 24;
 
 interface SaveTemplateDialogProps {
 	project: Pick<Project, "project_id" | "project_name" | "project_icon" | "project_color">;
@@ -38,10 +42,20 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 	const [color, setColor] = useState(project.project_color);
 	const [visibility, setVisibility] = useState<0 | 1>(0);
 
-	const { data: templates } = useQuery({
-		queryKey: ["templates"],
-		queryFn: () => fetch<Template>({ method: "GET", url: "/templates/projects", params: { columns: "template_id,template_name" } }, auth),
+	const templatesQuery = useInfiniteQuery({
+		queryKey: ["templates", "names"],
+		queryFn: ({ pageParam }) =>
+			fetch<Template>(
+				{ method: "GET", url: "/templates/projects", params: { columns: "template_id,template_name", limit: PAGE_SIZE, offset: pageParam } },
+				auth
+			),
+		initialPageParam: 0,
+		getNextPageParam: (lastPage, _allPages, lastPageParam) => ((lastPage?.length ?? 0) < PAGE_SIZE ? undefined : lastPageParam + PAGE_SIZE),
 		enabled: open && canReplace
+	});
+	const templates = templatesQuery.data?.pages.flatMap((page) => page ?? []);
+	const loadMoreRef = useIntersectionObserver({
+		onIntersect: templatesQuery.hasNextPage && !templatesQuery.isFetchingNextPage ? () => void templatesQuery.fetchNextPage() : undefined
 	});
 	const replaced = templates?.find((template) => template.template_id === templateId);
 	const isNew = canCreate && !replaced;
@@ -123,6 +137,11 @@ export const SaveTemplateDialog: React.FC<SaveTemplateDialogProps> = ({ project,
 												{template.template_name}
 											</SelectItem>
 										))}
+										{templatesQuery.hasNextPage && (
+											<div ref={loadMoreRef} className="flex h-10 items-center justify-center">
+												<Loader />
+											</div>
+										)}
 									</SelectContent>
 								</Select>
 								{replaced && <p className="text-foreground-muted text-xs">{t("templates.replace-help")}</p>}

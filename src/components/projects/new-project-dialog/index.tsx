@@ -4,17 +4,21 @@
 import { useState } from "react";
 import { Lock, Plus, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@auth";
 import { fetch } from "@fetch";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ProjectIcon from "@/components/projects/project-icon";
 import { useGlobalDialog } from "@/context/dialog";
+import { useIntersectionObserver } from "@/lib/common/intersection";
 import { CoreTemplate, Template } from "@/lib/common/server/entity-types";
 import { BlankForm } from "./blank-form";
 import { TemplateForm } from "./template-form";
 import { ImportForm } from "./import-form";
+
+const PAGE_SIZE = 24;
 
 export function NewProjectDialog() {
 	const auth = useAuth();
@@ -23,18 +27,28 @@ export function NewProjectDialog() {
 	const [step, setStep] = useState<"start" | "blank" | "template" | "import">("start");
 	const [templateId, setTemplateId] = useState<string>();
 
-	const { data: templates } = useQuery({
-		queryKey: ["templates"],
-		queryFn: () =>
+	const templatesQuery = useInfiniteQuery({
+		queryKey: ["templates", "list"],
+		queryFn: ({ pageParam }) =>
 			fetch<Template>(
 				{
 					method: "GET",
 					url: "/templates/projects",
-					params: { columns: "template_id,template_name,template_description,template_icon,template_color,template_visibility" }
+					params: {
+						columns: "template_id,template_name,template_description,template_icon,template_color,template_visibility",
+						limit: PAGE_SIZE,
+						offset: pageParam
+					}
 				},
 				auth
 			),
+		initialPageParam: 0,
+		getNextPageParam: (lastPage, _allPages, lastPageParam) => ((lastPage?.length ?? 0) < PAGE_SIZE ? undefined : lastPageParam + PAGE_SIZE),
 		enabled: newProjectDialog.open && auth.hasPermission("templates:read")
+	});
+	const templates = templatesQuery.data?.pages.flatMap((page) => page ?? []);
+	const loadMoreRef = useIntersectionObserver({
+		onIntersect: templatesQuery.hasNextPage && !templatesQuery.isFetchingNextPage ? () => void templatesQuery.fetchNextPage() : undefined
 	});
 
 	const { data: coreTemplates } = useQuery({
@@ -97,6 +111,12 @@ export function NewProjectDialog() {
 									</span>
 								</button>
 							))}
+
+							{templatesQuery.hasNextPage && (
+								<div ref={loadMoreRef} className="col-span-full flex h-14 items-center justify-center">
+									<Loader />
+								</div>
+							)}
 
 							{templates?.length === 0 && coreTemplates?.length === 0 && (
 								<p className="text-foreground-muted col-span-2 flex items-center rounded-xl border border-dashed p-4 text-xs">{t("templates.empty")}</p>
